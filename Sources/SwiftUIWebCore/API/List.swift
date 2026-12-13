@@ -50,6 +50,8 @@ public struct List<SelectionValue: Hashable, Content: View>: View {
                 profile.margin = PlatformMetricsTable.iOS.listGroupedRegularMargin
                 profile.contentInset = PlatformMetricsTable.iOS.listGroupedRegularMargin
             }
+            // `scrollContentBackground(.hidden)` drops the grouped ground: what is behind shows.
+            if contentBackground == .hidden { profile.background = .clear }
             return profile
         }
         var profile = style is DefaultListStyle && inSidebarColumn ? SidebarListStyle()._profile : style._profile
