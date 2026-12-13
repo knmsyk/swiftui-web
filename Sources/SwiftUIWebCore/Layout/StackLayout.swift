@@ -325,8 +325,11 @@ package enum _StackAxisLayout {
         }
         var proposals: [ProposedViewSize] = []
         let dimensions = zip(subviews, sizes).map { subview, size -> ViewDimensions in
+            // A stack proposed nothing along its axis proposes its children nothing there too
+            // when it places them, so each keeps its ideal length (a `fixedSize` stack of a
+            // long text over a flexible view keeps the whole text).
             var p = ProposedViewSize.unspecified
-            p[axis] = size[axis]
+            p[axis] = proposal[axis] == nil ? nil : size[axis]
             p[axis.perpendicular] = cross
             proposals.append(p)
             return subview.dimensions(in: p)
