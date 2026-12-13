@@ -883,7 +883,11 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
     /// slide part of the way; the whole way keeps the two titles apart).
     private func paintScreen(_ nodes: [ViewNode], bar: Bar?, shift: CGFloat, barOpacity: Double,
                              into list: inout DisplayList, context: PaintContext) {
-        let bounds = absoluteBounds(context)
+        var bounds = absoluteBounds(context)
+        // A stack that ends at the home indicator's safe area paints its ground under it too
+        // (iOS: a grouped list's grey reaches the screen's bottom edge).
+        let overhang = environment.platformProfile.isIOS ? runtime.safeAreaInsets.bottom : 0
+        if overhang > 0, abs(bounds.maxY + overhang - runtime.layoutSize.height) < 0.5 { bounds.size.height += overhang }
         if shift != 0 {
             list.append(.save)
             list.append(.concat(CGAffineTransform(translationX: shift, y: 0)))
