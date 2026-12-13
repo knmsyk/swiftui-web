@@ -1,23 +1,32 @@
 // `String(localized:)` and `LocalizedStringResource` on wasm, where FoundationEssentials has
-// neither, and the resource on Linux, where swift-corelibs-foundation lacks it
-// (Docs/coverage.md: `localized:` is an extraneous label in 7 apps, the resource type is
-// missing in 4). Both look the key up in the bundle's string tables the way
-// `Bundle.localizedString(forKey:value:table:)` does, falling back to the default value and
-// then to the key. The key of an interpolated literal is its text with the values in place
-// (Foundation's turns the values into format specifiers and substitutes after the lookup, so a
-// table entry keyed `"%lld items"` is not found here: the English text shows).
-#if os(WASI)
+// neither, and on Linux, where swift-corelibs-foundation lacks them (Docs/coverage.md:
+// `localized:` is an extraneous label in 7 apps, the resource type is missing in 4). Both look
+// the key up in the app's string catalogs (`StringCatalogs`), then in the bundle's tables the
+// way `Bundle.localizedString(forKey:value:table:)` does, falling back to the default value and
+// then to the key. An interpolated literal is looked up by its format key, as Foundation's is
+// (`"%lld items"`), with the written values put in the translation's specifiers.
+// A `locale:` other than the current one picks that locale's language, as Foundation's does.
+#if os(WASI) || os(Linux)
 
 extension String {
-    /// Creates a localized string from a localization key and its default value.
-    public init(localized keyAndValue: String, table: String? = nil, bundle: Bundle? = nil, locale: Locale = .current, comment: StaticString? = nil) {
-        self = (bundle ?? .main).localizedString(forKey: keyAndValue, value: keyAndValue, table: table)
+    /// The language a `locale:` argument asks for: nil for the current locale, which leaves the
+    /// app's language (`StringCatalogs.language`); another locale's language otherwise, as
+    /// Foundation looks a key up in that locale's localization.
+    static func _language(_ locale: Locale) -> String? {
+        guard locale.identifier != Locale.current.identifier else { return nil }
+        return locale.language.languageCode?.identifier
+    }
+
+    /// The string a catalog (`StringCatalogs`) or the bundle's tables give `key`, else `value`.
+    static func _localized(_ key: String, value: String?, table: String?, bundle: Bundle?, locale: Locale = .current) -> String {
+        if let string = StringCatalogs.string(forKey: key, table: table, language: _language(locale)) { return string }
+        return (bundle ?? .main).localizedString(forKey: key, value: value, table: table)
     }
 
     /// Creates a localized string from a static key, with a default value for when the tables
     /// have none.
     public init(localized key: StaticString, defaultValue: String, table: String? = nil, bundle: Bundle? = nil, locale: Locale = .current, comment: StaticString? = nil) {
-        self = (bundle ?? .main).localizedString(forKey: "\(key)", value: defaultValue, table: table)
+        self = Self._localized("\(key)", value: defaultValue, table: table, bundle: bundle, locale: locale)
     }
 
     /// Creates a string from a localized string resource.
@@ -25,43 +34,69 @@ extension String {
         self = resource.resolved
     }
 
-    /// Creates a localized string from a localization value: an interpolated literal whose
-    /// values carry a printf specifier or a format style (FoodTruck's
-    /// `String(localized: "#\(12)\(number, specifier: "%02d")")`), which a plain `String`'s
-    /// interpolation has no form for. A plain literal still reads as the `String` form above.
+    /// Creates a localized string from a localization value: an interpolated literal is looked
+    /// up by its format key (`"%lld items"`, as Xcode extracts it), its values put in the
+    /// translation's specifiers; with no entry, the text with the values in place.
     public init(localized keyAndValue: LocalizationValue, table: String? = nil, bundle: Bundle? = nil, locale: Locale = .current, comment: StaticString? = nil) {
-        self = (bundle ?? .main).localizedString(forKey: keyAndValue.key, value: keyAndValue.key, table: table)
+        self = keyAndValue.resolved(table: table, bundle: bundle, locale: locale)
     }
 
     /// Creates a localized string from a static key, with a localization value as the default.
     public init(localized key: StaticString, defaultValue: LocalizationValue, table: String? = nil, bundle: Bundle? = nil, locale: Locale = .current, comment: StaticString? = nil) {
-        self = (bundle ?? .main).localizedString(forKey: "\(key)", value: defaultValue.key, table: table)
+        self = Self._localized("\(key)", value: defaultValue.resolved(table: table, bundle: bundle, locale: locale), table: table, bundle: bundle, locale: locale)
     }
 
-    /// A localizable string's key and default value, built from a literal. Its key is the text
-    /// with the values in place (see the note at the top of this file).
+    /// A localizable string's key and default value, built from a literal: the text with the
+    /// values in place, and the format key Xcode extracts (`%@`, `%lld` for the values) with
+    /// the written values.
     public struct LocalizationValue: Hashable, Sendable, Codable, ExpressibleByStringInterpolation, CustomDebugStringConvertible {
         package var key: String
+        package var format: String
+        package var arguments: [String] = []
 
-        public init(_ value: String) { key = value }
-        public init(stringLiteral value: String) { key = value }
-        public init(stringInterpolation: StringInterpolation) { key = stringInterpolation.output }
+        public init(_ value: String) { key = value; format = value }
+        public init(stringLiteral value: String) { key = value; format = value }
+        public init(stringInterpolation: StringInterpolation) {
+            key = stringInterpolation.output
+            format = stringInterpolation.format
+            arguments = stringInterpolation.arguments
+        }
 
         public var debugDescription: String { key }
 
+        /// The catalog's string for the format key with the values in place, else for the text, else the text.
+        func resolved(table: String?, bundle: Bundle?, locale: Locale = .current) -> String {
+            if !arguments.isEmpty, let string = StringCatalogs.string(forFormat: format, arguments: arguments, table: table, language: String._language(locale)) { return string }
+            return String._localized(key, value: key, table: table, bundle: bundle, locale: locale)
+        }
+
         public struct StringInterpolation: StringInterpolationProtocol, Sendable {
             package var output = ""
+            package var format = ""
+            package var arguments: [String] = []
             public init(literalCapacity: Int, interpolationCount: Int) { output.reserveCapacity(literalCapacity) }
-            public mutating func appendLiteral(_ literal: String) { output += literal }
-            public mutating func appendInterpolation(_ string: String) { output += string }
-            public mutating func appendInterpolation<T>(_ value: T) { output += String(describing: value) }
+            private mutating func append(_ written: String, specifier: String) {
+                output += written
+                format += specifier
+                arguments.append(written)
+            }
+            public mutating func appendLiteral(_ literal: String) {
+                output += literal
+                format += literal.replacingOccurrences(of: "%", with: "%%")
+            }
+            public mutating func appendInterpolation(_ string: String) { append(string, specifier: "%@") }
+            public mutating func appendInterpolation<T>(_ value: T) { append(String(describing: value), specifier: StringCatalogs.specifier(for: value)) }
             /// A value written with a printf specifier: `"\(count, specifier: "%02d")"`.
             public mutating func appendInterpolation<T>(_ value: T, specifier: String) {
-                output += _PrintfFormat.format(specifier, [value])
+                #if os(WASI)
+                append(_PrintfFormat.format(specifier, [value]), specifier: specifier)
+                #else
+                append((value as? CVarArg).map { String(format: specifier, $0) } ?? String(describing: value), specifier: specifier)
+                #endif
             }
             /// A value written by a format style: `"\(date, format: .dateTime.year())"`.
             public mutating func appendInterpolation<F: FormatStyle>(_ input: F.FormatInput, format: F) where F.FormatOutput == String {
-                output += format.format(input)
+                append(format.format(input), specifier: "%@")
             }
         }
     }
@@ -91,6 +126,8 @@ public struct LocalizedStringResource: Hashable, Sendable, Codable, CustomString
     public var table: String?
     public var locale: Locale
     public var bundle: BundleDescription
+    /// An interpolated literal's written values, for the specifiers of its format key (`key`).
+    package var arguments: [String]?
 
     public init(_ keyAndValue: String, table: String? = nil, locale: Locale = .current, bundle: BundleDescription = .main, comment: StaticString? = nil) {
         key = keyAndValue
@@ -109,10 +146,21 @@ public struct LocalizedStringResource: Hashable, Sendable, Codable, CustomString
     }
 
     public init(stringLiteral value: String) { self.init(value) }
-    public init(stringInterpolation: DefaultStringInterpolation) { self.init(String(stringInterpolation: stringInterpolation)) }
+    /// An interpolated literal, keyed by its format (`"%lld items"`) as Xcode extracts it.
+    public init(stringInterpolation: String.LocalizationValue.StringInterpolation) {
+        let value = String.LocalizationValue(stringInterpolation: stringInterpolation)
+        self.init(value.format)
+        defaultValue = value.key
+        if !value.arguments.isEmpty { arguments = value.arguments }
+    }
 
-    /// The string the tables give the key, else the default value.
-    var resolved: String { Bundle.main.localizedString(forKey: key, value: defaultValue, table: table) }
+    /// The string the tables give the key (with the written values in place), else the default value.
+    var resolved: String {
+        if let arguments {
+            return StringCatalogs.string(forFormat: key, arguments: arguments, table: table, language: String._language(locale)) ?? defaultValue
+        }
+        return String._localized(key, value: defaultValue, table: table, bundle: nil, locale: locale)
+    }
 
     public var description: String { resolved }
 

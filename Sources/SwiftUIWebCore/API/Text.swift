@@ -9,16 +9,32 @@ public struct LocalizedStringKey: Equatable, Sendable, ExpressibleByStringInterp
     /// styling, draws the image and keeps a timer counting (IceCubes' poll "\(date, style:
     /// .timer)"); nil when everything interpolated is a plain value.
     package var parts: [Text]?
+    /// The format key Xcode extracts from an interpolated literal (`"%@ items"`, `"%lld件"`) and
+    /// the values as written, for the string catalogs; the table a `Text` names.
+    package var format: String
+    package var arguments: [String] = []
+    package var table: String?
 
-    public init(_ value: String) { key = value }
-    public init(stringLiteral value: String) { key = value }
+    public init(_ value: String) { key = value; format = value }
+    public init(stringLiteral value: String) { key = value; format = value }
     public init(stringInterpolation: StringInterpolation) {
         key = stringInterpolation.output
         parts = stringInterpolation.finishedParts
+        format = stringInterpolation.format
+        arguments = stringInterpolation.arguments
+    }
+
+    /// The text in the app's language (`StringCatalogs`): the catalog's string for the format
+    /// key with the values in place, else for the key, else the key itself.
+    package var localized: String {
+        if !arguments.isEmpty, let string = StringCatalogs.string(forFormat: format, arguments: arguments, table: table) { return string }
+        return StringCatalogs.string(forKey: key, table: table) ?? key
     }
 
     public struct StringInterpolation: StringInterpolationProtocol, Sendable {
         package var output = ""
+        package var format = ""
+        package var arguments: [String] = []
         /// The texts so far, and the literal run not yet added to them.
         private var parts: [Text] = []
         private var run = ""
@@ -31,19 +47,31 @@ public struct LocalizedStringKey: Equatable, Sendable, ExpressibleByStringInterp
             run += string
         }
 
+        /// An interpolated value, written: in the text, and as a specifier in the format key.
+        private mutating func appendValue(_ string: String, specifier: String) {
+            appendPlain(string)
+            format += specifier
+            arguments.append(string)
+        }
+
         /// The texts, when any interpolation was a text.
         fileprivate var finishedParts: [Text]? {
             guard hasText else { return nil }
             return run.isEmpty ? parts : parts + [Text(LocalizedStringKey(run))]
         }
 
-        public mutating func appendLiteral(_ literal: String) { appendPlain(literal) }
-        public mutating func appendInterpolation(_ string: String) { appendPlain(string) }
-        public mutating func appendInterpolation<S: StringProtocol>(_ string: S) { appendPlain(String(string)) }
-        public mutating func appendInterpolation<T: CustomStringConvertible>(_ value: T) { appendPlain(value.description) }
-        public mutating func appendInterpolation<T>(_ value: T) { appendPlain(String(describing: value)) }
+        public mutating func appendLiteral(_ literal: String) {
+            appendPlain(literal)
+            format += literal.replacingOccurrences(of: "%", with: "%%")
+        }
+        public mutating func appendInterpolation(_ string: String) { appendValue(string, specifier: "%@") }
+        public mutating func appendInterpolation<S: StringProtocol>(_ string: S) { appendValue(String(string), specifier: "%@") }
+        public mutating func appendInterpolation<T: CustomStringConvertible>(_ value: T) { appendValue(value.description, specifier: StringCatalogs.specifier(for: value)) }
+        public mutating func appendInterpolation<T>(_ value: T) { appendValue(String(describing: value), specifier: StringCatalogs.specifier(for: value)) }
         /// A text, kept with its own styling.
         public mutating func appendInterpolation(_ text: Text) {
+            format += "%@"
+            arguments.append(text.resolvedString)
             output += text.resolvedString
             if !run.isEmpty { parts.append(Text(LocalizedStringKey(run))) }
             run = ""
@@ -58,16 +86,16 @@ public struct LocalizedStringKey: Equatable, Sendable, ExpressibleByStringInterp
         }
         /// A number written with a printf specifier: `"\(value, specifier: "%.1f")"`.
         public mutating func appendInterpolation<T: CVarArg>(_ value: T, specifier: String) {
-            appendPlain(String(format: specifier, value))
+            appendValue(String(format: specifier, value), specifier: specifier)
         }
         /// A value written by a format style: `"\(date, format: .dateTime.year())"`.
         public mutating func appendInterpolation<F: FormatStyle>(_ input: F.FormatInput, format: F) where F.FormatOutput == String {
-            appendPlain(format.format(input))
+            appendValue(format.format(input), specifier: "%@")
         }
         /// A value written by a formatter (a `Date` by a `DateFormatter`, an `NSNumber`); its
         /// description when the formatter cannot represent it.
         public mutating func appendInterpolation<Subject>(_ subject: Subject, formatter: Formatter?) {
-            appendPlain(formatter?.string(for: subject) ?? String(describing: subject))
+            appendValue(formatter?.string(for: subject) ?? String(describing: subject), specifier: "%@")
         }
     }
 }
@@ -198,6 +226,8 @@ public struct Text: Equatable, Sendable {
         if let parts = key.parts {
             storage = .concatenated(parts)
         } else {
+            var key = key
+            key.table = tableName
             storage = .localized(key)
         }
     }
@@ -219,11 +249,11 @@ public struct Text: Equatable, Sendable {
         #endif
     }
 
-    /// The displayed string (localization is identity until Phase 3; markdown markup removed).
+    /// The displayed string (in the app's language, through the string catalogs; markdown markup removed).
     package var resolvedString: String {
         switch storage {
         case .verbatim(let s): return s
-        case .localized(let key): return _InlineMarkdown.parse(key.key).map(\.text).joined()
+        case .localized(let key): return _InlineMarkdown.parse(key.localized).map(\.text).joined()
         case .concatenated(let parts): return parts.map(\.resolvedString).joined()
         case .image: return ""
         case .date(let date, let style): return _DateText.string(for: date, style: style, context: .current)
@@ -245,7 +275,7 @@ public struct Text: Equatable, Sendable {
         switch storage {
         case .verbatim(let s): return [Part(string: s, modifiers: effective)]
         case .localized(let key):
-            return _InlineMarkdown.parse(key.key).map { run in
+            return _InlineMarkdown.parse(key.localized).map { run in
                 var modifiers = effective
                 if run.bold { modifiers.bold = true }
                 if run.italic { modifiers.italic = true }
