@@ -277,9 +277,16 @@ package struct _ControlLabel<Content: View>: View {
         if !labelsHidden {
             // macOS dims a disabled control's label; an iPhone keeps a toggle's or stepper's
             // label black (ios/toggle/basic, ios/stepper/basic `disabled`).
-            _IconAlignedTitle(content: label)
-                .font(font)
-                .foregroundColor(isEnabled || profile.isIOS ? nil : Color.primary.opacity(PlatformMetrics.disabledLabelOpacity))
+            // An enabled label keeps the inherited colour (a button's tint over a
+            // `LabeledContent` label), so no colour is set for it.
+            if isEnabled || profile.isIOS {
+                _IconAlignedTitle(content: label)
+                    .font(font)
+            } else {
+                _IconAlignedTitle(content: label)
+                    .font(font)
+                    .foregroundColor(Color.primary.opacity(PlatformMetrics.disabledLabelOpacity))
+            }
         }
     }
 }

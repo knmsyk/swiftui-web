@@ -158,9 +158,10 @@ extension _LabeledContentRow: View {
                 .alignmentGuide(VerticalAlignment._formRowTop) { _ in -PlatformMetrics.formLabeledContentRowOffset }
         } else if labelsHidden {
             configuration.content
-        } else if platformProfile.isIOS && inListRow {
-            // An iOS list or form row: the label leading, the value in the secondary colour at
-            // the trailing edge (Settings-style rows, a value beside a navigation chevron).
+        } else if platformProfile.isIOS {
+            // iOS, in a list or form row and outside one (a button's label): the label leading,
+            // the value in the secondary colour at the trailing edge (Settings-style rows, a
+            // value beside a navigation chevron, a checkmark at the end of a button).
             HStack {
                 _ControlLabel(label: configuration.label)
                 Spacer(minLength: 0)
