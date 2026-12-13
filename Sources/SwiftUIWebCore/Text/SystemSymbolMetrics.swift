@@ -58,6 +58,14 @@ package enum SystemSymbolMetrics {
             descent += (variant.descent - body.descent) * factor * (inverse ? -1 : 1)
         }
         if let weightIndex { apply(entry(weightIndex)) } else if lightWeight { apply(entry(semiboldIndex), inverse: true) }
+        else if weight.value >= 500 {
+            // Medium: half way to semibold.
+            let semibold = entry(semiboldIndex)
+            if body.width > 0, body.height > 0 {
+                width *= (1 + semibold.width / body.width) / 2
+                height *= (1 + semibold.height / body.height) / 2
+            }
+        }
         if let scaleIndex { apply(entry(scaleIndex)) }
         func half(_ v: CGFloat) -> CGFloat { (v * 2).rounded() / 2 }
         return Size(width: half(width), height: half(height), descent: half(descent))
