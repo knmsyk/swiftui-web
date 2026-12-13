@@ -29,6 +29,10 @@ public struct Color: Hashable, Sendable, _ExpressibleByColorLiteral {
         /// The ink controls are drawn with, at an alpha: black in the light appearance, white in
         /// the dark one (button fills, tracks, separators; Docs/elements/DarkMode.md).
         case controlInk
+        /// The colour of control fills at an alpha (bordered buttons, segmented tracks): the
+        /// control ink on macOS; iOS's system fills are a blue-grey (120, 120, 128) in the light
+        /// appearance (iOS 27 goldens, read premultiplied: (19, 19, 19, 41) is that grey at 0.16).
+        case controlFill
         /// The ground of an inset grouped list and its cards (iOS: grey / white in the light
         /// appearance, black / (28, 28, 30) in the dark one; macOS lists use `controlBackground`).
         case groupedBackground, groupedCard

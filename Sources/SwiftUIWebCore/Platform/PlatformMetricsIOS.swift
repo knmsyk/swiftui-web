@@ -9,7 +9,7 @@ extension PlatformMetricsTable {
         t.buttonHorizontalPadding = 12
         t.buttonVerticalPadding = 7
         t.buttonHeight = 103.0 / 3                                      // iOS 27: the 20⅓ pt body line + 2 × 7 (38.5 on iOS 26)
-        t.buttonFill = Color(storage: .system(.controlInk), opacityMultiplier: 41.0 / 255)
+        t.buttonFill = Color(storage: .system(.controlFill), opacityMultiplier: 41.0 / 255)
         // Control sizes and the disabled look (ios/button/looks): mini and small are 31 pt capsules
         // of a subheadline label 10 in; large and extra large 54.5 pt capsules of a body label
         // 20 in; a disabled prominent button wears the bordered fill with its label at 17 %,

@@ -23,6 +23,7 @@ extension PlatformProfile {
         .accentColor: RGBA(r: 0, g: 136, b: 255),       // default accent = blue
         .link: RGBA(r: 0, g: 104, b: 218),              // link/basic: 0, 104, 218
         .controlInk: .black,
+        .controlFill: .black,
         .windowBackground: .white,                      // NSColor.windowBackgroundColor (macOS 26.2)
         .controlBackground: .white,
         .groupedBackground: .white,
@@ -54,6 +55,7 @@ extension PlatformProfile {
         .accentColor: RGBA(r: 0, g: 122, b: 255),                    // the dark accent is not the dark blue
         .link: RGBA(r: 65, g: 156, b: 255),
         .controlInk: .white,
+        .controlFill: .white,
         .windowBackground: RGBA(r: 30, g: 30, b: 30),
         .controlBackground: RGBA(r: 30, g: 30, b: 30),               // text field and list fills
         .groupedBackground: RGBA(r: 30, g: 30, b: 30),
@@ -71,6 +73,7 @@ extension PlatformProfile {
         .secondary: RGBA(r: 60, g: 60, b: 67, a: 0.6),        // secondaryLabel
         .groupedBackground: RGBA(r: 242, g: 242, b: 247),     // systemGroupedBackground (ios/nav/basic)
         .groupedCard: .white,
+        .controlFill: RGBA(r: 120, g: 120, b: 128),           // systemFill's grey (ios/button/basic, ios/picker/basic)
     ]) { $1 }
 
     package static let iOSDarkColors: [Color.SystemColor: RGBA] = macOSDarkColors.merging([

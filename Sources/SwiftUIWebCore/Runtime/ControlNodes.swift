@@ -489,7 +489,8 @@ package final class PickerNode: LayoutNode<_PickerHost>, _Interactive, _KeyHandl
             return
         }
         list.append(.fillRRect(control, cornerRadius: PlatformMetrics.segmentedCornerRadius,
-                               black(enabled ? PlatformMetrics.segmentedFill : PlatformMetrics.popUpDisabledFill)))
+                               environment.platformProfile.resolve(.controlFill, scheme: environment.colorScheme)
+                                   .multiplyingAlpha(by: enabled ? PlatformMetrics.segmentedFill : PlatformMetrics.popUpDisabledFill)))
         if let selectedIndex {
             let inset = PlatformMetrics.segmentedSelectedInset
             let cell = context.absoluteRect(options[selectedIndex].frame).insetBy(dx: inset.width, dy: inset.height)
