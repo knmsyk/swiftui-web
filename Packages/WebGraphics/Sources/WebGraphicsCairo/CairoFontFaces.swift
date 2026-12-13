@@ -106,6 +106,16 @@ public enum CairoFontFaces {
 
     static let trimmedAtEnd: Set<Character> = Set("、。，．」』）】〉》〕］｝")
     static let trimmedAtStart: Set<Character> = Set("「『（【〈《〔［｛")
+    static let closingBrackets: Set<Character> = Set("」』）】〉》〕］｝")
+
+    /// With `cjkEm` set, a bracket takes half an em plus a gap on its open side (before an
+    /// opening bracket, after a closing one), in ems: none at the text's ends, `cjk` against a
+    /// kana or kanji, `punctuation` against another bracket or comma, `latin` against a run of
+    /// Latin text. iOS 27 (17e, body and subheadline): 一（一）一 is 4.71 em, ten brackets in a
+    /// row 7.41, Mac「あ and 」Mac set the bracket about three quarters of an em.
+    public static var bracketGap: (cjk: CGFloat, punctuation: CGFloat, latin: CGFloat) = (0.3535, 0.267, 0.245)
+    /// The part of a comma's open half kept before a run of Latin text, in ems.
+    public static var commaLatinGap: CGFloat = 0.42
 
     /// One run in one face, glyph by glyph: each glyph's offset from the pen and its advance,
     /// as the engine measures and the painter places them. `context` has the face selected.
@@ -124,8 +134,28 @@ public enum CairoFontFaces {
                 advance += each.advance
             }
             if face.cjk, cjkEm != nil {
-                if atEnd, index == characters.count - 1, trimmedAtEnd.contains(character) { advance /= 2 }
-                if atStart, index == 0, trimmedAtStart.contains(character) { placement -= advance / 2; advance /= 2 }
+                let opening = trimmedAtStart.contains(character), closing = closingBrackets.contains(character)
+                if opening || closing {
+                    // The neighbour on the open side: none at the text's ends, another run's
+                    // Latin text at the run's ends.
+                    let neighbourIndex = opening ? index - 1 : index + 1
+                    let gap: CGFloat
+                    if characters.indices.contains(neighbourIndex) {
+                        let neighbour = characters[neighbourIndex]
+                        gap = trimmedAtStart.contains(neighbour) || trimmedAtEnd.contains(neighbour) ? bracketGap.punctuation : bracketGap.cjk
+                    } else {
+                        gap = (opening ? atStart : atEnd) ? 0 : bracketGap.latin
+                    }
+                    let half = advance / 2
+                    let em = advance
+                    advance = half + gap * em
+                    if opening { placement -= half - gap * em }
+                } else if index == characters.count - 1, trimmedAtEnd.contains(character) {
+                    if atEnd { advance /= 2 }
+                    // A comma before Latin text keeps `commaLatinGap` of its open half (iOS 27:
+                    // あ、Mac sets the comma 0.92 em at body and subheadline; the full stop stays whole).
+                    else if character == "、" || character == "，" { advance *= 0.5 + commaLatinGap }
+                }
             }
             if index + 1 < characters.count { advance += kerning(face, character, characters[index + 1], size: size) }
             out.append((glyph, character, placement, advance + face.tracking))
