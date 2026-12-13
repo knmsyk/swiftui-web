@@ -107,8 +107,10 @@ extension View {
     }
 
     /// Sets the view's background to a style.
+    /// The fill extends into the safe area on `edges` (all of them by default), as SwiftUI's does:
+    /// a screen's background colour reaches under the navigation bar and the home indicator.
     nonisolated public func background<S: ShapeStyle>(_ style: S, ignoresSafeAreaEdges edges: Edge.Set = .all) -> some View {
-        modifier(_BackgroundModifier(background: FillShapeView(shape: Rectangle(), style: style, fillStyle: FillStyle(), background: EmptyView()), alignment: .center))
+        modifier(_BackgroundModifier(background: FillShapeView(shape: Rectangle(), style: style, fillStyle: FillStyle(), background: EmptyView()).ignoresSafeArea(.all, edges: edges), alignment: .center))
     }
 
     /// Sets the view's background to a shape filled with a style.
@@ -141,7 +143,7 @@ extension View {
 
     /// Layers a style in front of this view.
     nonisolated public func overlay<S: ShapeStyle>(_ style: S, ignoresSafeAreaEdges edges: Edge.Set = .all) -> some View {
-        modifier(_OverlayModifier(overlay: FillShapeView(shape: Rectangle(), style: style, fillStyle: FillStyle(), background: EmptyView()), alignment: .center))
+        modifier(_OverlayModifier(overlay: FillShapeView(shape: Rectangle(), style: style, fillStyle: FillStyle(), background: EmptyView()).ignoresSafeArea(.all, edges: edges), alignment: .center))
     }
 
     /// Layers a shape filled with a style in front of this view.
