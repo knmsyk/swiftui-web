@@ -775,6 +775,167 @@ extension AttributeScopes.FoundationAttributes {
         fatalError("an attribute key path, never instantiated")
     }
 }
+
+// corelibs Foundation has no block presentation intents (markdown read here is inline only, so
+// no run carries one) and no conversion from AttributedString to NSAttributedString.
+public struct PresentationIntent: Hashable, Sendable, Codable {
+    public struct IntentType: Hashable, Sendable, Codable, CustomStringConvertible {
+        public enum Kind: Hashable, Sendable, Codable {
+            case paragraph, orderedList, unorderedList, blockQuote, thematicBreak, tableHeaderRow
+            case header(level: Int)
+            case listItem(ordinal: Int)
+            case codeBlock(languageHint: String?)
+            case table(columns: [PresentationIntent.TableColumn])
+            case tableRow(rowIndex: Int)
+            case tableCell(columnIndex: Int)
+        }
+        public var kind: Kind
+        public var identity: Int
+        public init(_ kind: Kind, identity: Int) { self.kind = kind; self.identity = identity }
+        public var description: String { "\(kind) (id \(identity))" }
+    }
+    public struct TableColumn: Hashable, Sendable, Codable {
+        public enum Alignment: Int, Hashable, Sendable, Codable { case left, center, right }
+        public var alignment: Alignment
+        public init(alignment: Alignment) { self.alignment = alignment }
+    }
+    /// The intents from the innermost block out.
+    public var components: [IntentType]
+    public init(_ kind: IntentType.Kind, identity: Int, parent: PresentationIntent? = nil) {
+        components = [IntentType(kind, identity: identity)] + (parent?.components ?? [])
+    }
+    public init(types: [IntentType]) { components = types }
+}
+
+extension AttributeScopes.FoundationAttributes {
+    public enum PresentationIntentAttribute: AttributedStringKey {
+        public typealias Value = PresentationIntent
+        public static let name = "NSPresentationIntent"
+    }
+
+    public var presentationIntent: PresentationIntentAttribute {
+        fatalError("an attribute key path, never instantiated")
+    }
+}
+
+extension AttributedString {
+    /// An `NSAttributedString`'s characters with its links and inline presentation intents (the
+    /// attributes the conversion back writes), as Apple's conversion reads the Foundation scope.
+    public init(_ nsStr: NSAttributedString) {
+        self.init()
+        let string = nsStr.string as NSString
+        var location = 0
+        while location < nsStr.length {
+            var range = NSRange(location: location, length: 0)
+            let attributes = nsStr.attributes(at: location, effectiveRange: &range)
+            var container = AttributeContainer()
+            if let link = attributes[NSAttributedString.Key("NSLink")] {
+                if let url = link as? URL { container.link = url } else if let text = link as? String { container.link = URL(string: text) }
+            }
+            if let raw = attributes[NSAttributedString.Key("NSInlinePresentationIntent")] as? UInt {
+                container.inlinePresentationIntent = InlinePresentationIntent(rawValue: raw)
+            }
+            append(AttributedString(string.substring(with: range), attributes: container))
+            location = max(range.location + range.length, location + 1)
+        }
+    }
+}
+
+extension NSAttributedString {
+    /// A Swift attributed string's characters with its links and inline presentation intents,
+    /// keyed by name as Foundation's conversion keys them.
+    public convenience init(_ attrStr: AttributedString) {
+        let built = NSMutableAttributedString(string: "")
+        for run in attrStr.runs {
+            var attributes: [NSAttributedString.Key: Any] = [:]
+            if let link = run.link { attributes[NSAttributedString.Key("NSLink")] = link }
+            if let intent = run.inlinePresentationIntent { attributes[NSAttributedString.Key("NSInlinePresentationIntent")] = intent.rawValue }
+            built.append(NSAttributedString(string: String(attrStr[run.range].characters), attributes: attributes))
+        }
+        self.init(attributedString: built)
+    }
+}
+
+// corelibs Foundation's AttributedString is not Codable. Apple's encodes the Foundation scope as
+// an unkeyed list alternating each run's text and its attributes by name; this writes and reads
+// that shape for the text, links and inline presentation intents.
+extension AttributedString: @retroactive Codable {
+    private struct _Name: CodingKey {
+        var stringValue: String
+        init(stringValue: String) { self.stringValue = stringValue }
+        var intValue: Int? { nil }
+        init?(intValue: Int) { nil }
+        static let link = _Name(stringValue: "NSLink")
+        static let intent = _Name(stringValue: "NSInlinePresentationIntent")
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var list = encoder.unkeyedContainer()
+        for run in runs {
+            try list.encode(String(self[run.range].characters))
+            var attributes = list.nestedContainer(keyedBy: _Name.self)
+            if let link = run.link { try attributes.encode(link, forKey: .link) }
+            if let intent = run.inlinePresentationIntent { try attributes.encode(intent.rawValue, forKey: .intent) }
+        }
+    }
+
+    public init(from decoder: Decoder) throws {
+        self.init()
+        var list = try decoder.unkeyedContainer()
+        while !list.isAtEnd {
+            let text = try list.decode(String.self)
+            var container = AttributeContainer()
+            if !list.isAtEnd {
+                let attributes = try list.nestedContainer(keyedBy: _Name.self)
+                if let link = try attributes.decodeIfPresent(URL.self, forKey: .link) { container.link = link }
+                if let intent = try attributes.decodeIfPresent(UInt.self, forKey: .intent) {
+                    container.inlinePresentationIntent = InlinePresentationIntent(rawValue: intent)
+                }
+            }
+            append(AttributedString(text, attributes: container))
+        }
+    }
+}
+
+// corelibs Foundation has no Markdown reader either: the same inline reader wasm uses, into
+// Foundation's AttributedString with the presentation intents and links Apple's sets.
+extension AttributedString {
+    /// How markdown is read. The inline syntax is what's parsed in every case; the other
+    /// options are kept for the code that sets them.
+    public struct MarkdownParsingOptions: Hashable, Sendable {
+        public enum InterpretedSyntax: Hashable, Sendable { case full, inlineOnly, inlineOnlyPreservingWhitespace }
+        public enum FailurePolicy: Hashable, Sendable { case throwError, returnPartiallyParsedIfPossible }
+        public var allowsExtendedAttributes: Bool
+        public var interpretedSyntax: InterpretedSyntax
+        public var failurePolicy: FailurePolicy
+        public var languageCode: String?
+        public var appliesSourcePositionAttributes: Bool
+        public init(allowsExtendedAttributes: Bool = false, interpretedSyntax: InterpretedSyntax = .full,
+                    failurePolicy: FailurePolicy = .throwError, languageCode: String? = nil, appliesSourcePositionAttributes: Bool = false) {
+            self.allowsExtendedAttributes = allowsExtendedAttributes
+            self.interpretedSyntax = interpretedSyntax
+            self.failurePolicy = failurePolicy
+            self.languageCode = languageCode
+            self.appliesSourcePositionAttributes = appliesSourcePositionAttributes
+        }
+    }
+
+    /// Markdown text parsed into runs with `inlinePresentationIntent` and `link` attributes.
+    public init(markdown: String, options: MarkdownParsingOptions = MarkdownParsingOptions(), baseURL: URL? = nil) throws {
+        self.init()
+        for run in _InlineMarkdown.parse(markdown) {
+            var container = AttributeContainer()
+            var intent = InlinePresentationIntent()
+            if run.bold { intent.insert(.stronglyEmphasized) }
+            if run.italic { intent.insert(.emphasized) }
+            if run.code { intent.insert(.code) }
+            if run.strikethrough { intent.insert(.strikethrough) }
+            if !intent.isEmpty { container.inlinePresentationIntent = intent }
+            if let link = run.link, let url = URL(string: link, relativeTo: baseURL) { container.link = url }
+            append(AttributedString(run.text, attributes: container))
+        }
+    }
+}
 #endif
 
 #if os(WASI) || os(Linux)

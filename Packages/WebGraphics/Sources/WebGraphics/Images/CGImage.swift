@@ -104,6 +104,10 @@ public enum CGInterpolationQuality: Int32, Sendable {
 public final class CGDataProvider: @unchecked Sendable {
     public let data: Data?
     public init?(data: Data) { self.data = data }
+    #if !os(WASI)
+    /// Apple's initializer takes `CFData`, which `NSData` bridges to.
+    public convenience init?(data: NSData) { self.init(data: data as Data) }
+    #endif
     /// A provider of the file at `url` (a file URL the app can read).
     public convenience init?(url: URL) {
         guard let data = try? Data(contentsOf: url) else { return nil }

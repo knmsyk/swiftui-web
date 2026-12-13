@@ -10,6 +10,8 @@ public final class FileWrapper {
 
     public init(regularFileWithContents contents: Data) { regularFileContents = contents }
     public init(directoryWithFileWrappers childrenByPreferredName: [String: FileWrapper]) { fileWrappers = childrenByPreferredName }
+    /// NSObject's plain initializer, which Apple's inherits: a wrapper with no contents yet.
+    public init() {}
 
     public var isRegularFile: Bool { regularFileContents != nil }
     public var isDirectory: Bool { fileWrappers != nil }
