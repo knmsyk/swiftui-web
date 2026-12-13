@@ -190,7 +190,8 @@ package final class SwitchNode: LeafNode<_SwitchControl> {
         let dim = enabled ? 1.0 : 0.5
         let offAlpha = environment._isDark ? PlatformMetrics.switchOffAlphaDark : PlatformMetrics.switchOffAlpha
         let onColor = environment._tint.map { $0.resolve(in: environment) } ?? PlatformMetrics.switchOnColor
-        let fill = view.isOn ? onColor.multiplyingAlpha(by: dim) : environment._ink(offAlpha * dim)
+        let offFill = !environment._isDark ? PlatformMetrics.switchOffFill.map { $0.multiplyingAlpha(by: dim) } : nil
+        let fill = view.isOn ? onColor.multiplyingAlpha(by: dim) : offFill ?? environment._ink(offAlpha * dim)
         list.append(.fillRRect(track, cornerRadius: track.height / 2, fill))
         let inset = PlatformMetrics.switchKnobInset
         let knobSize = PlatformMetrics.switchKnobSize

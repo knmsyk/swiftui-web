@@ -628,6 +628,7 @@ extension PlatformMetrics {
     package static var switchFrameSize: CGSize { current.switchFrameSize }
     package static var switchOnColor: RGBA { current.switchOnColor }
     package static var switchOffAlpha: Double { current.switchOffAlpha }
+    package static var switchOffFill: RGBA? { current.switchOffFill }
     package static var switchOffAlphaDark: Double { current.switchOffAlphaDark }
     package static var switchKnobShadowAlpha: Double { current.switchKnobShadowAlpha }
     package static var sliderFillsWithAccent: Bool { current.sliderFillsWithAccent }

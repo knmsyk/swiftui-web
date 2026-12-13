@@ -780,6 +780,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var switchFrameSize = CGSize(width: 54, height: 24)     // the switch's layout frame; the painted capsule is switchSize
     package var switchOnColor = RGBA(r: 52, g: 199, b: 89)          // iOS systemGreen
     package var switchOffAlpha = 0.09
+    package var switchOffFill: RGBA? = nil                            // iOS light: the off track's own colour, else the ink at switchOffAlpha
     package var switchOffAlphaDark = 0.22                            // iOS dark: (57, 57, 60) on black, not measured (Catalyst's switch is Mac-shaped)
     package var switchKnobShadowAlpha = 0.15
     package var sliderFillsWithAccent = false

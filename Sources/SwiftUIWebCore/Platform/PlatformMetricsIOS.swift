@@ -38,7 +38,11 @@ extension PlatformMetricsTable {
         // iOS 27 (iPhone 17e): a 61 × 28 switch, its knob 23 tall (the green pill's pixels; knob width estimated).
         t.switchFrameSize = CGSize(width: 61, height: 28)
         t.switchSize = CGSize(width: 61, height: 28)
-        t.switchKnobSize = CGSize(width: 35, height: 23)
+        t.switchKnobSize = CGSize(width: 36, height: 23)                 // iOS 27 golden: the off knob 36 × 23, 2.5 in
+        // The off track (golden pixels read premultiplied: (18, 18, 19, 76)) is a grey (60, 60, 67)
+        // at 0.3, 197 over white; the knob's shadow is a faint line under it.
+        t.switchOffFill = RGBA(r: 60, g: 60, b: 67, a: 76.0 / 255)
+        t.switchKnobShadowAlpha = 0.05
         t.switchKnobInset = 2.5
         t.switchLabelSpacing = 8
         // Slider (ios/slider/basic): 31 pt rows, the accent fill; painted with the iOS round knob.
