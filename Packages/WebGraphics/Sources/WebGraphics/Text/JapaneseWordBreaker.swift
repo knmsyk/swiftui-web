@@ -42,10 +42,16 @@ enum JapaneseWordBreaker {
     static func boundaries(_ chars: [Character]) -> Set<Int> {
         let words = scored(chars, words)
         let phrases = scored(chars, phrases)
-        return words.filter { i in
+        var result = words.filter { i in
             !(isHiragana(chars[i - 1]) && isHiragana(chars[i])) || phrases.contains(i) || startsAuxiliaryVerb(chars, at: i)
         }
+        // A kanji numeral is a word of its own: iOS 27 ends a line on 二 and starts the last
+        // one at 行 in …折り返されて二 | 行になります。 (ios/list/rows-ja).
+        for i in 1..<chars.count where isKanjiNumeral(chars[i - 1]) && !isKanjiNumeral(chars[i]) { result.insert(i) }
+        return result
     }
+
+    private static func isKanjiNumeral(_ c: Character) -> Bool { "〇一二三四五六七八九十百千万億".contains(c) }
 
     private static func scored(_ chars: [Character], _ m: Model) -> Set<Int> {
         func w(_ group: String, _ key: String) -> Int { m.groups[group]?[key] ?? 0 }
