@@ -488,6 +488,7 @@ extension EnvironmentValues {
         // start inside a word starts at the word instead (一覧に表示 | されます), elsewhere a last
         // line of one character takes one more (まだありま | せん。).
         options.japaneseWordBreaks = locale.identifier.hasPrefix("ja")
+        options.linePitchAdjustment = _linePitchAdjustment
         return options
     }
 

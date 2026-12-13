@@ -42,6 +42,9 @@ public struct TextLayoutOptions: Hashable, Sendable {
     /// Japanese breaks only between words (a Japanese locale on Apple platforms); otherwise
     /// between any two Japanese or Chinese characters.
     public var japaneseWordBreaks = false
+    /// Added to the font's line pitch between consecutive lines (an iOS list footer sets its
+    /// footnote 2 pt tighter than the style's own pitch).
+    public var linePitchAdjustment: CGFloat = 0
 
     /// The same options with the letter spacing taken out (the layouter measures it itself).
     public var withoutLetterSpacing: TextLayoutOptions {

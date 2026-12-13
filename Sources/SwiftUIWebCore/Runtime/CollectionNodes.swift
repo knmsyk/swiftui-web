@@ -257,6 +257,7 @@ package final class SectionNode<Parent: View, Content: View, Footer: View>:
         var styled = environment
         styled.font = footer ? styling.footerFont ?? styling.font : styling.font
         styled.foregroundColor = footer ? styling.footerForeground ?? styling.foreground : styling.foreground
+        if footer { styled._linePitchAdjustment = styling.footerLinePitchAdjustment }
         styled._sectionStyling = nil
         return styled
     }

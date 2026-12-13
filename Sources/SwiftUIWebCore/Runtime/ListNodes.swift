@@ -64,7 +64,8 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
         environment._lazyContainerAxis = .vertical
         if let font = profile.rowFont { environment.font = font }
         if let color = profile.rowForeground { environment.foregroundColor = color }
-        environment._sectionStyling = _SectionStyling(font: profile.headerFont ?? .subheadline.weight(.semibold), foreground: .secondary, footerFont: profile.footerFont)
+        environment._sectionStyling = _SectionStyling(font: profile.headerFont ?? .subheadline.weight(.semibold), foreground: .secondary, footerFont: profile.footerFont,
+                                                      footerLinePitchAdjustment: environment.platformProfile.isIOS ? -2 : 0)
         let metrics = environment.platformProfile.metrics   // read explicitly: updates run outside a profile selection
         environment._labelIconLayout = _LabelIconLayout(iconWidth: metrics.listLabelIconWidth, spacing: profile.labelIconSpacing ?? metrics.listLabelIconSpacing,
                                                         tint: .accentColor, scale: metrics.listLabelIconScale,
@@ -1178,6 +1179,21 @@ package struct _SectionStyling: Equatable {
     package var footerFont: Font? = nil
     /// The footer's colour when it differs from the header's (a grouped form: secondary).
     package var footerForeground: Color? = nil
+    /// Added to the footer text's line pitch (iOS 27: a list footer's footnote lines are 16
+    /// apart, not the style's 18).
+    package var footerLinePitchAdjustment: CGFloat = 0
+}
+
+package struct LinePitchAdjustmentKey: EnvironmentKey {
+    package static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    /// Added to the line pitch of text in this environment (a container's footer styling).
+    package var _linePitchAdjustment: CGFloat {
+        get { self[LinePitchAdjustmentKey.self] }
+        set { self[LinePitchAdjustmentKey.self] = newValue }
+    }
 }
 
 package struct SectionStylingKey: EnvironmentKey {

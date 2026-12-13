@@ -405,7 +405,7 @@ public struct TextLayouter {
             let scaledStyle = lineFonts.contains { $0.sizeCategory != nil }
             let unroundedHeight = scaledStyle ? max(lineMetrics.map { $0.unroundedLineHeight > 0 ? $0.unroundedLineHeight : $0.lineHeight }.max() ?? 0, inlineHeight) : lineHeight
             let baseline = lineMetrics.map(\.baseline).max() ?? 0
-            let pitch = lineMetrics.map { $0.pitch(lineSpacing: options.lineSpacing) }.max() ?? 0
+            let pitch = (lineMetrics.map { $0.pitch(lineSpacing: options.lineSpacing) }.max() ?? 0) + options.linePitchAdjustment
             let start = string.index(string.startIndex, offsetBy: piece.lo)
             let end = string.index(string.startIndex, offsetBy: piece.hi)
             lines.append(TextLayout.Line(range: start..<end, width: piece.width, inkWidth: piece.inkWidth,
