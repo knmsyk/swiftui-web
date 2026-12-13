@@ -273,6 +273,7 @@ extension PlatformMetrics {
     package static var tabIconSize: CGFloat { current.tabIconSize }
     package static var tabIconCenter: CGFloat { current.tabIconCenter }
     package static var tabBarRimAlpha: Double { current.tabBarRimAlpha }
+    package static var glassRimSideAlpha: Double { current.glassRimSideAlpha }
     package static var tabBarShadowScale: Double { current.tabBarShadowScale }
     package static var tabLabelSize: CGFloat { current.tabLabelSize }
     package static var tabLabelBaseline: CGFloat { current.tabLabelBaseline }

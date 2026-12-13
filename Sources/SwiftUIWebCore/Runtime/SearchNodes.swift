@@ -451,7 +451,7 @@ struct _IOSSearchBarView: View {
         .background(Capsule().fill(Color(PlatformMetrics.searchFieldFill))
             .shadow(color: Color.black.opacity(PlatformMetrics.searchFieldShadowAlpha),
                     radius: PlatformMetrics.searchFieldShadowRadius, y: PlatformMetrics.searchFieldShadowOffset))
-        .overlay(Capsule().strokeBorder(Color.black.opacity(PlatformMetrics.searchFieldRimAlpha), lineWidth: 0.5))
+        .overlay(_IOSGlassRim(alpha: PlatformMetrics.searchFieldRimAlpha))
     }
 
     private func cancel() {

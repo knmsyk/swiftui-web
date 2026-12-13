@@ -877,6 +877,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var navigationBarGlassOutset: CGFloat = 0                  // the glass capsule's reach past the item's frame
     package var navigationBarImageScale: Image.Scale = .medium         // bar items' symbols (iOS 27: large, a 24 x 8.33 ellipsis)
     package var navigationBarGlassRimAlpha = 0.06                      // its hairline rim
+    package var glassRimSideAlpha = 0.0                                // a glass rim at its vertical ends (0: even)
     package var disabledBarItemLabelOpacity = 0.3                      // a disabled bar item's label
     // A navigation stack inside a sheet (ios/sheet/nav): its bar, title and items sit 5.5 lower
     // than at the window's top (the row under an inline untitled bar at 104.5 from the card's

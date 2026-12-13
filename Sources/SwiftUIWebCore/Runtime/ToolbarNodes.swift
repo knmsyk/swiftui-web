@@ -598,8 +598,27 @@ struct _IOSBarGlass: View {
             .fill(prominent ? AnyShapeStyle(Color.accentColor.opacity(isPressed ? 0.7 : 1))
                             : AnyShapeStyle(Color(.sRGB, white: 1, opacity: isPressed ? 0.3 : 0.45)))
             .shadow(color: Color(.sRGB, white: 0, opacity: 0.08), radius: 4, y: 2)
-            .overlay(Capsule().strokeBorder(Color(.sRGB, white: 0, opacity: PlatformMetrics.navigationBarGlassRimAlpha), lineWidth: 0.5))
+            .overlay(_IOSGlassRim(alpha: PlatformMetrics.navigationBarGlassRimAlpha))
             .padding(-PlatformMetrics.navigationBarGlassOutset)
+    }
+}
+
+/// The hairline rim of an iOS glass capsule: `alpha` black along its top and bottom, darker
+/// (`glassRimSideAlpha`) where its ends turn vertical (iOS 27: bar pills, the search field
+/// and the tab capsule read about a quarter black at their sides, a tenth on top).
+struct _IOSGlassRim: View {
+    let alpha: Double
+
+    var body: some View {
+        let side = max(alpha, PlatformMetrics.glassRimSideAlpha)
+        if side == alpha {
+            Capsule().strokeBorder(Color(.sRGB, white: 0, opacity: alpha), lineWidth: 0.5)
+        } else {
+            Capsule().strokeBorder(LinearGradient(stops: [.init(color: Color(.sRGB, white: 0, opacity: alpha), location: 0),
+                                                          .init(color: Color(.sRGB, white: 0, opacity: side), location: 0.5),
+                                                          .init(color: Color(.sRGB, white: 0, opacity: alpha), location: 1)],
+                                                  startPoint: .top, endPoint: .bottom), lineWidth: 0.5)
+        }
     }
 }
 

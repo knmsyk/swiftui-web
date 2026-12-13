@@ -227,8 +227,10 @@ extension PlatformMetricsTable {
         // iOS 27 bar items (ios/search/empty-list): a 36 pt item in a 44 pt glass capsule with a
         // hairline rim; a disabled item's label about a third black, its glass unchanged.
         t.navigationBarGlassOutset = 4
-        t.tabBarRimAlpha = 0.15                                        // iOS 27 (ios/tabs/four): the tab capsule's hairline rim, shadow nearly gone
+        // iOS 27 (ios/tabs/four): the tab capsule's hairline rim, its shadow nearly gone.
         t.tabBarShadowScale = 0.17
+        t.glassRimSideAlpha = 0.25                                     // iOS 27 (17e captures): glass rims a quarter black at the sides
+        t.tabBarRimAlpha = 0.06                                        // the tab capsule's rim along its top and bottom
         t.navigationBarImageScale = .large
         t.navigationBarIconPadding = 6
         t.listEmptyFooterHeight = 32.0 / 3                             // iOS 27 (17e capture): an empty footer stack, 45.67 to the next card

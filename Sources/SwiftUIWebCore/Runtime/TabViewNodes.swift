@@ -390,7 +390,10 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
         // sides; drawn evenly).
         if background.visibility != .hidden, PlatformMetrics.tabBarRimAlpha > 0 {
             let rim = barRect.insetBy(dx: 0.25, dy: 0.25)
-            list.append(.strokePath(Path(roundedRect: rim, cornerRadius: rim.height / 2), style: StrokeStyle(lineWidth: 0.5), black(PlatformMetrics.tabBarRimAlpha)))
+            let edge = black(PlatformMetrics.tabBarRimAlpha), side = black(max(PlatformMetrics.tabBarRimAlpha, PlatformMetrics.glassRimSideAlpha))
+            let gradient = DisplayGradient(kind: .linear(start: CGPoint(x: rim.midX, y: rim.minY), end: CGPoint(x: rim.midX, y: rim.maxY)),
+                                           stops: [.init(location: 0, color: edge), .init(location: 0.5, color: side), .init(location: 1, color: edge)])
+            list.append(.strokeGradient(Path(roundedRect: rim, cornerRadius: rim.height / 2), style: StrokeStyle(lineWidth: 0.5), gradient))
         }
         if let selectedIndex, selectedIndex < tabs.count {
             let pill = context.absoluteRect(tabs[selectedIndex].segment)
