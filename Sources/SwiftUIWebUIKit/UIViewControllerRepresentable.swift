@@ -81,7 +81,8 @@ extension UIViewControllerRepresentable {
         return _PlatformViewHostNode(
             context, tree: tree, propagatesSafeArea: Self._layoutOptions(controller).contains(.propagatesSafeArea),
             sizing: { proposal, representable, environment in
-                representable.sizeThatFits(proposal, uiViewController: controller, context: makeContext(environment, Transaction()))
+                UIKitHostedTree.adoptScreenScale(environment.displayScale)
+                return representable.sizeThatFits(proposal, uiViewController: controller, context: makeContext(environment, Transaction()))
                     ?? RepresentableSizing.size(for: proposal, of: controller)
             },
             update: { representable, environment, transaction in

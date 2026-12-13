@@ -96,7 +96,8 @@ extension UIViewRepresentable {
         return _PlatformViewHostNode(
             context, tree: tree, propagatesSafeArea: Self._layoutOptions(view).contains(.propagatesSafeArea),
             sizing: { proposal, representable, environment in
-                representable.sizeThatFits(proposal, uiView: view, context: makeContext(environment, Transaction()))
+                UIKitHostedTree.adoptScreenScale(environment.displayScale)
+                return representable.sizeThatFits(proposal, uiView: view, context: makeContext(environment, Transaction()))
                     ?? RepresentableSizing.size(for: proposal, of: view)
             },
             update: { representable, environment, transaction in

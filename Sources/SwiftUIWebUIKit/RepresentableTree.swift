@@ -56,6 +56,7 @@ final class RepresentableTree: _PlatformViewTree {
     /// is the appearance, the dynamic type size the content size category, the layout direction
     /// and the size classes theirs) and the safe area its window's insets.
     func layout(size: CGSize, safeAreaInsets: EdgeInsets, environment: EnvironmentValues) {
+        UIKitHostedTree.adoptScreenScale(environment.displayScale)
         var traits = UITraitOverrides()
         traits.userInterfaceStyle = environment.colorScheme == .dark ? .dark : .light
         traits.preferredContentSizeCategory = Self.contentSizeCategory(for: environment.dynamicTypeSize)

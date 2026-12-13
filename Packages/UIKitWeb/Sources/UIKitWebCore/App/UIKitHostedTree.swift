@@ -162,6 +162,12 @@ public final class UIKitHostedTree {
         return content.textBaselines(in: size)
     }
 
+    /// Makes `scale` the main screen's scale before the tree measures: views round to its
+    /// pixel grid (a label 20.33 tall at 3x, 20.5 at 2x).
+    public static func adoptScreenScale(_ scale: CGFloat) {
+        if scale > 0, UIScreen.main.scale != scale { UIScreen.main.scale = scale }
+    }
+
     /// Paints the tree; `context.origin` is where the tree's origin sits in the host's space.
     public func paint(into list: inout DisplayList, context: PaintContext) {
         isBusy = true
