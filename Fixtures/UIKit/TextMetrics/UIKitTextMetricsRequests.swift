@@ -534,6 +534,13 @@ public enum UIKitTextMetricsRequests {
         UIKitTextRequest("Announced", .system(size: 17)), UIKitTextRequest("Modal", .system(size: 17)),
         UIKitTextRequest("A", .system(size: 15)), UIKitTextRequest("B", .system(size: 15)), UIKitTextRequest("C", .system(size: 15)),
         UIKitTextRequest("Selected", .system(size: 15)), UIKitTextRequest("Announce", .system(size: 15)), UIKitTextRequest("Close", .system(size: 15)),
+        // iOS 27 widths (configured buttons' titles without leading, the text view's 80.33 pt width)
+        UIKitTextRequest("Tinted", .style("body"), width: 146.0 / 3, lines: 0),
+        UIKitTextRequest("Star", .style("body"), width: 94.0 / 3, lines: 0),
+        UIKitTextRequest("Subtitle", .style("footnote"), width: 140.0 / 3, lines: 0),
+        UIKitTextRequest("Pressed", .style("body"), width: 185.0 / 3, lines: 0),
+        UIKitTextRequest("Off", .style("body"), width: 73.0 / 3, lines: 0),
+        UIKitTextRequest("Two lines of\ntext", .system(size: 17), width: 241.0 / 3, lines: 0),
     ]
 
     /// The fonts whose metrics the harness records (every font a request uses).

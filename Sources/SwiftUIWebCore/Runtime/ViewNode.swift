@@ -251,6 +251,7 @@ open class ViewNode {
         let previousMetrics = PlatformMetrics.select(environment.platformProfile)
         defer { PlatformMetrics.current = previousMetrics }
         let size = sizeThatFits(proposal)
+        ZZProposals.map[ObjectIdentifier(self)] = proposal // ZZDEBUG
         let previous = hasBeenPlaced ? presentedFrame : nil
         let oldTarget = frame
         layoutParent = placer

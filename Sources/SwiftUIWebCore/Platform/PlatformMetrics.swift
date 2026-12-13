@@ -341,7 +341,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var tabPillTop: CGFloat = 2.25
     package var tabPillAlpha = 22.0 / 255                         // (233) over the capsule's 252
     package var tabIconSize: CGFloat = 24                         // the symbol's point size (a house is 26.5 × 23.5)
-    package var tabIconTop: CGFloat = 9                           // from the pill's top
+    package var tabIconCenter: CGFloat = 21.5                     // the symbol's centre from the pill's top: symbols of any height share it (iOS 27: ios/tabs/four ink centres)
     package var tabLabelSize: CGFloat = 10
     package var tabLabelBaseline: CGFloat = 139.0 / 3             // from the pill's top (iOS 27: ios/tabs/four, 1.67 above iOS 26's 48)
     package var datePills = false                                 // iOS: the compact picker's values sit in tinted pills

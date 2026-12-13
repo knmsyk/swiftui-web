@@ -1000,6 +1000,29 @@ extension TextMetricsRequests {
         for string in ["一、一", "一。", "一、", "一一", "一", "あ、あ", "あ。", "「一」", "一（一）一"] {
             requests.append(TextMetricRequest(string, .style("body")))
         }
+        // ios/list/rows-en, rows-ja, control-rows: the rows' strings and titles.
+        for string in ["Apple", "日本語の行", "Files", "書類の設定", "山田", "名前", "Smith", "Name",
+                       "Automatic", "6:00", "Plain", "Add", "Label"] {
+            requests.append(TextMetricRequest(string, .style("body")))
+        }
+        // Latin words inside Japanese text: the space iOS sets between the scripts, next to
+        // kana, kanji and punctuation, and how a line of mixed text measures.
+        for string in ["あMac", "Macあ", "あMacあ", "Appが", "あ、Mac", "Mac、あ", "Mac。あ", "あ。Mac", "あ「Mac」あ",
+                       "Mac「あ", "」Mac", "A", "Mac", "App", "あ"] {
+            requests.append(TextMetricRequest(string, .style("body")))
+            requests.append(TextMetricRequest(string, .style("subheadline")))
+        }
+        // ios/unavailable/basic, ios/search/empty-list: the description in title3 at 256.
+        for string in ["Check the spelling or try a new search.", "Add an item or search for one to see it here."] {
+            requests.append(TextMetricRequest(string, .style("title3"), width: 256))
+        }
+        for title in ["Rows", "Controls"] {
+            requests.append(TextMetricRequest(title, .style("largeTitle", weight: "bold")))
+            requests.append(TextMetricRequest(title, .style("headline")))
+        }
+        for width: CGFloat in [262, 260, 258, 256, 254, 252, 250, 248] {
+            requests.append(TextMetricRequest("Two lines of Japanese text: 長い説明の文章がここで折り返されて二行になります。", .style("body"), width: width))
+        }
         return requests
     }()
 }

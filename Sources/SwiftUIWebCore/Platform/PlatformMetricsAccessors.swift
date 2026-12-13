@@ -271,7 +271,7 @@ extension PlatformMetrics {
     package static var tabPillTop: CGFloat { current.tabPillTop }
     package static var tabPillAlpha: Double { current.tabPillAlpha }
     package static var tabIconSize: CGFloat { current.tabIconSize }
-    package static var tabIconTop: CGFloat { current.tabIconTop }
+    package static var tabIconCenter: CGFloat { current.tabIconCenter }
     package static var tabLabelSize: CGFloat { current.tabLabelSize }
     package static var tabLabelBaseline: CGFloat { current.tabLabelBaseline }
     package static var datePills: Bool { current.datePills }
