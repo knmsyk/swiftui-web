@@ -43,6 +43,14 @@ public macro Relationship(_ options: Schema.Relationship.Option..., deleteRule: 
 @attached(peer)
 public macro Transient() = #externalMacro(module: "SwiftDataMacros", type: "TransientMacro")
 
+/// Indexes a model's properties in the store (iOS 18); accepted, as models stay in memory.
+@freestanding(declaration)
+public macro Index<T>(_ indices: [PartialKeyPath<T>]...) = #externalMacro(module: "SwiftDataMacros", type: "StoreHintMacro")
+
+/// Makes a combination of a model's properties unique in the store (iOS 18); accepted, as above.
+@freestanding(declaration)
+public macro Unique<T>(_ constraints: [PartialKeyPath<T>]...) = #externalMacro(module: "SwiftDataMacros", type: "StoreHintMacro")
+
 @freestanding(expression)
 public macro Predicate<T>(_ body: (T) -> Bool) -> WebFoundation.Predicate<T> = #externalMacro(module: "SwiftDataMacros", type: "PredicateMacro")
 
@@ -469,6 +477,10 @@ public final class ModelContainer: @unchecked Sendable {
 
 // MARK: - Fetching
 
+// Apple's descriptor is Sendable (apps keep descriptors in static constants); its predicate
+// and sort descriptors are values here as there.
+extension FetchDescriptor: @unchecked Sendable {}
+
 /// A type that describes the criteria, sort order, and any additional configuration to use
 /// when performing a fetch.
 public struct FetchDescriptor<T: PersistentModel> {
@@ -772,6 +784,13 @@ public final class ModelContext: @unchecked Sendable {
     }
 
     public func fetchCount<T: PersistentModel>(_ descriptor: FetchDescriptor<T>) throws -> Int { try fetch(descriptor).count }
+
+    /// Calls `block` with each model the descriptor fetches, in order. Every model already lives
+    /// in memory here, so batching changes nothing; the batch size is accepted as Apple's is.
+    public func enumerate<T: PersistentModel>(_ descriptor: FetchDescriptor<T>, batchSize: Int = 5000,
+                                              allowEscapingMutations: Bool = false, block: (T) throws -> Void) throws {
+        for model in try fetch(descriptor) { try block(model) }
+    }
 
     /// The model with this identifier, read from the store if this context has not met it yet
     /// (a dragged identifier, an identifier kept across launches).

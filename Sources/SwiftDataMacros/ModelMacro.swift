@@ -246,6 +246,12 @@ public struct TransientMacro: PeerMacro {
     public static func expansion(of node: AttributeSyntax, providingPeersOf declaration: some DeclSyntaxProtocol, in context: some MacroExpansionContext) throws -> [DeclSyntax] { [] }
 }
 
+/// `#Index<T>(...)` and `#Unique<T>(...)` in a model: store hints (an index, a uniqueness
+/// constraint) for a SQL store. Models live in memory here, so they declare nothing.
+public struct StoreHintMacro: DeclarationMacro {
+    public static func expansion(of node: some FreestandingMacroExpansionSyntax, in context: some MacroExpansionContext) throws -> [DeclSyntax] { [] }
+}
+
 /// `#Predicate<T> { closure }` → `WebFoundation.Predicate<T>(closure)` (named by its module so
 /// the expansion never meets Foundation's own `Predicate`): the closure runs as written against
 /// each model in memory (there is no SQL to translate it into here).
