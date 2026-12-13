@@ -248,8 +248,10 @@ public struct NavigationLink<Label: View, Destination: View>: View {
             if let value { stack.push(value: value) } else if let destination { stack.push(view: destination) }
         }
         if inListRow && platform.isIOS {
-            // iOS: the label fills the row, which shows a chevron at its trailing edge.
-            label.frame(maxWidth: .infinity, alignment: .leading).layoutValue(key: NavigationLinkActivationKey.self, value: action)
+            // iOS: the label fills the row, which shows a chevron at its trailing edge; the label's
+            // content ends before the chevron (a trailing value sits 13 pt left of it).
+            label.padding(.trailing, PlatformMetrics.listLinkChevronReserve)
+                .frame(maxWidth: .infinity, alignment: .leading).layoutValue(key: NavigationLinkActivationKey.self, value: action)
         } else if inListRow {
             // A list row: the row itself is the press target (`ListContentNode`).
             label.layoutValue(key: NavigationLinkActivationKey.self, value: action)

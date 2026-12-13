@@ -821,6 +821,8 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var listPlainContentInset: CGFloat = 16
     package var listLinkChevronSize = CGSize(width: 7, height: 12)
     package var listLinkChevronTrailing: CGFloat = 2
+    /// The space a link row keeps for its chevron: its width and the 13 pt before it.
+    package var listLinkChevronReserve: CGFloat = 20
     package var listLinkChevronAlpha = 0.3
     package var navigationBarLargeHeight: CGFloat = 117
     package var navigationBarInlineHeight: CGFloat = 64

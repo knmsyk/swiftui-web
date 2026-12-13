@@ -244,6 +244,8 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                 // iOS edit mode: the content moves in for the delete circle and leaves the grip its slot.
                 if editingAccessories, canDelete(element) || selectionCircles { insets.leading += PlatformMetrics.listEditLeadingInset }
                 if editingAccessories, canMove(element) { insets.trailing += PlatformMetrics.listEditGripWidth }
+                // iOS: a group row's label ends before its chevron (a link's leaves the room itself).
+                if isIOSDisclosureRow(element) { insets.trailing += PlatformMetrics.listLinkChevronReserve }
                 let available = max(0, contentWidth - insets.leading - insets.trailing)
                 let size = element.node.sizeThatFits(ProposedViewSize(width: available, height: nil))
                 let height = max(environment._defaultMinListRowHeight ?? profile.minimumRowHeight, size.height + insets.top + insets.bottom)
@@ -400,7 +402,24 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                 list.append(.concat(CGAffineTransform(translationX: 0, y: shift)))
             }
             defer { if let shift = liftedShift[index], shift != 0 { list.append(.restore) } }
-            if outline, element.kind == .row, let row = outlineRow(element), row.hasChildren {
+            if outline, isIOSDisclosureRow(element), let row = outlineRow(element) {
+                // iOS: the group's chevron at the trailing edge in the tint, right or down while expanded.
+                let size = PlatformMetrics.listLinkChevronSize
+                let right = context.origin.x + element.contentFrame.maxX + PlatformMetrics.listLinkChevronReserve - PlatformMetrics.listLinkChevronTrailing
+                let midY = context.origin.y + element.frame.midY
+                var chevron = Path()
+                if row.isExpanded {
+                    let centreX = right - size.width / 2
+                    chevron.move(to: CGPoint(x: centreX - size.height / 2, y: midY - size.width / 2))
+                    chevron.addLine(to: CGPoint(x: centreX, y: midY + size.width / 2))
+                    chevron.addLine(to: CGPoint(x: centreX + size.height / 2, y: midY - size.width / 2))
+                } else {
+                    chevron.move(to: CGPoint(x: right - size.width, y: midY - size.height / 2))
+                    chevron.addLine(to: CGPoint(x: right, y: midY))
+                    chevron.addLine(to: CGPoint(x: right - size.width, y: midY + size.height / 2))
+                }
+                list.append(.strokePath(chevron, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round), Color.accentColor.resolve(in: environment)))
+            } else if outline, element.kind == .row, let row = outlineRow(element), row.hasChildren {
                 // The disclosure chevron: 1 pt grey, pointing right, or down while expanded.
                 let centre = CGPoint(x: context.origin.x + PlatformMetrics.listOutlineChevronCentre + CGFloat(row.depth) * PlatformMetrics.listOutlineLevelIndent,
                                      y: context.origin.y + element.frame.midY)
@@ -456,7 +475,7 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
             }
             if editingAccessories, element.kind == .row { paintEditAccessories(for: element, into: &list, context: context) }
             // iOS: a navigation link row shows a chevron at its trailing edge.
-            if profile.linkChevron, element.kind == .row, element.node.layoutValue(for: NavigationLinkActivationKey.self) != nil {
+            if profile.linkChevron, isLinkRow(element) {
                 let size = PlatformMetrics.listLinkChevronSize
                 let right = context.origin.x + element.contentFrame.maxX - PlatformMetrics.listLinkChevronTrailing
                 let midY = context.origin.y + element.frame.midY
@@ -903,7 +922,20 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
     /// A list with any outline row moves every row in for the chevron column.
     private var hasOutline: Bool { elements.contains { outlineRow($0) != nil } }
     private func outlineIndent(_ element: Element, hasOutline: Bool) -> CGFloat {
-        hasOutline ? PlatformMetrics.listOutlineIndent + CGFloat(outlineDepth(element)) * PlatformMetrics.listOutlineLevelIndent : 0
+        guard hasOutline else { return 0 }
+        // iOS draws a group's chevron at the trailing edge: no chevron column, only the levels.
+        if iOSLayout { return CGFloat(outlineDepth(element)) * PlatformMetrics.listOutlineLevelIndent }
+        return PlatformMetrics.listOutlineIndent + CGFloat(outlineDepth(element)) * PlatformMetrics.listOutlineLevelIndent
+    }
+
+    /// An iOS outline row with children: its chevron sits where a link row's does.
+    private func isIOSDisclosureRow(_ element: Element) -> Bool {
+        iOSLayout && element.kind == .row && (outlineRow(element)?.hasChildren ?? false)
+    }
+
+    /// A row that is a navigation link (iOS draws its chevron).
+    private func isLinkRow(_ element: Element) -> Bool {
+        element.kind == .row && element.node.layoutValue(for: NavigationLinkActivationKey.self) != nil
     }
 
     private func canMove(_ element: Element) -> Bool {
