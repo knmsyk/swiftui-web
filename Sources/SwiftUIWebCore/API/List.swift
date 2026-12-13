@@ -251,8 +251,12 @@ public struct _ListProfile: Equatable, Sendable {
     /// The iOS look of a style: inset grouped cards for every style but plain.
     @MainActor package static func iOS(_ name: String) -> _ListProfile {
         let m = PlatformMetricsTable.iOS
+        // A process running in Japanese lays rows out a third of a point taller (iOS 27 on the
+        // iPhone 17e: ios/list/rows-en and rows-ja are 52 pt apart in an English process,
+        // 52.33 in a Japanese one, whatever the views' locale).
+        let rowHeight = m.listGroupedRowHeight + (_SystemLanguage.isJapanese ? 1.0 / 3 : 0)
         if name == "plain" {
-            return _ListProfile(name: "plain", margin: 0, topInset: 0, minimumRowHeight: m.listGroupedRowHeight, rowFont: nil, rowForeground: nil,
+            return _ListProfile(name: "plain", margin: 0, topInset: 0, minimumRowHeight: rowHeight, rowFont: nil, rowForeground: nil,
                                 background: Color(storage: .system(.controlBackground)), borderColor: nil, showsSeparators: true,
                                 // iOS 27 (ios/list/plain): separators stop 16 before the trailing edge.
                                 separatorTrailing: 16, rowBackgroundExtendsToEdges: true, rowPadding: m.listGroupedRowPadding,
@@ -260,7 +264,7 @@ public struct _ListProfile: Equatable, Sendable {
                                 firstHeaderTop: m.listPlainHeaderTop, headerBottom: m.listGroupedHeaderBottom,
                                 headerFont: .body.weight(.medium), footerFont: .footnote, linkChevron: true)
         }
-        return _ListProfile(name: "insetGrouped", margin: m.listGroupedMargin, topInset: m.listGroupedTopInset, minimumRowHeight: m.listGroupedRowHeight,
+        return _ListProfile(name: "insetGrouped", margin: m.listGroupedMargin, topInset: m.listGroupedTopInset, minimumRowHeight: rowHeight,
                             rowFont: nil, rowForeground: nil, background: Color(storage: .system(.groupedBackground)), borderColor: nil,
                             showsSeparators: true, separatorTrailing: m.listGroupedMargin + m.listGroupedContentInset, rowBackgroundExtendsToEdges: false,
                             rowPadding: m.listGroupedRowPadding, contentInset: m.listGroupedContentInset, cards: true,
@@ -901,4 +905,12 @@ extension List {
     {
         self.init { OutlineGroup(data, id: id, children: children, content: rowContent) }
     }
+}
+
+/// The language the host process runs in (Apple's preferred language), which iOS lets change a
+/// few system measurements, unlike a view's `locale`. Hosts set it before rendering; nil is
+/// English.
+public enum _SystemLanguage {
+    @MainActor public static var identifier: String?
+    @MainActor static var isJapanese: Bool { identifier?.hasPrefix("ja") == true }
 }
