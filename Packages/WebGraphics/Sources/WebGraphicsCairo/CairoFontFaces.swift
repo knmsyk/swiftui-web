@@ -124,7 +124,9 @@ public enum CairoFontFaces {
         switch family {
         case "system", "system-rounded":
             if cjk {
-                var face = CairoFontFace(family: "Noto Sans CJK JP", bold: weight >= 600, proportional: cjkEm == nil)
+                // Apple's Japanese faces come in two weights (W3, W6) and medium already takes
+                // the heavier one (iOS 27: a medium list header in Japanese reads as bold).
+                var face = CairoFontFace(family: "Noto Sans CJK JP", bold: weight >= 500, proportional: cjkEm == nil)
                 face.scale = cjkEm ?? 1
                 face.cjk = true
                 return face
