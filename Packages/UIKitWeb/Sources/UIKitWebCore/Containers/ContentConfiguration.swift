@@ -108,7 +108,7 @@ public struct UIListContentConfiguration: UIContentConfiguration, Sendable {
     public var textToSecondaryTextVerticalPadding: CGFloat = 2
     let layout: Layout
     /// A list cell's metrics (uikit/collection/list): body text in a 24.5 pt label 16 in, a
-    /// subheadline secondary text in 21 below it 4 apart; rows 56 tall for one line, 79.5 for two.
+    /// subheadline secondary text in 21 below it 4 apart; rows 52 tall for one line, 72.33 for two (iOS 27).
     var listMetrics = false {
         didSet {
             guard listMetrics else { return }
@@ -249,7 +249,7 @@ public final class UIListContentView: UIView, UIContentView {
 
     /// The content's height for a width: the margins around the text block (one line, or the
     /// text over the secondary text for the subtitle layout), at least 44; on the list's metrics
-    /// a one-line row is 56 and a two-line one 79.5 (uikit/collection/list).
+    /// a one-line row is 52 and a two-line one 72.33 (uikit/collection/list, iOS 27).
     /// Where the text starts (the separator of a table cell follows it: 56 after a symbol).
     private(set) var textLeading: CGFloat = 16
     /// Whether the configuration is a sidebar preset (its rows take their content's height).
@@ -258,11 +258,11 @@ public final class UIListContentView: UIView, UIContentView {
     public override func sizeThatFits(_ size: CGSize) -> CGSize {
         if list.listMetrics {
             let hasSecondary = secondaryTextLabel.text?.isEmpty == false && list.layout == .subtitle
-            return CGSize(width: size.width, height: hasSecondary ? 79.5 : 56)
+            return CGSize(width: size.width, height: hasSecondary ? 217.0 / 3 : 52)
         }
         if list.tableMetrics, !list.sidebar {
             let hasSecondary = secondaryTextLabel.text?.isEmpty == false && list.layout == .subtitle
-            return CGSize(width: size.width, height: hasSecondary ? 76.5 : 57)
+            return CGSize(width: size.width, height: hasSecondary ? 208.0 / 3 : 53)
         }
         if list.listRole != .cell {
             // Headers and footers: the margins around the text's label height (24.5 for a
@@ -284,13 +284,12 @@ public final class UIListContentView: UIView, UIContentView {
         return CGSize(width: size.width, height: max(44, height + margins.top + margins.bottom))
     }
 
-    /// A header's or footer's text height for a width: the label's fit, at least 21 for a footer
-    /// (UIKit lays a one-line footnote footer out 21 tall although the label fits in 19;
-    /// uikit/collection/listheaders: 8 + 21 + 6 = 35).
+    /// A header's or footer's text height for a width: the label's fit (iOS 27,
+    /// uikit/collection/listheaders: a one-line footnote footer 8 + 15.67 + 6 = 29.67).
     private func roleTextHeight(width: CGFloat) -> CGFloat {
         guard textLabel.text?.isEmpty == false else { return 0 }
         let fit = textLabel.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
-        return list.listRole == .footer ? max(21, fit) : fit
+        return fit
     }
 
     public override func layoutSubviews() {
@@ -325,21 +324,21 @@ public final class UIListContentView: UIView, UIContentView {
         switch list.layout {
         case .subtitle:
             let block = textHeight + (textHeight > 0 && secondaryHeight > 0 ? list.textToSecondaryTextVerticalPadding : 0) + secondaryHeight
-            // A one-line list row puts its label 16 down in 56; two lines start 15 down in 79.5;
-            // a table cell's 16.5 in 57 and 15.5 in 76.5.
-            let top = list.listMetrics ? (secondaryHeight > 0 ? 15 : 16) : (list.tableMetrics ? (secondaryHeight > 0 ? 15.5 : 16.5) : ((bounds.height - block) / 2).rounded())
+            // iOS 27: a one-line list row puts its label 15.83 down in 52; two lines start 15 down in
+            // 72.33; a table cell's 16.33 in 53 and 15.5 in 69.33.
+            let top = list.listMetrics ? (secondaryHeight > 0 ? 15 : 95.0 / 6) : (list.tableMetrics ? (secondaryHeight > 0 ? 15.5 : 49.0 / 3) : ((bounds.height - block) / 2).rounded())
             textLabel.frame = CGRect(x: x, y: top, width: width, height: textHeight)
             secondaryTextLabel.frame = CGRect(x: x, y: top + textHeight + (textHeight > 0 ? list.textToSecondaryTextVerticalPadding : 0), width: width, height: secondaryHeight)
         case .value:
             let secondaryWidth = secondaryTextLabel.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).width
             // A table cell's value ends 8 before the content's edge, both labels 16.5 down.
             let right = list.tableMetrics ? bounds.width - 8 : x + width
-            let textTop = list.tableMetrics ? 16.5 : ((bounds.height - textHeight) / 2).rounded()
+            let textTop = list.tableMetrics ? 49.0 / 3 : ((bounds.height - textHeight) / 2).rounded()
             textLabel.frame = CGRect(x: x, y: textTop, width: max(0, right - secondaryWidth - 8 - x), height: textHeight)
-            secondaryTextLabel.frame = CGRect(x: right - secondaryWidth, y: list.tableMetrics ? 16.5 : ((bounds.height - secondaryHeight) / 2).rounded(), width: secondaryWidth, height: secondaryHeight)
+            secondaryTextLabel.frame = CGRect(x: right - secondaryWidth, y: list.tableMetrics ? 49.0 / 3 : ((bounds.height - secondaryHeight) / 2).rounded(), width: secondaryWidth, height: secondaryHeight)
             secondaryTextLabel.textAlignment = .right
         case .cell:
-            let y = list.listRole == .cell ? (list.tableMetrics && !list.sidebar ? 16.5 : list.sidebar ? margins.top : ((bounds.height - textHeight) / 2).rounded()) : margins.top
+            let y = list.listRole == .cell ? (list.tableMetrics && !list.sidebar ? 49.0 / 3 : list.sidebar ? margins.top : ((bounds.height - textHeight) / 2).rounded()) : margins.top
             textLabel.frame = CGRect(x: x, y: y, width: width, height: textHeight)
             secondaryTextLabel.frame = .zero
         }

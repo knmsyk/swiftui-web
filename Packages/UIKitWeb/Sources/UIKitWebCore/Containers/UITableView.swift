@@ -811,7 +811,7 @@ open class UITableView: UIScrollView, UIGestureRecognizerDelegate {
                 view.textLabel?.text = headerTitle
                 view.isHeader = true
                 view.style = style
-                let height: CGFloat = headerTitle == nil ? (section == 0 ? 35 : 35) : (section == 0 ? 55.5 : 38)
+                let height: CGFloat = headerTitle == nil ? (section == 0 ? 35 : 35) : (section == 0 ? 166.0 / 3 : 38)
                 view.frame = CGRect(x: 0, y: y, width: width, height: height)
                 view.inset = cardInset
                 addSubview(view)
@@ -1398,7 +1398,7 @@ open class UITableViewCell: UIView {
             // a collection cell adds nothing, hostingcollection: 56, 90, 130).
             let fitted = content.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
             // A sidebar cell is as tall as its content (53 for a line; uikit/table/rest).
-            let minimum: CGFloat = (content as? UIListContentView)?.isSidebar == true ? 0 : 56
+            let minimum: CGFloat = (content as? UIListContentView)?.isSidebar == true ? 0 : 52
             return max(minimum, fitted) + (content is any _HostedCellContentView ? 1 : 0)
         }
         if contentView.subviews.contains(where: { !$0.translatesAutoresizingMaskIntoConstraints }) {
@@ -1413,14 +1413,14 @@ open class UITableViewCell: UIView {
             let contentWidth = accessory.width > 0 ? width - (accessoryType == .checkmark ? 18.5 : 16) - accessory.width : width
             let labelWidth = contentWidth - 32 - (imageView?.image.map { $0.size.width + 16 } ?? 0)
             let text = title.sizeThatFits(CGSize(width: labelWidth, height: .greatestFiniteMagnitude)).height
-            return max(56, text + 2 * Self.wrappingTextMargin)
+            return max(52, text + 2 * Self.wrappingTextMargin)
         }
-        return style == .subtitle ? 73 : 56
+        return style == .subtitle ? 62 : 52
     }
 
     /// Above and below a default cell's wrapping text label (uikit/table/selfsizing: three
     /// body lines, 76.5 tall, in a 104 pt row).
-    static let wrappingTextMargin: CGFloat = 13.75
+    static let wrappingTextMargin: CGFloat = 71.0 / 6                // iOS 27: a three-line body label in an 88 pt row
 
     /// A content configuration makes the content view that fills the cell's content view and
     /// sizes the row (Containers/ContentConfiguration.swift).

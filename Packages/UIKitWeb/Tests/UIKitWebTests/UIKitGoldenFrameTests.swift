@@ -77,8 +77,9 @@ enum Goldens {
         for (id, expected) in golden.sorted(by: { $0.key < $1.key }) {
             let actual = try #require(ours[id], "\(label): probe \(id) not recorded")
             let expectedRect = CGRect(x: expected.x, y: expected.y, width: expected.width, height: expected.height)
-            // Exact up to floating-point summation order (Apple's frames carry 1-ulp noise).
-            let tolerance = approximate ? 0.02 : 1e-9
+            // Exact up to the goldens' precision: the iOS 27 captures store single-precision
+            // values (55.33333206 for 55⅓), so a hundred-thousandth of a point.
+            let tolerance = approximate ? 0.02 : 1e-5
             let close = abs(actual.minX - expectedRect.minX) < tolerance && abs(actual.minY - expectedRect.minY) < tolerance
                 && abs(actual.width - expectedRect.width) < tolerance && abs(actual.height - expectedRect.height) < tolerance
             #expect(close, "\(label)/\(id): \(actual) != \(expectedRect)")
