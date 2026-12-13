@@ -80,7 +80,8 @@ public enum CairoFontFaces {
         guard cjkLatinSpacing != 0, let last = run.unicodeScalars.last, let first = next.unicodeScalars.first else { return 0 }
         // Letters only: digits sit against Japanese with no space ("30日").
         func alphanumeric(_ scalar: Unicode.Scalar) -> Bool { scalar.properties.isAlphabetic }
-        let between = (isCJK(last) && !isCJK(first) && alphanumeric(first)) || (!isCJK(last) && alphanumeric(last) && isCJK(first))
+        // Only between letters: no space next to CJK punctuation ("、Wi-Fi").
+        let between = (isCJK(last) && alphanumeric(last) && !isCJK(first) && alphanumeric(first)) || (!isCJK(last) && alphanumeric(last) && isCJK(first) && alphanumeric(first))
         return between ? cjkLatinSpacing * size : 0
     }
 

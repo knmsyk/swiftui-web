@@ -429,7 +429,7 @@ package final class PickerNode: LayoutNode<_PickerHost>, _Interactive, _KeyHandl
                 chevron.move(to: CGPoint(x: right - size.width, y: control.midY - size.height / 2))
                 chevron.addLine(to: CGPoint(x: right, y: control.midY))
                 chevron.addLine(to: CGPoint(x: right - size.width, y: control.midY + size.height / 2))
-                list.append(.strokePath(chevron, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round), environment._ink(PlatformMetrics.listLinkChevronAlpha)))
+                list.append(.strokePath(chevron, style: StrokeStyle(lineWidth: PlatformMetrics.listLinkChevronStroke, lineCap: .round, lineJoin: .round), environment._ink(PlatformMetrics.listLinkChevronAlpha)))
                 return
             }
             let x1 = control.maxX - (iOSRow ? 0 : PlatformMetrics.popUpChevronTrailing)

@@ -130,6 +130,10 @@ extension PlatformMetricsTable {
         t.progressRingRegularDiameter = 20
         t.spinnerMaxAlpha = 98.0 / 255
         t.spinnerMinAlpha = 30.0 / 255
+        t.listLinkChevronSize = CGSize(width: 5, height: 10.5)          // iOS 27 (ios/nav/basic pixels): a lighter, smaller chevron
+        t.listLinkChevronStroke = 1.75
+        t.listLinkChevronAlpha = 0.235
+        t.listLinkChevronTrailing = 4
         t.spinnerInnerRadius = 4.5                                      // iOS 27 (ios/progress/basic): ink from 3.5 to 10 pt out
         t.spinnerOuterRadius = 9
         t.spinnerSpokeWidth = 2
@@ -208,6 +212,8 @@ extension PlatformMetricsTable {
         t.searchMagnifierIsPrimary = true
         t.searchPromptIsSecondary = true
         t.searchFieldRimAlpha = 0.1
+        t.searchMagnifierInset = 14                                     // iOS 27 (ios/search/empty-list pixels): the magnifier 14 in, the text 41
+        t.searchTextInset = 41
         // iOS 27 bar items (ios/search/empty-list): a 36 pt item in a 44 pt glass capsule with a
         // hairline rim; a disabled item's label about a third black, its glass unchanged.
         t.navigationBarGlassOutset = 4

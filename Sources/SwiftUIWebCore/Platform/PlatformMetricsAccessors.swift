@@ -690,6 +690,7 @@ extension PlatformMetrics {
     package static var listLinkChevronTrailing: CGFloat { current.listLinkChevronTrailing }
     package static var listLinkChevronReserve: CGFloat { current.listLinkChevronReserve }
     package static var listLinkChevronAlpha: Double { current.listLinkChevronAlpha }
+    package static var listLinkChevronStroke: CGFloat { current.listLinkChevronStroke }
     package static var navigationBarLargeHeight: CGFloat { current.navigationBarLargeHeight }
     package static var navigationBarInlineHeight: CGFloat { current.navigationBarInlineHeight }
     package static var navigationLargeTitleTop: CGFloat { current.navigationLargeTitleTop }

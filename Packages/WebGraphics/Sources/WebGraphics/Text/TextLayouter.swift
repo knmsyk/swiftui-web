@@ -278,8 +278,10 @@ public struct TextLayouter {
         }
 
         // Break the text into pieces (lines before vertical placement).
-        var pieces: [Piece] = []
         let wordStarts: Set<Int>? = options.japaneseWordBreaks && chars.contains(where: Self.isIdeographic) ? JapaneseWordBreaker.boundaries(chars) : nil
+        /// Breaks the text into pieces, allowing a break before index `i` only where `allowed(i)`.
+        func breakPieces(_ allowed: (Int) -> Bool) -> [Piece] {
+        var pieces: [Piece] = []
         if chars.isEmpty {
             pieces.append(Piece(lo: 0, hi: 0, width: 0, inkWidth: 0, fragments: [], runsShown: [0]))
         } else {
@@ -292,7 +294,7 @@ public struct TextLayouter {
                 var best: Int? = nil
                 while hi < chars.count {
                     hi += 1
-                    guard hi == chars.count || isSpace(chars[hi - 1]) || (Self.breaksBetween(chars[hi - 1], chars[hi]) && (wordStarts?.contains(hi) ?? true)) else { continue }
+                    guard hi == chars.count || isSpace(chars[hi - 1]) || (Self.breaksBetween(chars[hi - 1], chars[hi]) && allowed(hi)) else { continue }
                     // Trailing spaces hang: only the drawn part has to fit.
                     if let maxWidth, half(raw(lo, inkEnd(lo, hi))) > maxWidth { break }
                     best = hi
@@ -324,6 +326,18 @@ public struct TextLayouter {
                     break
                 }
             }
+        }
+        return pieces
+        }
+        // Japanese text wraps by character, but when the last line would start inside a word,
+        // that last break moves back to the word's start (measured iOS 27: ContentUnavailableView
+        // descriptions end on whole words while earlier lines break mid-word).
+        var pieces = breakPieces { _ in true }
+        if let wordStarts, maxWidth != nil, pieces.count >= 2, let last = pieces.last, !last.truncated,
+           last.lo < chars.count, !wordStarts.contains(last.lo), chars[last.lo - 1] != "\n", !isSpace(chars[last.lo - 1]) {
+            let previousStart = pieces[pieces.count - 2].lo
+            let snapped = breakPieces { $0 <= previousStart || wordStarts.contains($0) }
+            if snapped.count == pieces.count { pieces = snapped }
         }
         // A paragraph that wraps to exactly two lines does not leave a single word alone on the
         // second: the first line's last word moves down when that makes the two lines more

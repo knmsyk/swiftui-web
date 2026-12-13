@@ -56,6 +56,18 @@ private let large = ResolvedFont(family: "system", size: 26, weight: .regular, i
         #expect(lay("ab cd", width: 0).lines.count == 4)
     }
 
+    @Test func japaneseWrapsByCharacterButStartsTheLastLineOnAWord() {
+        var options = TextLayoutOptions.default
+        options.japaneseWordBreaks = true
+        // Ten characters per line. Character wrapping would start the last line inside a word;
+        // that break moves back to the word's start.
+        let text = "この画面に新しい項目が追加されると表示されます"
+        #expect(texts(lay(text, width: 100)) == ["この画面に新しい項目", "が追加されると表示さ", "れます"])
+        #expect(texts(lay(text, width: 100, options: options)) == ["この画面に新しい項目", "が追加されると表示", "されます"])
+        // Two lines: the second starts on the word rather than mid-word.
+        #expect(texts(lay("この画面には新しい項目が表示されます", width: 100, options: options)) == ["この画面には新しい", "項目が表示されます"])
+    }
+
     @Test func twoLineParagraphsAvoidALoneLastWord() {
         // Greedy would give "aaaa bbbb cc" / "dd" (120 vs 20); moving "cc" down evens the lines out.
         let pushed = lay("aaaa bbbb cc dd", width: 125)
