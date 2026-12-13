@@ -19,7 +19,7 @@ open class UISwitch: UIControl {
     open var title: String?
 
     public override init(frame: CGRect) {
-        super.init(frame: CGRect(origin: frame.origin, size: CGSize(width: 68, height: 30)))
+        super.init(frame: CGRect(origin: frame.origin, size: Self.size))
         isAccessibilityElement = true
         // A switch hugs its content on both axes (uikit/controls/intrinsic, ios/representable/controls).
         setContentHuggingPriority(.defaultHigh, for: .horizontal)
@@ -28,14 +28,14 @@ open class UISwitch: UIControl {
 
     open func setOn(_ on: Bool, animated: Bool) { isOn = on }
 
-    /// The iOS 26 switch is 68 × 30 whatever frame it is given (`sizeToFit`, the fitting size
+    /// The iOS 27 switch is 63 × 28 whatever frame it is given (`sizeToFit`, the fitting size
     /// and the frame under constraints alike: uikit/controls/basic, uikit/controls/intrinsic,
-    /// uikit/autolayout/hugging): a 66 × 30 alignment rect, the intrinsic size, under a 2 pt
+    /// uikit/autolayout/hugging): a 61 × 28 alignment rect, the intrinsic size, under a 2 pt
     /// inset on the right (SwiftUI aligns a representable switch on it: ios/representable/controls).
     override open func sizeThatFits(_ size: CGSize) -> CGSize { Self.size }
     override open var intrinsicContentSize: CGSize { CGSize(width: Self.size.width - 2, height: Self.size.height) }
     override open var alignmentRectInsets: UIEdgeInsets { UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 2) }
-    static let size = CGSize(width: 68, height: 30)
+    static let size = CGSize(width: 63, height: 28)
 
     override open var frame: CGRect {
         get { super.frame }
@@ -51,8 +51,8 @@ open class UISwitch: UIControl {
         }
     }
 
-    /// The iOS 26 switch drawn to the bounds: a capsule track, a white pill knob 2.5 in whose
-    /// proportions are the 68 × 30 switch's (a 38 × 25 knob; the track scales the knob with its
+    /// The iOS 27 switch drawn to the bounds: a capsule track, a white pill knob 2.5 in whose
+    /// proportions are the 63 × 28 switch's (a 36 × 23 knob; the track scales the knob with its
     /// height), green (or the tint) when on, the system fill when off, at half strength when
     /// disabled.
     override func drawContent(into list: inout DisplayList, context: PaintContext, style: UIUserInterfaceStyle) {
@@ -63,7 +63,7 @@ open class UISwitch: UIControl {
         list.append(.fillRRect(track, cornerRadius: track.height / 2, fill))
         let inset: CGFloat = 2.5
         let knobHeight = track.height - 2 * inset
-        let knobWidth = min(track.width - 2 * inset, knobHeight * 38 / 25)
+        let knobWidth = min(track.width - 2 * inset, knobHeight * 36 / 23)
         let knob = CGRect(x: isOn ? track.maxX - inset - knobWidth : track.minX + inset, y: track.minY + inset, width: knobWidth, height: knobHeight)
         list.append(.beginShadow(RGBA(red: 0, green: 0, blue: 0, alpha: 0.15 * dim), radius: 4, offset: CGSize(width: 0, height: 3)))
         list.append(.fillRRect(knob, cornerRadius: knobHeight / 2, (thumbTintColor ?? .white).rgba(for: style)))
