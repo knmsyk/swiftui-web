@@ -41,7 +41,18 @@ public enum SystemSymbolGlyphs {
 
     /// Glyphs a host supplies by symbol name, drawn in place of the stand-ins (mode 3: the
     /// outline filled, nonzero winding, no stroke). Empty unless a host fills it.
-    public static var supplied: [String: (SymbolGlyph, SymbolGlyphOutline)] = [:]
+    public static var supplied: [String: (SymbolGlyph, SymbolGlyphOutline)] = [:] {
+        didSet { suppliedNames = Set(supplied.keys) }
+    }
+
+    /// The names `supplied` holds, readable from any context (`UIImage(systemName:)`); set
+    /// once by the host before views are made.
+    nonisolated(unsafe) public private(set) static var suppliedNames: Set<String> = []
+
+    /// Whether a symbol of this name can be drawn (a stand-in or a supplied glyph).
+    nonisolated public static func hasSymbol(named name: String) -> Bool {
+        table[name] != nil || suppliedNames.contains(name)
+    }
 
     public static func glyph(named name: String) -> (SymbolGlyph, SymbolGlyphOutline)? {
         if let own = supplied[name] { return own }

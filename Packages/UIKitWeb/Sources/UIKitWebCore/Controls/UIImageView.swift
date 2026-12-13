@@ -163,7 +163,7 @@ public final class UIImage: UIObjectBase, @unchecked Sendable {
 
     /// A symbol image (drawn from the substrate's symbol table at the body size).
     public convenience init?(systemName name: String, withConfiguration configuration: SymbolConfiguration? = nil) {
-        guard SystemSymbolGlyphs.table[name] != nil else { return nil }
+        guard SystemSymbolGlyphs.hasSymbol(named: name) else { return nil }
         let pointSize = configuration?.pointSize ?? 17
         let side = (pointSize * 1.25).rounded()
         self.init(name: name, isSystemSymbol: true, renderingMode: .alwaysTemplate, size: CGSize(width: side, height: side), symbolConfiguration: configuration)
