@@ -316,7 +316,7 @@ package final class PickerNode: LayoutNode<_PickerHost>, _Interactive, _KeyHandl
             let height = max(PlatformMetrics.popUpHeight, labelSize.height)
             let control = CGRect(x: labelWidth, y: (height - PlatformMetrics.popUpHeight) / 2, width: width, height: PlatformMetrics.popUpHeight)
             for index in options.indices {
-                options[index].frame = CGRect(x: control.minX + PlatformMetrics.popUpTextInset, y: control.minY + (control.height - sizes[index].height) / 2,
+                options[index].frame = CGRect(x: control.minX + (PlatformMetrics.popUpTextLeading ?? PlatformMetrics.popUpTextInset), y: control.minY + (control.height - sizes[index].height) / 2,
                                               width: sizes[index].width, height: sizes[index].height)
             }
             return Plan(options: options, label: CGRect(x: 0, y: (height - labelSize.height) / 2, width: labelSize.width, height: labelSize.height),

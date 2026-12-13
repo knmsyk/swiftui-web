@@ -86,6 +86,7 @@ extension PlatformMetricsTable {
         // Picker (ios/picker/basic): the menu is a borderless value + chevrons; the segmented control fills its width.
         t.popUpHeight = 103.0 / 3                                       // iOS 27: line + 2 × 7 (40.5 on iOS 26)
         t.popUpTextInset = 13.5
+        t.popUpTextLeading = 12                                         // iOS 27: the value's ink 12 in (ios/picker/basic, a 17e capture), its chevrons where the width puts them
         // iOS 27 (ios/picker/basic and a form row capture): the chevrons 8.5 wide and 12 tall in
         // ink, 7 after the value's ink, a 1.33 stroke; the menu button 84.67 wide.
         t.popUpChevronGap = 14.5 / 3

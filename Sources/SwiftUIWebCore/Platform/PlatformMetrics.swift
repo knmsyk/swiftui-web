@@ -178,6 +178,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var popUpHeight: CGFloat = 24
     package var popUpBaseline: CGFloat = 16.75                          // the pop-up's first text baseline (a LabeledContent row puts it 2.75 above an 18.5 label line, label/corners)
     package var popUpTextInset: CGFloat = 12
+    package var popUpTextLeading: CGFloat? = nil                    // where the value starts when not at the inset (the width keeps the inset)
     package var popUpChevronGap: CGFloat = 18                           // widest option to chevron
     package var popUpChevronWidth: CGFloat = 7
     package var popUpChevronTrailing: CGFloat = 10.5
