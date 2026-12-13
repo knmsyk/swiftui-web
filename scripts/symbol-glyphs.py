@@ -31,10 +31,10 @@ MAPPING = {
     "star": ("star", 0), "star.fill": ("star", 1), "heart": ("heart", 0), "heart.fill": ("heart", 1),
     "checkmark": ("check", 0), "xmark": ("x", 0), "plus": ("plus", 0), "minus": ("minus", 0),
     "chevron.right": ("chevron-right", 0), "chevron.left": ("chevron-left", 0), "chevron.down": ("chevron-down", 0), "chevron.up": ("chevron-up", 0),
-    "gear": ("settings", 0), "gearshape": ("settings", 0), "gearshape.fill": ("settings", 0), "magnifyingglass": ("search", 0),
+    "gear": ("settings", 0), "gearshape": ("settings", 0), "gearshape.fill": ("settings", 2), "magnifyingglass": ("search", 0),
     "trash": ("trash-2", 0), "trash.fill": ("trash-2", 0), "pencil": ("pencil", 0), "folder": ("folder", 0), "folder.fill": ("folder", 1),
     "doc": ("file", 0), "doc.text": ("file-text", 0), "person": ("user", 0), "person.fill": ("user", 0), "person.circle": ("circle-user", 0),
-    "house": ("house", 0), "house.fill": ("house", 0), "bell": ("bell", 0), "bell.fill": ("bell", 1),
+    "house": ("house", 0), "house.fill": ("house@1", 2), "bell": ("bell", 0), "bell.fill": ("bell", 1),
     "envelope": ("mail", 0), "calendar": ("calendar", 0), "clock": ("clock", 0), "info.circle": ("info", 0), "info.circle.fill": ("info", 2),
     "exclamationmark.triangle": ("triangle-alert", 0), "arrow.right": ("arrow-right", 0), "arrow.left": ("arrow-left", 0),
     "arrow.up": ("arrow-up", 0), "arrow.down": ("arrow-down", 0), "square.and.arrow.up": ("share", 0), "ellipsis": ("ellipsis", 0),
@@ -52,7 +52,7 @@ MAPPING = {
     "message.fill": ("message-circle", 1), "bubble.left": ("message-square", 0), "bubble.left.fill": ("message-square", 1),
     "hand.thumbsup": ("thumbs-up", 0), "flag": ("flag", 0), "flag.fill": ("flag", 1), "pin": ("pin", 0), "pin.fill": ("pin", 1),
     "location": ("navigation", 0), "location.fill": ("navigation", 1), "car": ("car", 0), "airplane": ("plane", 0), "gift": ("gift", 0),
-    "creditcard": ("credit-card", 0), "chart.bar": ("chart-bar", 0), "square.grid.2x2": ("layout-grid", 0),
+    "creditcard": ("credit-card", 0), "chart.bar": ("chart-no-axes-column", 0), "square.grid.2x2": ("layout-grid", 0),
     "slider.horizontal.3": ("sliders-horizontal", 0), "arrow.clockwise": ("rotate-cw", 0), "arrow.counterclockwise": ("rotate-ccw", 0),
     "arrow.up.arrow.down": ("arrow-up-down", 0), "arrow.uturn.left": ("undo-2", 0), "sidebar.left": ("panel-left", 0),
     "square.and.pencil": ("square-pen", 0), "ellipsis.circle": ("circle-ellipsis", 0), "arrow.down.circle": ("circle-arrow-down", 0),
@@ -119,7 +119,7 @@ MAPPING = {
     "bag": ("shopping-bag", 0), "bag.fill": ("shopping-bag", 1), "cart.fill": ("shopping-cart", 1), "basket": ("shopping-basket", 0),
     "giftcard": ("gift", 0), "banknote": ("banknote", 0), "dollarsign": ("dollar-sign", 0), "eurosign": ("euro", 0),
     "sterlingsign": ("pound-sterling", 0), "yensign": ("japanese-yen", 0), "bitcoinsign": ("bitcoin", 0), "creditcard.fill": ("credit-card", 1),
-    "chart.bar.fill": ("chart-bar", 1), "chart.xyaxis.line": ("chart-line", 0), "chart.pie.fill": ("chart-pie", 1),
+    "chart.bar.fill": ("chart-no-axes-column", 0), "chart.xyaxis.line": ("chart-line", 0), "chart.pie.fill": ("chart-pie", 1),
     "chart.line.downtrend.xyaxis": ("trending-down", 0), "percent.circle": ("badge-percent", 0), "target": ("target", 0),
     "scope": ("crosshair", 0), "binoculars": ("binoculars", 0), "eyeglasses": ("glasses", 0), "sunglasses": ("glasses", 0),
     "tshirt": ("shirt", 0), "shoe": ("footprints", 0), "backpack": ("backpack", 0), "suitcase": ("luggage", 0),
@@ -185,7 +185,7 @@ MAPPING = {
     "text.append": ("list-end", 0), "text.quote": ("text-quote", 0), "textformat.size": ("a-large-small", 0), "textformat.abc": ("case-sensitive", 0),
     "character": ("type", 0), "strikethrough": ("strikethrough", 0), "text.cursor": ("text-cursor", 0), "increase.indent": ("indent-increase", 0),
     "decrease.indent": ("indent-decrease", 0), "text.word.spacing": ("space", 0), "textformat.superscript": ("superscript", 0), "textformat.subscript": ("subscript", 0),
-    "paragraphsign": ("pilcrow", 0), "list.bullet.rectangle": ("list", 0), "tablecells.fill": ("table", 1), "function": ("sigma", 0), "sum": ("sigma", 0),
+    "paragraphsign": ("pilcrow", 0), "list.bullet.rectangle": ("square-menu", 0), "tablecells.fill": ("table", 1), "function": ("sigma", 0), "sum": ("sigma", 0),
     "x.squareroot": ("radical", 0), "divide": ("divide", 0), "multiply": ("x", 0), "equal": ("equal", 0), "lessthan": ("chevron-left", 0), "greaterthan": ("chevron-right", 0),
     "plusminus": ("diff", 0), "plus.forwardslash.minus": ("diff", 0), "infinity": ("infinity", 0), "asterisk": ("asterisk", 0),
     "curlybraces": ("braces", 0), "chevron.left.slash.chevron.right": ("code", 0), "terminal.fill": ("terminal", 1), "apple.terminal": ("terminal", 0),
@@ -221,7 +221,7 @@ MAPPING = {
     "wind.snow": ("wind", 0), "snow": ("snowflake", 0), "sparkles.rectangle.stack": ("sparkles", 0), "moonphase.new.moon": ("circle", 1),
     "globe.asia.australia": ("earth", 0), "globe.central.south.asia": ("earth", 0), "globe.badge.chevron.backward": ("globe", 0), "network.slash": ("network", 0),
     "wifi.slash": ("wifi-off", 0), "wifi.exclamationmark": ("wifi-off", 0), "personalhotspot": ("wifi", 0), "dot.radiowaves.left.and.right": ("radio", 0),
-    "antenna.radiowaves.left.and.right.slash": ("radio-tower", 0), "bluetooth": ("bluetooth", 0), "cellularbars": ("signal", 0), "chart.bar.xaxis": ("chart-bar", 0),
+    "antenna.radiowaves.left.and.right.slash": ("radio-tower", 0), "bluetooth": ("bluetooth", 0), "cellularbars": ("signal", 0), "chart.bar.xaxis": ("chart-no-axes-column", 0),
     "waveform.circle": ("audio-waveform", 0), "waveform.path": ("audio-waveform", 0), "waveform.badge.plus": ("audio-lines", 0), "mic.circle": ("mic", 0),
     "mic.badge.plus": ("mic", 0), "recordingtape": ("disc", 0), "music.mic": ("mic-vocal", 0), "music.quarternote.3": ("music-3", 0), "music.note.house": ("music", 0),
     "opticaldisc": ("disc", 0), "guitars": ("guitar", 0), "pianokeys": ("piano", 0), "metronome": ("metronome", 0), "tuningfork": ("drum", 0), "drum": ("drum", 0),
@@ -706,14 +706,19 @@ def main():
     missing = []
     for sf_name in sorted(MAPPING):
         icon, mode = MAPPING[sf_name]
-        if icon not in nodes:
+        # "icon@k": the icon with its element k moved first, so mode 2 fills that element
+        # (a house's outline, not its door).
+        base, _, lead = icon.partition("@")
+        if base not in nodes:
             missing.append((sf_name, icon))
             continue
         if icon not in icons:
             try:
-                elements = [element_commands(tag, attrs) for tag, attrs in nodes[icon]]
+                elements = [element_commands(tag, attrs) for tag, attrs in nodes[base]]
             except Exception as error:  # noqa: BLE001
-                sys.exit(f"{icon}: {error}: {nodes[icon]}")
+                sys.exit(f"{icon}: {error}: {nodes[base]}")
+            if lead:
+                elements.insert(0, elements.pop(int(lead)))
             all_commands = [c for e in elements for c in e]
             x0, y0, x1, y1 = bounds(all_commands)
             first = len(encode(elements[0]))

@@ -116,7 +116,8 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
                 // The selected tab takes `tint(_:)` when set, as UIKit's tab bar takes tintColor.
                 let tint: Color = selected ? (environment._tint ?? .accentColor) : .primary
                 text = AnyView(Text(result[index].title).font(.system(size: PlatformMetrics.tabLabelSize, weight: .medium)).foregroundStyle(tint))
-                let icon = AnyView(Image(systemName: result[index].symbol ?? "").font(.system(size: PlatformMetrics.tabIconSize)).foregroundStyle(tint))
+                // iOS tab bars draw the filled variant of each symbol (a house is `house.fill`).
+                let icon = AnyView(Image(systemName: result[index].symbol ?? "").font(.system(size: PlatformMetrics.tabIconSize)).symbolVariant(.fill).foregroundStyle(tint))
                 if index < icons.count {
                     icons[index].update(view: icon, environment: environment, force: false)
                 } else {
