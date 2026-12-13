@@ -218,6 +218,18 @@ package final class DateFieldNode: LeafNode<_DateFieldHost>, _Interactive, _KeyH
     package var pillTexts: [String] {
         let parts = _DateMath.parts(of: view.date, calendar: calendar)
         var result: [String] = []
+        #if !os(WASI)
+        // A non-English locale: its own medium date and short time ("2026/12/11", "11:09" in ja_JP), as iOS shows them.
+        if let language = environment.locale.language.languageCode?.identifier, language != "en" {
+            let formatter = DateFormatter()
+            formatter.locale = environment.locale
+            formatter.calendar = calendar
+            formatter.timeZone = calendar.timeZone
+            if view.components.contains(.date) { formatter.dateStyle = .medium; formatter.timeStyle = .none; result.append(formatter.string(from: view.date)) }
+            if view.components.contains(.hourAndMinute) { formatter.dateStyle = .none; formatter.timeStyle = .short; result.append(formatter.string(from: view.date)) }
+            return result
+        }
+        #endif
         if view.components.contains(.date) {
             // English short months: the environment's calendar carries no locale (en_US is the harness's).
             let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
