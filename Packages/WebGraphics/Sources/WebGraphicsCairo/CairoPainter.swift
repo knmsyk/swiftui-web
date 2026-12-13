@@ -188,10 +188,22 @@ public final class CairoPainter {
             cairo_pop_group_to_source(context)
             cairo_paint_with_alpha(context, opacity)
         case .shadow(let color, let radius, let offset):
-            // The group's shape, offset and tinted at the colour under the group itself (the
-            // blur is not reproduced: cairo has no filter, so the shadow's edge is sharp at
-            // a lowered alpha that stands in for the spread).
+            // The group's shape, offset, blurred (a Gaussian of sigma radius / 2, three box
+            // passes each way) and tinted at the colour, under the group itself.
             let pattern = cairo_pop_group(context)!
+            if radius > 0, let mask = Self.blurredShadowMask(pattern, context: context, offset: offset, radius: radius) {
+                cairo_save(context)
+                cairo_identity_matrix(context)
+                setColor(context, RGBA(r: Int(color.red * 255), g: Int(color.green * 255), b: Int(color.blue * 255), a: color.alpha))
+                cairo_mask_surface(context, mask, 0, 0)
+                cairo_restore(context)
+                cairo_surface_destroy(mask)
+                cairo_set_source(context, pattern)
+                cairo_paint(context)
+                cairo_pattern_destroy(pattern)
+                break
+            }
+            // Without a radius (or a surface to blur into): a sharp offset copy.
             cairo_save(context)
             cairo_translate(context, Double(offset.width), Double(offset.height))
             setColor(context, RGBA(r: Int(color.red * 255), g: Int(color.green * 255), b: Int(color.blue * 255), a: color.alpha * (radius > 0 ? 0.6 : 1)))
@@ -215,6 +227,67 @@ public final class CairoPainter {
             if let mask { cairo_mask(context, mask); cairo_pattern_destroy(mask) } else { cairo_paint(context) }
             cairo_pattern_destroy(content)
         }
+    }
+
+    /// The shadow's coverage: `pattern` drawn at `offset` into an alpha surface the size of the
+    /// context's target, blurred; nil when the target has no pixel size.
+    private static func blurredShadowMask(_ pattern: OpaquePointer, context: OpaquePointer, offset: CGSize, radius: CGFloat) -> OpaquePointer? {
+        guard let target = cairo_get_target(context), cairo_surface_get_type(target) == CAIRO_SURFACE_TYPE_IMAGE else { return nil }
+        let width = Int(cairo_image_surface_get_width(target)), height = Int(cairo_image_surface_get_height(target))
+        guard width > 0, height > 0, let mask = cairo_image_surface_create(CAIRO_FORMAT_A8, Int32(width), Int32(height)) else { return nil }
+        let draw = cairo_create(mask)!
+        var matrix = cairo_matrix_t()
+        cairo_get_matrix(context, &matrix)
+        cairo_set_matrix(draw, &matrix)
+        cairo_translate(draw, Double(offset.width), Double(offset.height))
+        cairo_set_source(draw, pattern)
+        cairo_paint(draw)
+        cairo_destroy(draw)
+        cairo_surface_flush(mask)
+        // Device pixels per point along y (the painter scales uniformly).
+        let scale = (matrix.yy * matrix.yy + matrix.yx * matrix.yx).squareRoot()
+        let sigma = Double(radius) / 2 * scale
+        guard sigma >= 0.5, let data = cairo_image_surface_get_data(mask) else { return mask }
+        let stride = Int(cairo_image_surface_get_stride(mask))
+        // Only the part that holds the shape, widened by the blur's reach.
+        var minX = width, minY = height, maxX = -1, maxY = -1
+        for y in 0..<height {
+            let row = data + y * stride
+            for x in 0..<width where row[x] != 0 {
+                if x < minX { minX = x }
+                if x > maxX { maxX = x }
+                minY = min(minY, y); maxY = y
+            }
+        }
+        guard maxX >= 0 else { return mask }
+        let reach = Int((3 * sigma).rounded(.up))
+        minX = max(0, minX - reach); minY = max(0, minY - reach)
+        maxX = min(width - 1, maxX + reach); maxY = min(height - 1, maxY + reach)
+        let w = maxX - minX + 1, h = maxY - minY + 1
+        var values = [Double](repeating: 0, count: w * h)
+        for y in 0..<h { for x in 0..<w { values[y * w + x] = Double(data[(minY + y) * stride + minX + x]) } }
+        // Three box blurs approximate the Gaussian (box width from sigma, as in the SVG filter spec).
+        let box = max(1, Int((sigma * 3 * (2 * Double.pi).squareRoot() / 4 + 0.5).rounded(.down)))
+        var scratch = [Double](repeating: 0, count: max(w, h))
+        func pass(count: Int, step: Int, start: Int) {
+            let half = box / 2
+            var sum = 0.0
+            for i in 0..<count { scratch[i] = values[start + i * step] }
+            for i in -half...(half) where i >= 0 && i < count { sum += scratch[i] }
+            for i in 0..<count {
+                values[start + i * step] = sum / Double(box | 1)
+                let out = i - half, into = i + half + 1
+                if out >= 0 { sum -= scratch[out] }
+                if into < count { sum += scratch[into] }
+            }
+        }
+        for _ in 0..<3 {
+            for y in 0..<h { pass(count: w, step: 1, start: y * w) }
+            for x in 0..<w { pass(count: h, step: w, start: x) }
+        }
+        for y in 0..<h { for x in 0..<w { data[(minY + y) * stride + minX + x] = UInt8(max(0, min(255, values[y * w + x].rounded()))) } }
+        cairo_surface_mark_dirty(mask)
+        return mask
     }
 
     private static func `operator`(for mode: BlendMode) -> cairo_operator_t {
