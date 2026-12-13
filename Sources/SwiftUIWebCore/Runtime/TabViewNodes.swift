@@ -371,9 +371,10 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
         }
         let barRect = context.absoluteRect(bar)
         let radius = bar.height / 2
-        // The shadow: a few rings below the capsule, fading out over 20 pt (approximate: the real one is blurred).
+        // The shadow: a few rings below the capsule, fading out over 20 pt (approximate: the real
+        // one is blurred; iOS 27 is fainter, ios/tabs/four: one to three levels under white).
         for (spread, alpha) in [(2.0, 0.035), (6.0, 0.025), (11.0, 0.018), (17.0, 0.012)] {
-            list.append(.fillRRect(barRect.insetBy(dx: -spread / 2, dy: -spread / 2).offsetBy(dx: 0, dy: spread / 2), cornerRadius: radius + spread / 2, black(alpha)))
+            list.append(.fillRRect(barRect.insetBy(dx: -spread / 2, dy: -spread / 2).offsetBy(dx: 0, dy: spread / 2), cornerRadius: radius + spread / 2, black(alpha * PlatformMetrics.tabBarShadowScale)))
         }
         // The glass: the content blurred under a thin white tint (the capsule fill over white;
         // ios/representable/hostingsafearea-tabs over colour), the refraction not drawn — or a
@@ -384,6 +385,12 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
         } else if background.visibility != .hidden {
             list.append(.backdropBlur(Path(roundedRect: barRect, cornerRadius: radius), bounds: barRect, radius: PlatformMetrics.tabBarGlassSigma))
             list.append(.fillRRect(barRect, cornerRadius: radius, PlatformMetrics.tabBarCapsuleFill))
+        }
+        // The glass's rim: a hairline around the capsule (iOS 27, ios/tabs/four: darkest at the
+        // sides; drawn evenly).
+        if background.visibility != .hidden, PlatformMetrics.tabBarRimAlpha > 0 {
+            let rim = barRect.insetBy(dx: 0.25, dy: 0.25)
+            list.append(.strokePath(Path(roundedRect: rim, cornerRadius: rim.height / 2), style: StrokeStyle(lineWidth: 0.5), black(PlatformMetrics.tabBarRimAlpha)))
         }
         if let selectedIndex, selectedIndex < tabs.count {
             let pill = context.absoluteRect(tabs[selectedIndex].segment)

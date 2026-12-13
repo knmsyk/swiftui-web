@@ -336,6 +336,8 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var tabBarCapsuleFill: RGBA = RGBA(red: 1, green: 1, blue: 1, alpha: 0.31)
     /// The blur under the capsule (2026-10-09: the UIKit platters' glass, Docs/elements/UIKit/UIView.md).
     package var tabBarGlassSigma: CGFloat = 20
+    package var tabBarRimAlpha: Double = 0                        // the capsule's hairline rim
+    package var tabBarShadowScale: Double = 1                     // the shadow rings' alphas scaled
     package var tabPillSize: CGSize = CGSize(width: 93.5, height: 57.5)   // the selected tab's pill, 2.25 below the capsule's top
     package var tabPillSlotExtra: CGFloat = 18.5                  // in narrow slots the pill is the slot and this (80 for 61.5 pt slots)
     package var tabPillTop: CGFloat = 2.25
