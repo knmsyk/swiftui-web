@@ -154,14 +154,15 @@ public final class UIKitFixtureRunner {
     public let instance: UIKitFixtureInstance
     private let window: UIWindow
 
-    public init(_ fixture: UIKitFixture, textEngine: (any TextEngine)? = nil, assets: AssetCatalog = .empty) {
+    /// `scale` is the captured device's: the goldens come from an iPhone 17e (3x).
+    public init(_ fixture: UIKitFixture, textEngine: (any TextEngine)? = nil, assets: AssetCatalog = .empty, scale: CGFloat = 3) {
         self.fixture = fixture
         let scene = UIKitScene.shared
         scene.removeAllWindows()
         UIKitProbes.reset()
         if let textEngine { scene.textEngine = textEngine }
         scene.assetCatalog = assets
-        scene.configureScreen(size: fixture.size, scale: 2)
+        scene.configureScreen(size: fixture.size, scale: scale)
         scene.hostColorScheme = fixture.style == .dark ? .dark : .light
         instance = fixture.instantiate()
         window = UIWindow(frame: CGRect(origin: .zero, size: fixture.size))
