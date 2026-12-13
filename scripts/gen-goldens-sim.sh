@@ -25,10 +25,15 @@ FILTER="${1:-}"
 # IOS_DEVICE=ipad runs on an iPad Pro 13-inch (the regular-width idiom: split view
 # controllers, uk-splitviewcontroller; 1032 pt wide in portrait, so fixtures up to that width
 # fit on the screen — a window past the screen's edge snapshots stale); the default is the iPhone SE.
+# IOS_DEVICE=iphone-17e and ipad-a16 measure the current base models (a 3× notched iPhone and
+# the 2× 11-inch iPad); IOS_DEVICE_TYPE overrides the simulator device type of any of them.
 case "${IOS_DEVICE:-iphone}" in
   ipad) DEVICE_TYPE="com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB"; DEVICE_LABEL="iPad"; DEVICE_FAMILY_IPAD="<integer>2</integer>" ;;
+  ipad-a16) DEVICE_TYPE="com.apple.CoreSimulator.SimDeviceType.iPad-A16"; DEVICE_LABEL="iPad A16"; DEVICE_FAMILY_IPAD="<integer>2</integer>" ;;
+  iphone-17e) DEVICE_TYPE="com.apple.CoreSimulator.SimDeviceType.iPhone-17e"; DEVICE_LABEL="17e"; DEVICE_FAMILY_IPAD="" ;;
   *) DEVICE_TYPE="com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation"; DEVICE_LABEL="SE"; DEVICE_FAMILY_IPAD="" ;;
 esac
+DEVICE_TYPE="${IOS_DEVICE_TYPE:-$DEVICE_TYPE}"
 # The harness built with Xcode 27's SDK no longer loads on the iOS 26.0 runtime (a SwiftUI
 # conformance it references is missing there); IOS_RUNTIME selects another installed runtime,
 # e.g. IOS_RUNTIME=com.apple.CoreSimulator.SimRuntime.iOS-27-0 (the golden's meta.json records the host).
