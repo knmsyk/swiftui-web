@@ -300,7 +300,18 @@ extension ImageNode {
             list.append(.restore)
             return
         }
-        _SymbolPainter.paint(symbol, in: bounds, weight: environment._resolvedFont.weight.value, color: color, gradient: gradient, into: &list)
+        _SymbolPainter.paint(symbol, in: bounds, weight: environment._resolvedFont.weight.value, color: color, gradient: gradient, emSize: symbolEmSize(in: bounds), into: &list)
+    }
+
+    /// The symbol's point size as drawn in `bounds`: the font's size, scaled as the frame is
+    /// against the symbol's medium-scale frame (an image scale, or a resizable frame).
+    private func symbolEmSize(in bounds: CGRect) -> CGFloat? {
+        guard case .system(let base) = view.source else { return nil }
+        let font = environment._resolvedFont
+        let name = environment.symbolVariants.names(for: base).first { SystemSymbolGlyphs.supplied[$0] != nil } ?? base
+        guard let medium = SystemSymbolMetrics.size(named: name, pointSize: font.size, weight: font.weight, scale: .medium, legacy: environment.platformProfile.isIOS, extended: runtime.extendedSymbolMetrics),
+              medium.height > 0 else { return font.size }
+        return font.size * bounds.height / medium.height
     }
 }
 

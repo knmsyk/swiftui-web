@@ -12,13 +12,14 @@
 // 2 wide with round caps and joins: `ops` is a flat command list (0 move x y, 1 line x y, 2 curve
 // x1 y1 x2 y2 x y, 3 close), `bounds` the outline including the stroke, `firstElement` the
 // length of the first element's ops. A name's `mode` is 0 stroke, 1 fill and stroke, 2 fill the
-// first element and stroke the rest in the knockout colour. The tables are string blobs parsed
+// first element and stroke the rest in the knockout colour, 3 fill only (supplied glyphs). The tables are string blobs parsed
 // on first use (array literals this large compile into code, not data).
 
 /// A symbol name's glyph: the icon it draws and how (`mode`).
 public struct SymbolGlyph: Sendable {
     public let icon: String
     public let mode: Int
+    public init(icon: String, mode: Int) { self.icon = icon; self.mode = mode }
 }
 
 /// An icon's outline on the 24 × 24 grid.
@@ -26,13 +27,24 @@ public struct SymbolGlyphOutline: Sendable {
     public let firstElement: Int
     public let bounds: (Double, Double, Double, Double)
     public let ops: [Double]
+    /// For a supplied font glyph, its font's units per em: drawn at the symbol's point size
+    /// (centred in the frame) rather than fitted to the frame. 0 for the stand-ins.
+    public let unitsPerEm: Double
+    public init(firstElement: Int, bounds: (Double, Double, Double, Double), ops: [Double], unitsPerEm: Double = 0) {
+        self.firstElement = firstElement; self.bounds = bounds; self.ops = ops; self.unitsPerEm = unitsPerEm
+    }
 }
 
 @MainActor
 public enum SystemSymbolGlyphs {
     public static let count = 1565
 
+    /// Glyphs a host supplies by symbol name, drawn in place of the stand-ins (mode 3: the
+    /// outline filled, nonzero winding, no stroke). Empty unless a host fills it.
+    public static var supplied: [String: (SymbolGlyph, SymbolGlyphOutline)] = [:]
+
     public static func glyph(named name: String) -> (SymbolGlyph, SymbolGlyphOutline)? {
+        if let own = supplied[name] { return own }
         guard let glyph = table[name], let outline = outline(for: glyph.icon) else { return nil }
         return (glyph, outline)
     }

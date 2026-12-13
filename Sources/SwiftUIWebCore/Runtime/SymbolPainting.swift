@@ -4,12 +4,15 @@
 package enum _SymbolPainter {
     /// Draws `symbol` fitted into `bounds` (absolute coordinates) in `color`, stroked at a width
     /// that follows the font weight.
-    package static func paint(_ symbol: (glyph: SymbolGlyph, outline: SymbolGlyphOutline), in bounds: CGRect, weight: Int, color: RGBA, gradient: DisplayGradient? = nil, into list: inout DisplayList) {
+    /// `emSize`: the symbol's point size in this frame, for glyphs drawn from a font (their
+    /// outline's `unitsPerEm`); others are fitted to the frame.
+    package static func paint(_ symbol: (glyph: SymbolGlyph, outline: SymbolGlyphOutline), in bounds: CGRect, weight: Int, color: RGBA, gradient: DisplayGradient? = nil, emSize: CGFloat? = nil, into list: inout DisplayList) {
         guard bounds.width > 0, bounds.height > 0 else { return }
         let (x0, y0, x1, y1) = symbol.outline.bounds
         let outlineWidth = CGFloat(x1 - x0), outlineHeight = CGFloat(y1 - y0)
         guard outlineWidth > 0, outlineHeight > 0 else { return }
-        let scale = min(bounds.width / outlineWidth, bounds.height / outlineHeight)
+        let fitted = min(bounds.width / outlineWidth, bounds.height / outlineHeight)
+        let scale = symbol.outline.unitsPerEm > 0 ? emSize.map { $0 / CGFloat(symbol.outline.unitsPerEm) } ?? fitted : fitted
         let origin = CGPoint(x: bounds.midX - (CGFloat(x0) + outlineWidth / 2) * scale, y: bounds.midY - (CGFloat(y0) + outlineHeight / 2) * scale)
         let ops = symbol.outline.ops
         func path(_ range: Range<Int>) -> Path {
@@ -48,6 +51,8 @@ package enum _SymbolPainter {
             if symbol.outline.firstElement < ops.count {
                 list.append(.strokePath(path(symbol.outline.firstElement..<ops.count), style: style, knockout))
             }
+        case 3:
+            list.append(fill(path(0..<ops.count)))
         default:
             list.append(stroke(path(0..<ops.count)))
         }
