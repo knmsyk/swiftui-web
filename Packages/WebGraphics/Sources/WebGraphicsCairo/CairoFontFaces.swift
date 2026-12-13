@@ -19,6 +19,9 @@ public struct CairoFontFace: Hashable, Sendable {
     public var scale: CGFloat = 1
     /// The CJK substitute: its glyphs take the ideograph adjustments (ink scale, drop).
     public var cjk = false
+    /// The key of this face's pair kerning in `CairoFontFaces.pairKerning` (the toy API applies
+    /// no kerning of its own); nil draws unkerned.
+    public var kerningKey: String?
 
     public init(family: String, bold: Bool = false, tracking: CGFloat = 0, proportional: Bool = false) {
         self.family = family
@@ -37,6 +40,16 @@ public struct CairoFontFace: Hashable, Sendable {
 
 @MainActor
 public enum CairoFontFaces {
+    /// Pair kerning a host knows for its faces, in ems: by `CairoFontFace.kerningKey`, then by
+    /// the two characters written together ("To"). Apple's text is kerned, and without it a
+    /// line runs up to half a percent long and can wrap a word earlier than Apple's.
+    public static var pairKerning: [String: [String: CGFloat]] = [:]
+
+    static func kerning(_ face: CairoFontFace, _ first: Character, _ second: Character, size: CGFloat) -> CGFloat {
+        guard let key = face.kerningKey, let table = pairKerning[key], let value = table[String(first) + String(second)] else { return 0 }
+        return value * size
+    }
+
     /// Picks the face for a system family ("system" or "system-rounded") at a size and weight;
     /// nil, or a nil answer, keeps the substitute. Set it before the first text is measured:
     /// measured widths are cached.
@@ -114,6 +127,7 @@ public enum CairoFontFaces {
                 if atEnd, index == characters.count - 1, trimmedAtEnd.contains(character) { advance /= 2 }
                 if atStart, index == 0, trimmedAtStart.contains(character) { placement -= advance / 2; advance /= 2 }
             }
+            if index + 1 < characters.count { advance += kerning(face, character, characters[index + 1], size: size) }
             out.append((glyph, character, placement, advance + face.tracking))
         }
         return out

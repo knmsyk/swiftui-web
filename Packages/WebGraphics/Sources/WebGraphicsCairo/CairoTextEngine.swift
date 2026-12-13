@@ -38,7 +38,7 @@ public final class CairoTextEngine: TextEngine {
     private func advance(ofRun text: String, font: ResolvedFont, atStart: Bool, atEnd: Bool) -> CGFloat {
         let face = CairoFontFaces.face(family: font.family, size: font.size, weight: font.weight.value, text: text)
         CairoFontFaces.select(context, face, size: font.size, italic: font.italic)
-        if face.proportional || face.cjk {
+        if face.proportional || face.cjk || face.kerningKey != nil {
             // Glyph by glyph, each advance adjusted (the painter places them the same way).
             return CairoFontFaces.glyphs(context, text, face: face, size: font.size, atStart: atStart, atEnd: atEnd).reduce(0) { $0 + $1.advance }
         }
