@@ -4668,6 +4668,12 @@
       "lastBaseline" : 16.333333333333329,
       "width" : 118
     },
+    "style:body||」Mac" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 44.666666666666664
+    },
     "style:body||『『『『『『『『『『" : {
       "firstBaseline" : 16.333333333333332,
       "height" : 20.333333333333332,
@@ -4860,6 +4866,12 @@
       "lastBaseline" : 16.333333333333329,
       "width" : 18.666666666666664
     },
+    "style:body||App" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 31
+    },
     "style:body||Apple" : {
       "firstBaseline" : 16.333333333333332,
       "height" : 20.333333333333332,
@@ -4871,6 +4883,12 @@
       "height" : 20.333333333333332,
       "lastBaseline" : 16.333333333333329,
       "width" : 90.333333333333329
+    },
+    "style:body||Appが" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 49
     },
     "style:body||Automatic" : {
       "firstBaseline" : 16.333333333333332,
@@ -5303,6 +5321,36 @@
       "height" : 20.333333333333332,
       "lastBaseline" : 16.333333333333329,
       "width" : 68.333333333333329
+    },
+    "style:body||Mac" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 32.666666666666664
+    },
+    "style:body||Mac、あ" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 65
+    },
+    "style:body||Mac。あ" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 65
+    },
+    "style:body||Mac「あ" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 60.333333333333329
+    },
+    "style:body||Macあ" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 50.666666666666664
     },
     "style:body||Mail content" : {
       "firstBaseline" : 16.333333333333332,
@@ -5826,6 +5874,18 @@
       "lastBaseline" : 16.333333333333329,
       "width" : 39.333333333333329
     },
+    "style:body||あ" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 16
+    },
+    "style:body||あ、Mac" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 63.333333333333329
+    },
     "style:body||あ、あ" : {
       "firstBaseline" : 16.333333333333332,
       "height" : 20.333333333333332,
@@ -5837,6 +5897,30 @@
       "height" : 20.333333333333332,
       "lastBaseline" : 16.333333333333329,
       "width" : 24
+    },
+    "style:body||あ。Mac" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 65
+    },
+    "style:body||あ「Mac」あ" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 91.666666666666657
+    },
+    "style:body||あMac" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 50.666666666666664
+    },
+    "style:body||あMacあ" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 68.666666666666657
     },
     "style:body||ぁぁぁぁぁぁぁぁぁぁ" : {
       "firstBaseline" : 16.333333333333332,
@@ -7092,6 +7176,12 @@
       "lastBaseline" : 214.66666666666666,
       "width" : 0
     },
+    "style:body|0.0|」Mac" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 86.333333333333329,
+      "lastBaseline" : 82.333333333333314,
+      "width" : 0
+    },
     "style:body|0.0|『『『『『『『『『『" : {
       "firstBaseline" : 16.333333333333332,
       "height" : 218.33333333333331,
@@ -7284,6 +7374,12 @@
       "lastBaseline" : 38.333333333333329,
       "width" : 0
     },
+    "style:body|0.0|App" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 64.333333333333329,
+      "lastBaseline" : 60.333333333333314,
+      "width" : 0
+    },
     "style:body|0.0|Apple" : {
       "firstBaseline" : 16.333333333333332,
       "height" : 108.33333333333333,
@@ -7294,6 +7390,12 @@
       "firstBaseline" : 16.333333333333332,
       "height" : 240.33333333333331,
       "lastBaseline" : 236.66666666666666,
+      "width" : 0
+    },
+    "style:body|0.0|Appが" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 86.333333333333329,
+      "lastBaseline" : 82.333333333333314,
       "width" : 0
     },
     "style:body|0.0|Automatic" : {
@@ -7726,6 +7828,36 @@
       "firstBaseline" : 16.333333333333332,
       "height" : 174.33333333333331,
       "lastBaseline" : 170.66666666666666,
+      "width" : 0
+    },
+    "style:body|0.0|Mac" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 64.333333333333329,
+      "lastBaseline" : 60.333333333333314,
+      "width" : 0
+    },
+    "style:body|0.0|Mac、あ" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 108.33333333333333,
+      "lastBaseline" : 104.33333333333331,
+      "width" : 0
+    },
+    "style:body|0.0|Mac。あ" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 108.33333333333333,
+      "lastBaseline" : 104.33333333333331,
+      "width" : 0
+    },
+    "style:body|0.0|Mac「あ" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 108.33333333333333,
+      "lastBaseline" : 104.33333333333331,
+      "width" : 0
+    },
+    "style:body|0.0|Macあ" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 86.333333333333329,
+      "lastBaseline" : 82.333333333333314,
       "width" : 0
     },
     "style:body|0.0|Mail content" : {
@@ -8250,6 +8382,18 @@
       "lastBaseline" : 82.333333333333314,
       "width" : 0
     },
+    "style:body|0.0|あ" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 0
+    },
+    "style:body|0.0|あ、Mac" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 108.33333333333333,
+      "lastBaseline" : 104.33333333333331,
+      "width" : 0
+    },
     "style:body|0.0|あ、あ" : {
       "firstBaseline" : 16.333333333333332,
       "height" : 64.333333333333329,
@@ -8260,6 +8404,30 @@
       "firstBaseline" : 16.333333333333332,
       "height" : 42.333333333333329,
       "lastBaseline" : 38.333333333333329,
+      "width" : 0
+    },
+    "style:body|0.0|あ。Mac" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 108.33333333333333,
+      "lastBaseline" : 104.33333333333331,
+      "width" : 0
+    },
+    "style:body|0.0|あ「Mac」あ" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 152.33333333333331,
+      "lastBaseline" : 148.66666666666669,
+      "width" : 0
+    },
+    "style:body|0.0|あMac" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 86.333333333333329,
+      "lastBaseline" : 82.333333333333314,
+      "width" : 0
+    },
+    "style:body|0.0|あMacあ" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 108.33333333333333,
+      "lastBaseline" : 104.33333333333331,
       "width" : 0
     },
     "style:body|0.0|ぁぁぁぁぁぁぁぁぁぁ" : {
@@ -16632,6 +16800,12 @@
       "lastBaseline" : 14.333333333333329,
       "width" : 104
     },
+    "style:subheadline||」Mac" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 39.666666666666664
+    },
     "style:subheadline||『『『『『『『『『『" : {
       "firstBaseline" : 14.333333333333332,
       "height" : 18,
@@ -16662,6 +16836,12 @@
       "lastBaseline" : 14.333333333333329,
       "width" : 140.33333333333331
     },
+    "style:subheadline||A" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 10
+    },
     "style:subheadline||ＡＡＡＡＡＡＡＡＡＡ" : {
       "firstBaseline" : 14.333333333333332,
       "height" : 18,
@@ -16680,11 +16860,23 @@
       "lastBaseline" : 14.333333333333329,
       "width" : 73
     },
+    "style:subheadline||App" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 28
+    },
     "style:subheadline||Apple" : {
       "firstBaseline" : 14.333333333333332,
       "height" : 18,
       "lastBaseline" : 14.333333333333329,
       "width" : 39.666666666666664
+    },
+    "style:subheadline||Appが" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 43.666666666666664
     },
     "style:subheadline||Banana" : {
       "firstBaseline" : 14.333333333333332,
@@ -16757,6 +16949,36 @@
       "height" : 18,
       "lastBaseline" : 14.333333333333329,
       "width" : 496.66666666666663
+    },
+    "style:subheadline||Mac" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 29.333333333333332
+    },
+    "style:subheadline||Mac、あ" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 57.666666666666664
+    },
+    "style:subheadline||Mac。あ" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 57.666666666666664
+    },
+    "style:subheadline||Mac「あ" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 53.666666666666664
+    },
+    "style:subheadline||Macあ" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 45
     },
     "style:subheadline||Max" : {
       "firstBaseline" : 14.333333333333332,
@@ -16859,6 +17081,42 @@
       "height" : 18,
       "lastBaseline" : 14.333333333333329,
       "width" : 84.666666666666657
+    },
+    "style:subheadline||あ" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 14.333333333333332
+    },
+    "style:subheadline||あ、Mac" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 56.333333333333329
+    },
+    "style:subheadline||あ。Mac" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 57.666666666666664
+    },
+    "style:subheadline||あ「Mac」あ" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 81.333333333333329
+    },
+    "style:subheadline||あMac" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 45
+    },
+    "style:subheadline||あMacあ" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 61
     },
     "style:subheadline||ぁぁぁぁぁぁぁぁぁぁ" : {
       "firstBaseline" : 14.333333333333332,
@@ -18042,6 +18300,12 @@
       "lastBaseline" : 194.66666666666663,
       "width" : 0
     },
+    "style:subheadline|0.0|」Mac" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 78,
+      "lastBaseline" : 74.333333333333314,
+      "width" : 0
+    },
     "style:subheadline|0.0|『『『『『『『『『『" : {
       "firstBaseline" : 14.333333333333332,
       "height" : 198,
@@ -18072,6 +18336,12 @@
       "lastBaseline" : 194.66666666666663,
       "width" : 0
     },
+    "style:subheadline|0.0|A" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 0
+    },
     "style:subheadline|0.0|ＡＡＡＡＡＡＡＡＡＡ" : {
       "firstBaseline" : 14.333333333333332,
       "height" : 198,
@@ -18090,10 +18360,22 @@
       "lastBaseline" : 134.66666666666663,
       "width" : 0
     },
+    "style:subheadline|0.0|App" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 58,
+      "lastBaseline" : 54.333333333333329,
+      "width" : 0
+    },
     "style:subheadline|0.0|Apple" : {
       "firstBaseline" : 14.333333333333332,
       "height" : 98,
       "lastBaseline" : 94.333333333333314,
+      "width" : 0
+    },
+    "style:subheadline|0.0|Appが" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 78,
+      "lastBaseline" : 74.333333333333314,
       "width" : 0
     },
     "style:subheadline|0.0|Banana" : {
@@ -18166,6 +18448,36 @@
       "firstBaseline" : 14.333333333333332,
       "height" : 998,
       "lastBaseline" : 994.66666666666652,
+      "width" : 0
+    },
+    "style:subheadline|0.0|Mac" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 58,
+      "lastBaseline" : 54.333333333333329,
+      "width" : 0
+    },
+    "style:subheadline|0.0|Mac、あ" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 98,
+      "lastBaseline" : 94.333333333333314,
+      "width" : 0
+    },
+    "style:subheadline|0.0|Mac。あ" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 98,
+      "lastBaseline" : 94.333333333333314,
+      "width" : 0
+    },
+    "style:subheadline|0.0|Mac「あ" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 98,
+      "lastBaseline" : 94.333333333333314,
+      "width" : 0
+    },
+    "style:subheadline|0.0|Macあ" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 78,
+      "lastBaseline" : 74.333333333333314,
       "width" : 0
     },
     "style:subheadline|0.0|Max" : {
@@ -18268,6 +18580,42 @@
       "firstBaseline" : 14.333333333333332,
       "height" : 238,
       "lastBaseline" : 234.66666666666663,
+      "width" : 0
+    },
+    "style:subheadline|0.0|あ" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 18,
+      "lastBaseline" : 14.333333333333329,
+      "width" : 0
+    },
+    "style:subheadline|0.0|あ、Mac" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 98,
+      "lastBaseline" : 94.333333333333314,
+      "width" : 0
+    },
+    "style:subheadline|0.0|あ。Mac" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 98,
+      "lastBaseline" : 94.333333333333314,
+      "width" : 0
+    },
+    "style:subheadline|0.0|あ「Mac」あ" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 138,
+      "lastBaseline" : 134.66666666666663,
+      "width" : 0
+    },
+    "style:subheadline|0.0|あMac" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 78,
+      "lastBaseline" : 74.333333333333314,
+      "width" : 0
+    },
+    "style:subheadline|0.0|あMacあ" : {
+      "firstBaseline" : 14.333333333333332,
+      "height" : 98,
+      "lastBaseline" : 94.333333333333314,
       "width" : 0
     },
     "style:subheadline|0.0|ぁぁぁぁぁぁぁぁぁぁ" : {
@@ -21407,6 +21755,18 @@
       "height" : 624,
       "lastBaseline" : 619,
       "width" : 0
+    },
+    "style:title3|256.0|Add an item or search for one to see it here." : {
+      "firstBaseline" : 19,
+      "height" : 49,
+      "lastBaseline" : 44,
+      "width" : 224.33333333333331
+    },
+    "style:title3|256.0|Check the spelling or try a new search." : {
+      "firstBaseline" : 19,
+      "height" : 49,
+      "lastBaseline" : 44,
+      "width" : 232.66666666666666
     },
     "style:title3|290.0|Add an item or search for one to see it here." : {
       "firstBaseline" : 19,

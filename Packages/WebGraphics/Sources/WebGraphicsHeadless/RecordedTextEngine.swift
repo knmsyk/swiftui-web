@@ -97,6 +97,13 @@ public final class RecordedTextEngine: TextEngine {
             return layout(from: exact, runs: runs)
         }
         if let width {
+            // The recording's width can differ from the request's in the last bits (146 / 3
+            // computed two ways): a width one or two steps away is the same request.
+            for near in [width.nextUp, width.nextDown, width.nextUp.nextUp, width.nextDown.nextDown] {
+                if let entry = entries[TextMetricsKey.make(runs: runs, options: options, width: near)] {
+                    return layout(from: entry, runs: runs)
+                }
+            }
             // An unconstrained recording that fits the proposed width needs no wrapping: first
             // with the same options (reserved lines change the height), then, when nothing is
             // reserved, the plain one, since a line limit, truncation or line spacing leave a
