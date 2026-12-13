@@ -90,13 +90,13 @@ extension PlatformMetricsTable {
         t.segmentedHeight = 31
         t.segmentedFill = 31.0 / 255
         t.segmentedCornerRadius = 15.5
-        t.segmentedSelectedInset = CGSize(width: 7, height: 2)
+        t.segmentedSelectedInset = CGSize(width: 2, height: 2)             // ios/picker/basic (iOS 26 and 27): the thumb 2 in from its segment
         t.segmentedSelectedIsWhite = true
         t.segmentedTextAlpha = 221.0 / 255
         t.segmentedSelectedTextAlpha = 216.0 / 255
         t.segmentedFontWeight = 500
         t.segmentedSelectedFontWeight = 600
-        t.segmentedTextTop = 7
+        t.segmentedTextTop = 8.33                                       // iOS 27 (17e): label ink 11 below the control top
         // Lists and forms: inset grouped cards on a grey ground, 56 pt rows (ios/list/basic, ios/form/basic).
         t.listRowMinimumHeight = 56
         t.listGroupedRowHeight = 52                                     // iOS 27 (iPhone 17e): 52 pt rows
