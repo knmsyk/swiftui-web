@@ -31,13 +31,16 @@ public struct Menu<Label: View, Content: View>: View {
     @Environment(\.menuStyle) private var style
     @Environment(\._menuIndicator) private var indicator
     @Environment(\._inMenu) private var inMenu
+    @Environment(\._iOSBarItem) private var iOSBarItem
 
     public var body: some View {
         if inMenu {
             // A menu inside a menu is a row that opens a submenu next to it.
             _SubmenuHost(label: AnyView(label), content: AnyView(content))
         } else {
-            let configuration = MenuStyleConfiguration(label: AnyView(label), content: AnyView(content), primaryAction: primaryAction,
+            // In an iOS navigation bar the menu's button is the bar's glass pill, as a button's is.
+            let shown = iOSBarItem ? AnyView(label.modifier(_IOSBarPill(prominent: false))) : AnyView(label)
+            let configuration = MenuStyleConfiguration(label: shown, content: AnyView(content.environment(\._iOSBarItem, false)), primaryAction: primaryAction,
                                                        indicator: indicator != .hidden)
             style.makeBodyErased(configuration)
         }

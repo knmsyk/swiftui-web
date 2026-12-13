@@ -32,7 +32,9 @@ package final class MenuButtonNode: LayoutNode<_MenuHost>, _Interactive {
         if plainLabel {
             // iOS: the label in the body font and the accent colour, nothing around it.
             environment.font = .body
-            environment.foregroundColor = enabled ? Color.accentColor : Color.primary.opacity(environment.platformProfile.metrics.menuDisabledLabelAlpha)
+            // In an iOS 26 navigation bar the menu is a glass pill in the label colour (`_IOSBarPill`).
+            let tint = environment._iOSBarItem ? Color.primary : Color.accentColor
+            environment.foregroundColor = enabled ? tint : Color.primary.opacity(environment.platformProfile.metrics.menuDisabledLabelAlpha)
             return environment
         }
         environment.font = .system(size: PlatformMetrics.buttonLabelSize)

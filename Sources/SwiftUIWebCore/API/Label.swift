@@ -15,6 +15,7 @@ public struct Label<Title: View, Icon: View>: View {
     }
 
     @Environment(\.labelStyle) private var style
+    @Environment(\._iOSBarItem) private var iOSBarItem
 
     public var body: some View {
         // The icon is decoration beside the title, in every style (a custom one composes the
@@ -23,7 +24,12 @@ public struct Label<Title: View, Icon: View>: View {
         // show it again, reading as the title.
         let configuration = LabelStyleConfiguration(
             title: LabelStyleConfiguration.Title(AnyView(title)), icon: LabelStyleConfiguration.Icon(AnyView(icon.accessibilityHidden(true))))
-        style.makeBodyErased(configuration)
+        // An iOS 26 navigation bar shows a label's icon alone, whatever the built-in style asks for.
+        if iOSBarItem && (style is DefaultLabelStyle || style is TitleAndIconLabelStyle) {
+            IconOnlyLabelStyle().makeBodyErased(configuration)
+        } else {
+            style.makeBodyErased(configuration)
+        }
     }
 }
 
@@ -247,6 +253,17 @@ extension LabelStyle where Self == TitleOnlyLabelStyle {
 }
 extension LabelStyle where Self == IconOnlyLabelStyle {
     public static var iconOnly: IconOnlyLabelStyle { IconOnlyLabelStyle() }
+}
+
+package struct IOSBarItemKey: EnvironmentKey {
+    package static let defaultValue = false
+}
+extension EnvironmentValues {
+    /// Inside an iOS navigation bar's item (labels show their icons alone there).
+    package var _iOSBarItem: Bool {
+        get { self[IOSBarItemKey.self] }
+        set { self[IOSBarItemKey.self] = newValue }
+    }
 }
 
 package struct LabelStyleKey: EnvironmentKey {

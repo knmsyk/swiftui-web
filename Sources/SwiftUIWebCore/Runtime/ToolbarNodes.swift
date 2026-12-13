@@ -491,6 +491,7 @@ struct _IOSBarItemsView: View {
     private func pills(_ group: ToolbarItemPlacement.Group) -> some View {
         ForEach(Array(items.enumerated()).filter { $0.element.placement.iOSGroup == group }, id: \.offset) { entry in
             entry.element.view
+                .environment(\._iOSBarItem, true)
                 .buttonStyle(_IOSBarButtonStyle(prominent: entry.element.placement.isProminentOnIOS))
                 .font(.body)
                 .fixedSize(horizontal: true, vertical: false)
@@ -519,17 +520,29 @@ struct _IOSBarItemsView: View {
 struct _IOSBarButtonStyle: ButtonStyle {
     let prominent: Bool
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        configuration.label.modifier(_IOSBarPill(prominent: prominent, isPressed: configuration.isPressed))
+    }
+}
+
+/// The glass pill of an iOS 26 bar item: buttons (through `_IOSBarButtonStyle`) and menus wear it.
+struct _IOSBarPill: ViewModifier {
+    let prominent: Bool
+    var isPressed = false
+    func body(content: Content) -> some View {
+        content
             .fontWeight(prominent ? .semibold : nil)
+            // Bar items are drawn in the label colour; a confirmation action is prominent glass on iOS 26: white on the tint.
+            .foregroundStyle(prominent ? AnyShapeStyle(Color.white) : AnyShapeStyle(.primary))
             .padding(.horizontal, PlatformMetrics.navigationBarItemPadding)
             .frame(minWidth: PlatformMetrics.navigationBarItemHeight, minHeight: PlatformMetrics.navigationBarItemHeight, maxHeight: PlatformMetrics.navigationBarItemHeight)
             .background(
                 Capsule()
-                    .fill(Color(.sRGB, white: 1, opacity: configuration.isPressed ? 0.3 : 0.45))
+                    .fill(prominent ? AnyShapeStyle(Color.accentColor.opacity(isPressed ? 0.7 : 1))
+                                    : AnyShapeStyle(Color(.sRGB, white: 1, opacity: isPressed ? 0.3 : 0.45)))
                     .shadow(color: Color(.sRGB, white: 0, opacity: 0.08), radius: 4, y: 2)
             )
             .overlay(Capsule().strokeBorder(Color(.sRGB, white: 0, opacity: 0.06), lineWidth: 0.5))
-            .opacity(configuration.isPressed ? 0.7 : 1)
+            .opacity(isPressed ? 0.7 : 1)
     }
 }
 
