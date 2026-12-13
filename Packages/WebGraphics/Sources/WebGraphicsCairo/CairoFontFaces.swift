@@ -117,6 +117,9 @@ public enum CairoFontFaces {
     /// The part of a comma's open half kept before a run of Latin text, in ems.
     public static var commaLatinGap: CGFloat = 0.42
 
+    /// The installed family that sets kana, kanji and CJK punctuation for the system fonts.
+    public static var cjkFamily = "Noto Sans CJK JP"
+
     /// One run in one face, glyph by glyph: each glyph's offset from the pen and its advance,
     /// as the engine measures and the painter places them. `context` has the face selected.
     static func glyphs(_ context: OpaquePointer, _ text: String, face: CairoFontFace, size: CGFloat,
@@ -170,7 +173,7 @@ public enum CairoFontFaces {
             if cjk {
                 // Apple's Japanese faces come in two weights (W3, W6) and medium already takes
                 // the heavier one (iOS 27: a medium list header in Japanese reads as bold).
-                var face = CairoFontFace(family: "Noto Sans CJK JP", bold: weight >= 500, proportional: cjkEm == nil)
+                var face = CairoFontFace(family: cjkFamily, bold: weight >= 500, proportional: cjkEm == nil)
                 face.scale = cjkEm ?? 1
                 face.cjk = true
                 return face
