@@ -322,7 +322,11 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         let presented = provider.isPresented
         // iOS 27 shows no scope bar under a presented field (ios/search/active).
         let scopes = presented && PlatformMetrics.searchShowsScopeBar ? runtime.activeSearchScopes : nil
-        var top: CGFloat = presented && !source.keepsBar ? PlatformMetrics.searchPresentedTopInset : 0
+        // iOS 27 keeps the 36 pt under the status band only for a search with scopes (where the
+        // scope bar would be, ios/search/active); without scopes the content starts right under
+        // the status band (an iOS 27 capture of a presented field over a scroll view).
+        let reservesTop = !PlatformMetrics.searchShowsScopeBar && environment.platformProfile.isIOS ? runtime.activeSearchScopes != nil : true
+        var top: CGFloat = presented && !source.keepsBar && reservesTop ? PlatformMetrics.searchPresentedTopInset : 0
         if scopes != nil { top += PlatformMetrics.searchScopeBandHeight }
         return SearchChrome(source: source, presented: presented, scopes: scopes, top: top,
                             bottom: presented ? PlatformMetrics.searchPresentedBandHeight : PlatformMetrics.searchBandHeight)
@@ -760,6 +764,7 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
     /// extending and insetting (the goldens place its frame there).
     /// The bottom bands (search field, bottom toolbar) the top screen's content sits above.
     private var topScreenBottomInset: CGFloat = 0
+    private var topScreenTopInset: CGFloat = 0
 
     override package func providedSafeAreaInsets(for child: ViewNode) -> EdgeInsets {
         let bars = self.bars
@@ -767,7 +772,10 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
             // The top screen's search field and bottom toolbar float over its content: their
             // bands are safe area, so a background or a list's ground reaches under them.
             let bottom = index == screens.count - 1 ? topScreenBottomInset : 0
-            guard index < bars.count, let bar = bars[index] else { return EdgeInsets(top: 0, leading: 0, bottom: bottom, trailing: 0) }
+            // A bar hidden by a presented search leaves its inset above the content as safe
+            // area too: a background ignoring the safe area reaches the screen's top.
+            let top = index == screens.count - 1 ? topScreenTopInset : 0
+            guard index < bars.count, let bar = bars[index] else { return EdgeInsets(top: top, leading: 0, bottom: bottom, trailing: 0) }
             return EdgeInsets(top: bar.height, leading: 0, bottom: bottom, trailing: 0)
         }
         return EdgeInsets()
@@ -810,6 +818,7 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
             let bottomBand = mountBottomBar(over: groups.last ?? [])
             let bottoms: [CGFloat] = placed.indices.map { $0 == placed.count - 1 ? bottomBand : 0 }
             topScreenBottomInset = environment.platformProfile.isIOS ? searchBandInset(chrome) + bottomBand : 0
+            topScreenTopInset = environment.platformProfile.isIOS && (bars.last ?? nil) == nil ? windowContentTopInset + (chrome?.top ?? 0) : 0
             if placed.isEmpty { placed = [] }
             var box = CGSize(width: frame.width, height: frame.height)
             for (((group, bar), chrome), bottom) in zip(zip(placed, chromes), bottoms) {
