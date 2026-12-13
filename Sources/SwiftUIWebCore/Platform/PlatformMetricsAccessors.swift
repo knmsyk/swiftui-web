@@ -654,6 +654,8 @@ extension PlatformMetrics {
     package static var segmentedSelectedFontWeight: Int { current.segmentedSelectedFontWeight }
     package static var segmentedTextTop: CGFloat { current.segmentedTextTop }
     package static var popUpChevronRise: CGFloat { current.popUpChevronRise }
+    package static var popUpChevronSeparation: CGFloat { current.popUpChevronSeparation }
+    package static var popUpRowChevronTrailing: CGFloat { current.popUpRowChevronTrailing }
     package static var destructiveColor: RGBA { current.destructiveColor }
     package static var segmentedSelectedDark: RGBA { current.segmentedSelectedDark }
     package static var listGroupedMargin: CGFloat { current.listGroupedMargin }

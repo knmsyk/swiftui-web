@@ -808,6 +808,8 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var segmentedSelectedFontWeight = 400
     package var segmentedTextTop: CGFloat = 0                        // 0: centred in the segment
     package var popUpChevronRise: CGFloat = 0                        // 0: the macOS chevron pair
+    package var popUpChevronSeparation: CGFloat = 1.25              // iOS: centre line to each chevron's base
+    package var popUpRowChevronTrailing: CGFloat = 0                 // iOS: chevrons in from a row's trailing edge
     package var destructiveColor = RGBA(r: 255, g: 57, b: 59)
     // iOS lists, forms and navigation bars (ios/list/*, ios/form/basic, ios/nav/*; Docs/elements/iOS.md).
     package var segmentedSelectedDark = RGBA(r: 191, g: 191, b: 204, a: 120.0 / 255)   // ios/dark/controls: the selected segment over the fill

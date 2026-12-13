@@ -53,10 +53,10 @@ public struct Picker<Label: View, SelectionValue: Hashable, Content: View>: View
             _MenuPickerRows(content: AnyView(content), selected: selected, select: select)
         } else if formStyle == .grouped {
             _FormLabeledRow(label: labelsHidden ? nil : AnyView(_ControlLabel(label: label)),
-                            content: AnyView(_PickerHost(label: nil, content: AnyView(content), selected: selected, select: select, style: style._kind, linkStyle: style is NavigationLinkPickerStyle)),
+                            content: AnyView(_PickerHost(label: nil, content: AnyView(content), selected: selected, select: select, style: style._kind, linkStyle: style is NavigationLinkPickerStyle, explicitMenu: style is MenuPickerStyle)),
                             mode: .grouped)
         } else {
-            _PickerHost(label: labelsHidden ? nil : AnyView(label), content: AnyView(content), selected: selected, select: select, style: style._kind, linkStyle: style is NavigationLinkPickerStyle)
+            _PickerHost(label: labelsHidden ? nil : AnyView(label), content: AnyView(content), selected: selected, select: select, style: style._kind, linkStyle: style is NavigationLinkPickerStyle, explicitMenu: style is MenuPickerStyle)
         }
     }
 }
@@ -161,14 +161,17 @@ public struct _PickerHost: View {
     package let style: _PickerStyleKind
     /// `.navigationLink`: in an iOS list row, the value and a link's chevron.
     package let linkStyle: Bool
+    /// `.menu` named explicitly (rather than the automatic style resolving to a menu).
+    package let explicitMenu: Bool
 
-    package init(label: AnyView?, content: AnyView, selected: AnyHashable, select: _PickerSelection, style: _PickerStyleKind, linkStyle: Bool = false) {
+    package init(label: AnyView?, content: AnyView, selected: AnyHashable, select: _PickerSelection, style: _PickerStyleKind, linkStyle: Bool = false, explicitMenu: Bool = false) {
         self.label = label
         self.content = content
         self.selected = selected
         self.select = select
         self.style = style
         self.linkStyle = linkStyle
+        self.explicitMenu = explicitMenu
     }
 
     public typealias Body = Never

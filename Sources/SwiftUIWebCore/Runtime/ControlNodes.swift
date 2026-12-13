@@ -113,6 +113,9 @@ package final class PickerNode: LayoutNode<_PickerHost>, _Interactive, _KeyHandl
     /// iOS menu pickers show their label only in a list or form row, where the value sits at
     /// the trailing edge in the secondary colour (ios/form/basic).
     private var iOSRow: Bool { isIOS && style == .menu && environment._inListRow }
+    /// A row's value is secondary unless the picker asked for the menu style by name, which
+    /// keeps the accent colour (iOS 27: `.pickerStyle(.menu)` in a form row is tinted).
+    private var valueIsSecondary: Bool { iOSRow && !view.explicitMenu }
 
     private func optionEnvironment() -> EnvironmentValues {
         var environment = environment
@@ -142,7 +145,7 @@ package final class PickerNode: LayoutNode<_PickerHost>, _Interactive, _KeyHandl
         case .menu, .radioGroup:
             if isIOS && style == .menu {
                 // iOS: the value in the accent colour (secondary inside a row), body font.
-                color = !enabled ? Color.primary.opacity(PlatformMetrics.disabledLabelOpacity) : iOSRow ? Color.secondary : Color.accentColor
+                color = !enabled ? Color.primary.opacity(PlatformMetrics.disabledLabelOpacity) : valueIsSecondary ? Color.secondary : Color.accentColor
                 font = .body
             } else {
                 color = enabled ? Color.primary : Color.black.opacity(PlatformMetrics.popUpDisabledTextAlpha)
@@ -293,7 +296,8 @@ package final class PickerNode: LayoutNode<_PickerHost>, _Interactive, _KeyHandl
             // The row fills the proposal: label leading, value and chevron ending at the trailing edge.
             let selectedWidth = zip(options, sizes).first(where: { isSelected($0.0) })?.1.width ?? widest
             // A navigation-link picker ends its value where a link row's does, its chevron after.
-            let valueWidth = selectedWidth + (view.linkStyle ? PlatformMetrics.listLinkChevronReserve : PlatformMetrics.popUpChevronGap + PlatformMetrics.popUpChevronWidth)
+            let valueWidth = selectedWidth + (view.linkStyle ? PlatformMetrics.listLinkChevronReserve
+                                                              : PlatformMetrics.popUpChevronGap + PlatformMetrics.popUpChevronWidth + PlatformMetrics.popUpRowChevronTrailing)
             let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? (labelWidth + valueWidth)
             // The row is its label's line (24.5 in ios/form/basic); the 40.5 pt control overflows it, centred.
             let height = labelSize.height
@@ -432,17 +436,18 @@ package final class PickerNode: LayoutNode<_PickerHost>, _Interactive, _KeyHandl
                 list.append(.strokePath(chevron, style: StrokeStyle(lineWidth: PlatformMetrics.listLinkChevronStroke, lineCap: .round, lineJoin: .round), environment._ink(PlatformMetrics.listLinkChevronAlpha)))
                 return
             }
-            let x1 = control.maxX - (iOSRow ? 0 : PlatformMetrics.popUpChevronTrailing)
+            let x1 = control.maxX - (iOSRow ? PlatformMetrics.popUpRowChevronTrailing : PlatformMetrics.popUpChevronTrailing)
             let x0 = x1 - PlatformMetrics.popUpChevronWidth
             let midX = (x0 + x1) / 2, midY = control.midY, rise = PlatformMetrics.popUpChevronRise
+            let apart = PlatformMetrics.popUpChevronSeparation
             var chevrons = Path()
-            chevrons.move(to: CGPoint(x: x0, y: midY - 1.25))
-            chevrons.addLine(to: CGPoint(x: midX, y: midY - 1.25 - rise))
-            chevrons.addLine(to: CGPoint(x: x1, y: midY - 1.25))
-            chevrons.move(to: CGPoint(x: x0, y: midY + 1.25))
-            chevrons.addLine(to: CGPoint(x: midX, y: midY + 1.25 + rise))
-            chevrons.addLine(to: CGPoint(x: x1, y: midY + 1.25))
-            let tint = !enabled ? black(PlatformMetrics.disabledLabelOpacity) : iOSRow ? Color.secondary.resolve(in: environment) : Color.accentColor.resolve(in: environment)
+            chevrons.move(to: CGPoint(x: x0, y: midY - apart))
+            chevrons.addLine(to: CGPoint(x: midX, y: midY - apart - rise))
+            chevrons.addLine(to: CGPoint(x: x1, y: midY - apart))
+            chevrons.move(to: CGPoint(x: x0, y: midY + apart))
+            chevrons.addLine(to: CGPoint(x: midX, y: midY + apart + rise))
+            chevrons.addLine(to: CGPoint(x: x1, y: midY + apart))
+            let tint = !enabled ? black(PlatformMetrics.disabledLabelOpacity) : valueIsSecondary ? Color.secondary.resolve(in: environment) : Color.accentColor.resolve(in: environment)
             list.append(.strokePath(chevrons, style: StrokeStyle(lineWidth: PlatformMetrics.popUpChevronStroke, lineCap: .round, lineJoin: .round), tint))
             return
         }
