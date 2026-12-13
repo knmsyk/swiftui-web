@@ -69,12 +69,17 @@ public final class SystemLanguageModel: Sendable {
         self.guardrails = guardrails
     }
 
-    /// Always unavailable in a browser: there is no on-device model to run.
-    public var availability: Availability { .unavailable(.deviceNotEligible) }
+    /// What `availability` reports: unavailable by default, as there is no on-device model to
+    /// run. A host that draws screens the way a device with Apple Intelligence shows them (a
+    /// preview renderer) can set `.available`; requests still fail, as nothing runs here.
+    nonisolated(unsafe) public static var reportedAvailability: Availability = .unavailable(.deviceNotEligible)
 
-    /// Whether `availability` is `.available`: never, in a browser.
+    /// Unavailable in a browser (unless the host says otherwise): there is no on-device model.
+    public var availability: Availability { Self.reportedAvailability }
+
+    /// Whether `availability` is `.available`.
     public var isAvailable: Bool { availability == .available }
 
-    /// Whether the model supports `locale`: none, as the model isn't here.
-    public func supportsLocale(_ locale: Locale = Locale.current) -> Bool { false }
+    /// Whether the model supports `locale`: any, when the host reports the model available.
+    public func supportsLocale(_ locale: Locale = Locale.current) -> Bool { isAvailable }
 }
