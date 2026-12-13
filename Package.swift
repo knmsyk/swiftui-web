@@ -293,7 +293,7 @@ let package = Package(
         // Quick Look's SwiftUI preview: a sheet that shows the file at a URL.
         .target(name: "QuickLook", dependencies: ["SwiftUI"], swiftSettings: [.treatAllWarnings(as: .error)]),
         // Link metadata: the record share sheets take, and a page's title read from its markup.
-        .target(name: "LinkPresentation", dependencies: [.product(name: "WebFoundation", package: "WebGraphics")],
+        .target(name: "LinkPresentation", dependencies: [.product(name: "WebFoundation", package: "WebGraphics"), .product(name: "UIKit", package: "UIKitWeb")],
                 swiftSettings: [.treatAllWarnings(as: .error)]),
         // Weather: the service's queries and values; requests fail, as a page can't reach Apple's service.
         .target(name: "WeatherKit", dependencies: ["CoreLocation", .product(name: "WebFoundation", package: "WebGraphics")],

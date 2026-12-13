@@ -45,6 +45,19 @@ public final class SystemLanguageModel: Sendable {
         case unavailable(UnavailableReason)
     }
 
+    /// The variant of an on-device model (iOS 27).
+    public struct Variant: Hashable, Sendable {
+        /// The user-facing name of the variant.
+        public let displayName: String
+        /// AFM 3 Core.
+        public static var core3: Variant { Variant(displayName: "AFM 3 Core") }
+        /// AFM 3 Core Advanced.
+        public static var coreAdvanced3: Variant { Variant(displayName: "AFM 3 Core Advanced") }
+    }
+
+    /// The variant backing the model: the core model, as on the base devices this renders.
+    public var variant: Variant { .core3 }
+
     /// The use case the model was made for.
     public let useCase: UseCase
     /// The checks the model applies.

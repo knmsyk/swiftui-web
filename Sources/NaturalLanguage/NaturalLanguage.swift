@@ -340,3 +340,82 @@ enum _LanguageGuess {
         .vietnamese: Array("ơưđạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ"),
     ]
 }
+
+/// Word and sentence embeddings. Apple's are trained models shipped with the OS; none is
+/// shipped here, so no language has one: the class methods return nil, as Apple's do for a
+/// language without an embedding, and apps take their fallback path.
+open class NLEmbedding: @unchecked Sendable {
+    public typealias DistanceType = NLDistanceType
+
+    public let dimension: Int
+    public let vocabularySize: Int
+    public let language: NLLanguage?
+    public let revision: Int
+
+    init(dimension: Int, vocabularySize: Int, language: NLLanguage?, revision: Int) {
+        self.dimension = dimension; self.vocabularySize = vocabularySize; self.language = language; self.revision = revision
+    }
+
+    open class func wordEmbedding(for language: NLLanguage) -> NLEmbedding? { nil }
+    open class func wordEmbedding(for language: NLLanguage, revision: Int) -> NLEmbedding? { nil }
+    open class func sentenceEmbedding(for language: NLLanguage) -> NLEmbedding? { nil }
+    open class func sentenceEmbedding(for language: NLLanguage, revision: Int) -> NLEmbedding? { nil }
+    open class func currentRevision(for language: NLLanguage) -> Int { 0 }
+    open class func currentSentenceEmbeddingRevision(for language: NLLanguage) -> Int { 0 }
+    open class func supportedRevisions(for language: NLLanguage) -> IndexSet { [] }
+    open class func supportedSentenceEmbeddingRevisions(for language: NLLanguage) -> IndexSet { [] }
+
+    open func contains(_ string: String) -> Bool { false }
+    open func vector(for string: String) -> [Double]? { nil }
+    open func distance(between firstString: String, and secondString: String, distanceType: NLDistanceType = .cosine) -> NLDistance { 2 }
+    open func neighbors(for string: String, maximumCount: Int, distanceType: NLDistanceType = .cosine) -> [(String, NLDistance)] { [] }
+    open func neighbors(for vector: [Double], maximumCount: Int, distanceType: NLDistanceType = .cosine) -> [(String, NLDistance)] { [] }
+    open func enumerateNeighbors(for string: String, maximumCount: Int, distanceType: NLDistanceType = .cosine,
+                                 using block: (String, NLDistance) -> Bool) {}
+}
+
+public typealias NLDistance = Double
+
+public enum NLDistanceType: Int, Sendable { case cosine = 0 }
+
+/// Contextual (transformer) embeddings. Apple downloads these models as OS assets; none is
+/// available here, so no language or script has a model: the initializers return nil.
+open class NLContextualEmbedding: @unchecked Sendable {
+    public let modelIdentifier: String
+    public let languages: [NLLanguage]
+    public let dimension: Int
+    public let maximumSequenceLength: Int
+    public let revision: Int
+    public var hasAvailableAssets: Bool { false }
+
+    init?(modelIdentifier: String, languages: [NLLanguage]) { return nil }
+
+    public convenience init?(language: NLLanguage) { self.init(modelIdentifier: "", languages: [language]) }
+    public convenience init?(modelIdentifier: String) { self.init(modelIdentifier: modelIdentifier, languages: []) }
+
+    open class func contextualEmbeddings(forValues valuesDictionary: [String: Any]) -> [NLContextualEmbedding] { [] }
+
+    open func load() throws {}
+    open func unload() {}
+    open func requestAssets(completionHandler: @escaping @Sendable (NLContextualEmbedding.AssetsResult, Error?) -> Void) {
+        completionHandler(.notAvailable, nil)
+    }
+    open func requestAssets() async throws -> NLContextualEmbedding.AssetsResult { .notAvailable }
+    open func embeddingResult(for string: String, language: NLLanguage?) throws -> NLContextualEmbeddingResult {
+        NLContextualEmbeddingResult(string: string, language: language ?? .undetermined, sequenceLength: 0)
+    }
+
+    public enum AssetsResult: Int, Sendable { case available = 0, notAvailable, error }
+}
+
+/// The token vectors a contextual embedding gives for a string.
+open class NLContextualEmbeddingResult: @unchecked Sendable {
+    public let string: String
+    public let language: NLLanguage
+    public let sequenceLength: Int
+    init(string: String, language: NLLanguage, sequenceLength: Int) {
+        self.string = string; self.language = language; self.sequenceLength = sequenceLength
+    }
+    open func enumerateTokenVectors(in range: Range<String.Index>, using block: ([Double], Range<String.Index>) -> Bool) {}
+    open func tokenVector(at characterIndex: String.Index) -> ([Double], Range<String.Index>)? { nil }
+}
