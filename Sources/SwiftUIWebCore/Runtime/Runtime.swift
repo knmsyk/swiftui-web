@@ -668,7 +668,19 @@ public final class Runtime {
         let insets = safeAreaInsets
         let safe = CGRect(x: insets.leading, y: top + insets.top, width: max(0, content.width - insets.leading - insets.trailing),
                           height: max(0, content.height - insets.top - insets.bottom))
-        for node in root.layoutChildren {
+        // On iOS several root views stack top to bottom without spacing, centred as a group in
+        // the safe area (a hosting view's implicit root stack); one root view is centred alone.
+        let stacked = environmentIsIOS ? root.layoutChildren.filter { !$0.extendsIntoSafeArea } : []
+        if stacked.count > 1 {
+            let share = ProposedViewSize(width: safe.width, height: safe.height / CGFloat(stacked.count))
+            let heights = stacked.map { $0.sizeThatFits(share).height }
+            var y = safe.midY - heights.reduce(0, +) / 2
+            for (node, height) in zip(stacked, heights) {
+                node.place(at: CGPoint(x: safe.midX, y: y), anchor: .top, proposal: share, by: root)
+                y += height
+            }
+        }
+        for node in root.layoutChildren where stacked.count <= 1 || node.extendsIntoSafeArea {
             if node.extendsIntoSafeArea {
                 node.safeAreaOverlap = insets
                 node.place(at: CGPoint(x: content.width / 2, y: top + content.height / 2), anchor: .center,
