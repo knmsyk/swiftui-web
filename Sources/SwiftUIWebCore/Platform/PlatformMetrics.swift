@@ -867,6 +867,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var navigationBarItemPadding: CGFloat = 12
     package var navigationBarIconPadding: CGFloat = 12                 // a symbol's padding (iOS 27: 6, a 24 pt ellipsis in a 36 pt item)
     package var navigationBarItemSpacing: CGFloat = 8                  // between two pills of a group (unmeasured)
+    package var listEmptyFooterHeight: CGFloat = 0                    // iOS: what a section footer that draws nothing adds
     package var navigationBarSharedItemSpacing: CGFloat = 8            // between items sharing one glass capsule
     package var navigationBarSharedInset: CGFloat = 0                  // a shared capsule's items in from its frame
     package var navigationBarGlassOutset: CGFloat = 0                  // the glass capsule's reach past the item's frame

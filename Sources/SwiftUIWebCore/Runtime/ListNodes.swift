@@ -172,14 +172,16 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
         if iOSLayout, let first = elements.first, first.kind == .header { y = 0 }
         // `listSectionMargins(.top, length)` on a first section without a header: its card starts there.
         if iOSLayout, let first = elements.first, first.kind == .row, let top = first.node.environment._listSectionMargins?.top { y = top }
-        // iOS: a footer that draws nothing (an `if` without content) leaves its section as one
-        // without a footer: the next card keeps the gap between cards.
+        // iOS: a footer that draws nothing (an empty stack) keeps the gap between cards, plus a
+        // little: iOS 27 (17e capture) a footer of `VStack { EmptyView() }` puts the next
+        // header-less card 45.67 below, not 35. (A footer `if` without content is no footer.)
         let emptyFooters = Set(elements.indices.filter { iOSLayout && elements[$0].kind == .footer
             && elements[$0].node.sizeThatFits(ProposedViewSize(width: nil, height: nil)) == .zero })
         for index in elements.indices {
             var element = elements[index]
             if emptyFooters.contains(index) {
-                element.frame = CGRect(x: 0, y: y, width: width, height: 0)
+                element.frame = CGRect(x: 0, y: y, width: width, height: PlatformMetrics.listEmptyFooterHeight)
+                y += PlatformMetrics.listEmptyFooterHeight
                 element.contentFrame = element.frame
                 element.separator = false
                 elements[index] = element
