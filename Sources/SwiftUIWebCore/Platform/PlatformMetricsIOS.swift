@@ -213,7 +213,7 @@ extension PlatformMetricsTable {
         t.unavailableDescriptionGap = 3
         t.unavailableDescriptionBottom = 24                            // the column sits 6 higher than with 12
         t.unavailableDescriptionInset = 32                             // the description wraps 32 in from each side (289 of 390)
-        t.searchFieldHeight = 48                                       // iOS 27: 48 tall, 9.75 below the band's top (28 above the bottom)
+        t.searchFieldHeight = 146.0 / 3                                // iOS 27: 48.67 tall (17e captures; 48.5 on the 2x grid), 9.75 below the band's top
         t.searchFieldTop = 9.75
         // iOS 27 (iPhone 17e captures): a black magnifier, the prompt in the secondary label
         // colour (151 over white) and a faint hairline rim.
