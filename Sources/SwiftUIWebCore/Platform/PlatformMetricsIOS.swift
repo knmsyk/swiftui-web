@@ -150,7 +150,7 @@ extension PlatformMetricsTable {
         // Navigation bars (ios/nav/basic, ios/nav/inline): 116.5 with the large title, 64 inline.
         t.navigationBarLargeHeight = 116                               // iOS 27 (17e): 153 with the status band; 116.5 on iOS 26
         t.navigationBarInlineHeight = 64
-        t.navigationLargeTitleCollapse = 52.5                           // ios/nav/scroll: the bars' difference
+        t.navigationLargeTitleCollapse = 52                             // ios/nav/scroll: the bars' difference (153 - 101 in iOS 27)
         t.navigationTitleInset = 16                                     // the large title starts 16 in (ios/nav/basic pixels)
         t.navigationLargeTitleTop = 67.83                               // iOS 27 (17e): the large title's baseline 2.33 lower than iOS 26 (ios/search/empty-list pixels)
         t.sheetNavigationBarTopInset = 5.5                              // ios/sheet/nav (iOS 27)
