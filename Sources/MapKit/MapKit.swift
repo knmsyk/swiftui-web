@@ -487,7 +487,10 @@ public struct _DefaultAnnotatedMapContent<Items: RandomAccessCollection>: MapCon
 
 /// The user's location (not available to the hosts: shows nothing).
 public struct UserAnnotation: MapContent {
-    public init() {}
+    public init(anchor: UnitPoint = .center) {}
+    public init<Content: View>(anchor: UnitPoint = .center, @ViewBuilder content: @escaping (UserLocation) -> Content) {}
+    /// The user's location as user-annotation content sees it (never known here).
+    public struct UserLocation { public var location: CLLocation? { nil } }
     @MainActor public func _collect(into items: inout [_MapItem]) {}
 }
 
