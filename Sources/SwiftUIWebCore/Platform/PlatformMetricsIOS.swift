@@ -218,6 +218,7 @@ extension PlatformMetricsTable {
         t.searchFieldRimAlpha = 0.1
         t.searchMagnifierInset = 14                                     // iOS 27 (ios/search/empty-list pixels): the magnifier 14 in, the text 41
         t.searchTextInset = 41
+        t.searchTextLineHeight = 61.0 / 3                                // iOS 27: the body line (20.33), centred in the capsule
         // iOS 27 bar items (ios/search/empty-list): a 36 pt item in a 44 pt glass capsule with a
         // hairline rim; a disabled item's label about a third black, its glass unchanged.
         t.navigationBarGlassOutset = 4
