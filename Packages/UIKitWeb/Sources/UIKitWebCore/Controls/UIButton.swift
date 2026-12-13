@@ -300,7 +300,7 @@ open class UIButton: UIControl, UIAccessibilityContentSizeCategoryImageAdjusting
         guard let configuration else { return contentEdgeInsets }
         if configuration.contentInsets != Configuration.defaultInsets { return contentEdgeInsets }
         switch configuration.buttonSize {
-        case .mini, .small: return UIEdgeInsets(top: 6, left: 10, bottom: 6, right: 10)
+        case .mini, .small: return UIEdgeInsets(top: 5, left: 10, bottom: 5, right: 10)
         case .medium: return UIEdgeInsets(top: 7, left: 12, bottom: 7, right: 12)
         case .large: return UIEdgeInsets(top: 15, left: 20, bottom: 15, right: 20)
         }
@@ -314,24 +314,17 @@ open class UIButton: UIControl, UIAccessibilityContentSizeCategoryImageAdjusting
     /// font's leading, on the pixel grid (a body title takes 26.5 in a 40.5 pt button; measured).
     private func measuredTitleSize(within width: CGFloat) -> CGSize {
         guard let titleLabel, let text = titleLabel.text, !text.isEmpty else { return .zero }
-        var size = titleLabel.sizeThatFits(CGSize(width: width, height: CGFloat.greatestFiniteMagnitude))
-        // The body title of the medium and large sizes takes its leading too (26.5); the
-        // subheadline of the mini and small sizes is its 21 pt line (uikit/button/looks).
-        if let configuration, configuration.buttonSize == .medium || configuration.buttonSize == .large {
-            size.height = (size.height + titleLabel.font.leading).roundedUp(to: UIScreen.main.scale)
-        }
+        let size = titleLabel.sizeThatFits(CGSize(width: width, height: CGFloat.greatestFiniteMagnitude))
+        // iOS 27: the label's own height (20.33 for the body in a 34.33 pt medium button).
         return size
     }
 
-    /// The subtitle's size (a footnote line of 19 rounds up to 20 with its leading) and the
-    /// 2 pt gap above it (a filled "Title"/"Subtitle" button is 62.5 tall).
+    /// The subtitle's size and the 1 pt gap above it (iOS 27: a "Title"/"Subtitle" button is 51 tall).
     private func measuredSubtitleSize(within width: CGFloat) -> CGSize {
         guard configuration != nil, let text = subtitleLabel.text, !text.isEmpty else { return .zero }
-        var size = subtitleLabel.sizeThatFits(CGSize(width: width, height: CGFloat.greatestFiniteMagnitude))
-        size.height += 1
-        return size
+        return subtitleLabel.sizeThatFits(CGSize(width: width, height: CGFloat.greatestFiniteMagnitude))
     }
-    private static let subtitleGap: CGFloat = 2
+    private static let subtitleGap: CGFloat = 1
 
     /// The room an image takes: a system symbol in a configured button sits in a 28 × 20 slot
     /// (its 23.5 × 22 glyph centred, overflowing the slot's height) and in a system button in a
