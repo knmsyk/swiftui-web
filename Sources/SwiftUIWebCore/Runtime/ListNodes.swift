@@ -172,12 +172,25 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
         if iOSLayout, let first = elements.first, first.kind == .header { y = 0 }
         // `listSectionMargins(.top, length)` on a first section without a header: its card starts there.
         if iOSLayout, let first = elements.first, first.kind == .row, let top = first.node.environment._listSectionMargins?.top { y = top }
+        // iOS: a footer that draws nothing (an `if` without content) leaves its section as one
+        // without a footer: the next card keeps the gap between cards.
+        let emptyFooters = Set(elements.indices.filter { iOSLayout && elements[$0].kind == .footer
+            && elements[$0].node.sizeThatFits(ProposedViewSize(width: nil, height: nil)) == .zero })
         for index in elements.indices {
             var element = elements[index]
-            if index > 0, element.isSectionStart {
+            if emptyFooters.contains(index) {
+                element.frame = CGRect(x: 0, y: y, width: width, height: 0)
+                element.contentFrame = element.frame
+                element.separator = false
+                elements[index] = element
+                continue
+            }
+            let previousIsRow = index > 0 && (elements[index - 1].kind == .row
+                || (emptyFooters.contains(index - 1) && index > 1 && elements[index - 2].kind == .row))
+            if index > 0, element.isSectionStart || (emptyFooters.contains(index - 1) && element.kind == .row) {
                 if !iOSLayout {
                     y += PlatformMetrics.listSectionSpacing
-                } else if element.kind == .row, elements[index - 1].kind == .row {
+                } else if element.kind == .row, previousIsRow {
                     // iOS: a card without a header sits the top inset (35) below the previous
                     // card (ios/representable/form); headers and footers carry their own gaps.
                     // A custom section spacing is that gap itself, `.compact` 12
@@ -189,7 +202,7 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                         switch environment._listSectionSpacing {
                         case .custom(let spacing)?: y += spacing
                         case .compact?: y += PlatformMetrics.listGroupedCompactSectionSpacing
-                        default: y += profile.topInset
+                        default: y += profile.sectionGap ?? profile.topInset
                         }
                     }
                 }
@@ -222,8 +235,9 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                 element.separator = false
             case .footer where iOSLayout:
                 // iOS (ios/list/footer): the footnote text 8 below its card in a 21 pt slot (UIKit's
-                // label height for the 18.5 pt line), the next card 23.5 below the slot.
-                let size = element.node.sizeThatFits(ProposedViewSize(width: nil, height: nil))
+                // label height for the 18.5 pt line), the next card 23.5 below the slot. Text wider
+                // than the card's content wraps.
+                let size = element.node.sizeThatFits(ProposedViewSize(width: contentWidth - 2 * profile.contentInset, height: nil))
                 let followedByHeader = index + 1 < elements.count && elements[index + 1].kind == .header
                 element.contentFrame = CGRect(x: profile.margin + profile.contentInset, y: y + PlatformMetrics.listGroupedFooterTop,
                                               width: min(size.width, contentWidth - 2 * profile.contentInset), height: size.height)
@@ -1248,3 +1262,4 @@ package final class ListGroundNode: LeafNode<_ListGround> {
         list.append(.fillRect(absoluteBounds(context), view.color.resolve(in: environment)))
     }
 }
+

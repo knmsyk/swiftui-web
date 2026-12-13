@@ -42,7 +42,9 @@ public struct List<SelectionValue: Hashable, Content: View>: View {
         if platform.isIOS {
             if inSidebarColumn, sizeClass == .regular, style is DefaultListStyle || style is SidebarListStyle { return .iOSSidebar }
             var profile = _ListProfile.iOS(style._profile.name)
-            if underNavigationBar { profile.topInset = 0 }   // the bar's large title carries the gap (ios/nav/basic)
+            // The bar's large title carries the gap above the first card (ios/nav/basic); the
+            // cards keep it between them.
+            if underNavigationBar { profile.sectionGap = profile.topInset; profile.topInset = 0 }
             // A regular-width column (an iPad's detail) keeps the cards 20 in and their rows 20 further (ipad/splitview/large-title).
             if sizeClass == .regular, profile.name == "insetGrouped" {
                 profile.margin = PlatformMetricsTable.iOS.listGroupedRegularMargin
@@ -200,6 +202,8 @@ public struct _ListProfile: Equatable, Sendable {
     package var margin: CGFloat
     /// Distance from the top of the list to the first section.
     package var topInset: CGFloat
+    /// The gap between two cards when it is not the top inset (a list under a large title).
+    package var sectionGap: CGFloat?
     package var minimumRowHeight: CGFloat
     package var rowFont: Font?
     package var rowForeground: Color?

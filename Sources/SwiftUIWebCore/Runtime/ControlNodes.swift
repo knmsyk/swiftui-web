@@ -292,7 +292,8 @@ package final class PickerNode: LayoutNode<_PickerHost>, _Interactive, _KeyHandl
         case .menu where iOSRow:
             // The row fills the proposal: label leading, value and chevron ending at the trailing edge.
             let selectedWidth = zip(options, sizes).first(where: { isSelected($0.0) })?.1.width ?? widest
-            let valueWidth = selectedWidth + PlatformMetrics.popUpChevronGap + PlatformMetrics.popUpChevronWidth
+            // A navigation-link picker ends its value where a link row's does, its chevron after.
+            let valueWidth = selectedWidth + (view.linkStyle ? PlatformMetrics.listLinkChevronReserve : PlatformMetrics.popUpChevronGap + PlatformMetrics.popUpChevronWidth)
             let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? (labelWidth + valueWidth)
             // The row is its label's line (24.5 in ios/form/basic); the 40.5 pt control overflows it, centred.
             let height = labelSize.height
@@ -419,6 +420,17 @@ package final class PickerNode: LayoutNode<_PickerHost>, _Interactive, _KeyHandl
             // iOS: no box; the value and a pair of chevrons in the accent colour.
             if let shown = options.first(where: isSelected)?.shown {
                 shown.paint(into: &list, context: context.child(at: shown.presentedFrame))
+            }
+            if view.linkStyle, iOSRow {
+                // A link's chevron: grey, pointing right, at the row's trailing edge.
+                let size = PlatformMetrics.listLinkChevronSize
+                let right = control.maxX - PlatformMetrics.listLinkChevronTrailing
+                var chevron = Path()
+                chevron.move(to: CGPoint(x: right - size.width, y: control.midY - size.height / 2))
+                chevron.addLine(to: CGPoint(x: right, y: control.midY))
+                chevron.addLine(to: CGPoint(x: right - size.width, y: control.midY + size.height / 2))
+                list.append(.strokePath(chevron, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round), environment._ink(PlatformMetrics.listLinkChevronAlpha)))
+                return
             }
             let x1 = control.maxX - (iOSRow ? 0 : PlatformMetrics.popUpChevronTrailing)
             let x0 = x1 - PlatformMetrics.popUpChevronWidth

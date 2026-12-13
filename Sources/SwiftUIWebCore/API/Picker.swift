@@ -53,10 +53,10 @@ public struct Picker<Label: View, SelectionValue: Hashable, Content: View>: View
             _MenuPickerRows(content: AnyView(content), selected: selected, select: select)
         } else if formStyle == .grouped {
             _FormLabeledRow(label: labelsHidden ? nil : AnyView(_ControlLabel(label: label)),
-                            content: AnyView(_PickerHost(label: nil, content: AnyView(content), selected: selected, select: select, style: style._kind)),
+                            content: AnyView(_PickerHost(label: nil, content: AnyView(content), selected: selected, select: select, style: style._kind, linkStyle: style is NavigationLinkPickerStyle)),
                             mode: .grouped)
         } else {
-            _PickerHost(label: labelsHidden ? nil : AnyView(label), content: AnyView(content), selected: selected, select: select, style: style._kind)
+            _PickerHost(label: labelsHidden ? nil : AnyView(label), content: AnyView(content), selected: selected, select: select, style: style._kind, linkStyle: style is NavigationLinkPickerStyle)
         }
     }
 }
@@ -159,13 +159,16 @@ public struct _PickerHost: View {
     package let selected: AnyHashable
     package let select: _PickerSelection
     package let style: _PickerStyleKind
+    /// `.navigationLink`: in an iOS list row, the value and a link's chevron.
+    package let linkStyle: Bool
 
-    package init(label: AnyView?, content: AnyView, selected: AnyHashable, select: _PickerSelection, style: _PickerStyleKind) {
+    package init(label: AnyView?, content: AnyView, selected: AnyHashable, select: _PickerSelection, style: _PickerStyleKind, linkStyle: Bool = false) {
         self.label = label
         self.content = content
         self.selected = selected
         self.select = select
         self.style = style
+        self.linkStyle = linkStyle
     }
 
     public typealias Body = Never
