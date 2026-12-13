@@ -287,12 +287,13 @@ package final class ScrollNode<Content: View>: LayoutNode<ScrollView<Content>>, 
             origin.x = ((absolute.x + origin.x) * 2).rounded() / 2 - absolute.x
             origin.y = ((absolute.y + origin.y) * 2).rounded() / 2 - absolute.y
         } else if environment.platformProfile.isIOS {
-            // A UIKit scroll view keeps its content on the device's pixel grid, a half pixel
-            // rounding up (ios/scroll/geometry: a scroll view at 127.5 shows its rows at 127.67).
+            // A UIKit scroll view sits on the device's pixel grid, a half pixel rounding up, and
+            // its content moves with it (ios/scroll/geometry: a scroll view at 127.5 shows its
+            // rows at 127.67); the content's own offset is not rounded.
             let scale = max(1, environment.displayScale)
             let absolute = frameInRoot.origin
-            origin.x = ((absolute.x + origin.x) * scale + 0.5 + 1e-6).rounded(.down) / scale - absolute.x
-            origin.y = ((absolute.y + origin.y) * scale + 0.5 + 1e-6).rounded(.down) / scale - absolute.y
+            origin.x += (absolute.x * scale + 0.5 + 1e-6).rounded(.down) / scale - absolute.x
+            origin.y += (absolute.y * scale + 0.5 + 1e-6).rounded(.down) / scale - absolute.y
         }
         child.place(at: origin, anchor: .topLeading, proposal: proposal, by: self)
     }
