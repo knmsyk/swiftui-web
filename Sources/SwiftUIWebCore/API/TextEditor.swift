@@ -239,7 +239,7 @@ package struct _FindBar: View {
                 }
                 .background(Self.bordered)
                 .offset(x: 135, y: 8)
-                Button(action: done) { Text("Done").frame(width: 41.5, height: 17) }
+                Button(action: done) { Text(verbatim: StringCatalogs.systemWord("Done")).frame(width: 41.5, height: 17) }
                     .buttonStyle(.plain)
                     .background(Self.bordered)
                     .offset(x: 180, y: 8)

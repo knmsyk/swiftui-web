@@ -1,6 +1,7 @@
 // Document windows (API/DocumentGroup.swift, sw-windows): the runtime's New, Open…, Save and
 // Save As… for a `DocumentGroup`, through the host's panels (`documentOpenHandler`,
 // `documentSaveHandler`: the browser's file input and downloads, AppKit's open and save panels).
+import WebFoundation
 #if os(WASI)
 import WebFoundation
 #else
@@ -77,7 +78,7 @@ extension Runtime {
         if box.makeNew != nil { items.append(AnyView(Button("New") { _ = runtime?.newDocument() }.keyboardShortcut("n"))) }
         items.append(AnyView(Button("Open\u{2026}") { _ = runtime?.openDocument() }.keyboardShortcut("o")))
         items.append(AnyView(Divider()))
-        items.append(AnyView(Button("Save") { _ = runtime?.saveDocument() }.keyboardShortcut("s")))
+        items.append(AnyView(Button(StringCatalogs.systemWord("Save")) { _ = runtime?.saveDocument() }.keyboardShortcut("s")))
         items.append(AnyView(Button("Save As\u{2026}") { _ = runtime?.saveDocument(as: true) }.keyboardShortcut("s", modifiers: [.command, .shift])))
         let content = AnyView(_DocumentCommands(items: items))
         return [_CommandMenuData(title: nil, placement: .newItem, position: .replacing, content: content)]

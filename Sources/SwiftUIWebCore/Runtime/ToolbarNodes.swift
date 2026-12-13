@@ -1,3 +1,4 @@
+import WebFoundation
 // The window toolbar (API/Toolbar.swift): `ToolbarNode`s register items while mounted; a host that
 // paints window chrome gets a 52 pt bar across the top of the window (the macOS unified toolbar,
 // measured 2026-09-04) holding the navigation title and the items in 36 pt capsule platters, and
@@ -452,7 +453,7 @@ struct _SearchFieldView: View {
                     }
                 }
             }
-            TextField(source.prompt ?? "Search", text: source.text).textFieldStyle(.plain).font(.system(size: 13)).focused($focused)
+            TextField(source.prompt ?? StringCatalogs.systemWord("Search"), text: source.text).textFieldStyle(.plain).font(.system(size: 13)).focused($focused)
         }
         .padding(.horizontal, 10)
         .frame(minWidth: 120, maxWidth: 325, minHeight: 36, maxHeight: 36)

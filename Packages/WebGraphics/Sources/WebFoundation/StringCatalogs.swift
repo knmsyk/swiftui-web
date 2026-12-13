@@ -124,7 +124,7 @@ public enum StringCatalogs {
         discover()
         let available = tables[table ?? "Localizable"].map { Set($0.strings.keys) } ?? []
         let language = requested.flatMap { match($0, in: available) ?? $0 } ?? Self.language
-        guard let catalog = tables[table ?? "Localizable"] else { return table == nil ? systemString(key, language: language) : nil }
+        guard let catalog = tables[table ?? "Localizable"] else { return nil }
         for candidate in [language, catalog.sourceLanguage] {
             guard let entry = catalog.strings[candidate]?[key] else { continue }
             if !entry.plural.isEmpty {
@@ -133,7 +133,15 @@ public enum StringCatalogs {
             }
             if let value = entry.value { return value }
         }
-        return table == nil ? systemString(key, language: language) : nil
+        // An app's key the catalogs lack shows as written, even a word the system translates
+        // ("Delete" in an app without its own Japanese stays "Delete" on iOS).
+        return nil
+    }
+
+    /// A word SwiftUI's own controls show, in the app's language (the system's translation,
+    /// else the English word).
+    public static func systemWord(_ english: String) -> String {
+        systemString(english, language: language) ?? english
     }
 
     /// The words SwiftUI's own controls show (`EditButton`'s "Edit", a search field's "Search"),

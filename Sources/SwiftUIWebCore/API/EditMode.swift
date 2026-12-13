@@ -1,6 +1,7 @@
 // Edit mode (Docs/elements/List.md): `EditMode`, the environment's `editMode` binding and
 // `EditButton`. A list in edit mode shows iOS's delete circles and reorder grips on the rows
 // whose `ForEach` has `onDelete` / `onMove`.
+import WebFoundation
 #if os(WASI)
 import WebFoundation
 #else
@@ -37,7 +38,7 @@ public struct EditButton: View {
 
     public var body: some View {
         let editing = editMode?.wrappedValue.isEditing ?? false
-        Button(editing ? "Done" : "Edit") {
+        Button(StringCatalogs.systemWord(editing ? "Done" : "Edit")) {
             editMode?.wrappedValue = editing ? .inactive : .active
         }
     }

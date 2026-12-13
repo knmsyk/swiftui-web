@@ -62,8 +62,10 @@ struct StringCatalogsTests {
 
     @Test func systemWordsFollowTheLanguage() {
         StringCatalogs.language = "ja"
-        #expect(StringCatalogs.string(forKey: "Edit") == "編集")
-        StringCatalogs.language = "en"
+        #expect(StringCatalogs.systemWord("Edit") == "編集")
+        // An app's own key is not translated by the system's words.
         #expect(StringCatalogs.string(forKey: "Edit") == nil)
+        StringCatalogs.language = "en"
+        #expect(StringCatalogs.systemWord("Edit") == "Edit")
     }
 }

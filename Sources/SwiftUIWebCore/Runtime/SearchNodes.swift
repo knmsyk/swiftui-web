@@ -1,3 +1,4 @@
+import WebFoundation
 // `searchable` and its companions (API/Searchable.swift): the searchable node registers its
 // field with the runtime and gives its content `isSearching` and `dismissSearch`; the field's
 // presentation (its focus) comes from the host's field or a binding. Suggestions, scopes and
@@ -425,7 +426,7 @@ struct _IOSSearchBarView: View {
                 }
                 .padding(.trailing, PlatformMetrics.searchTokenTextGap)
             }
-            TextField(source.prompt ?? "Search", text: source.text)
+            TextField(source.prompt ?? StringCatalogs.systemWord("Search"), text: source.text)
                 .textFieldStyle(.plain)
                 .font(.body)
                 .focused($focused)

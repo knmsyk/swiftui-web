@@ -1,3 +1,4 @@
+import WebFoundation
 // Toolbars: `toolbar { ToolbarItem { … } }` collects items that hosts painting window chrome show
 // in a bar across the top of the window (macOS puts them in the window's unified toolbar, which
 // a browser page has to draw itself). Docs/elements/Toolbar.md.
@@ -451,7 +452,7 @@ public struct ToolbarOverflowMenu<Content: View>: ToolbarContent, CustomizableTo
     nonisolated public var _toolbarItems: [_ToolbarItemData] {
         MainActor.assumeIsolated {
             ToolbarItem(placement: .primaryAction) {
-                Menu { content } label: { Label("More", systemImage: "ellipsis") }
+                Menu { content } label: { Label(StringCatalogs.systemWord("More"), systemImage: "ellipsis") }
             }._toolbarItems
         }
     }

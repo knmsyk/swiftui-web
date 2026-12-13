@@ -1,6 +1,7 @@
 // The list's content node: lays rows, section headers and footers out in a column with the
 // style's insets, paints row backgrounds, separators and the selection, and turns presses into
 // selection changes (Docs/elements/List.md).
+import WebFoundation
 #if os(WASI)
 import WebFoundation
 #else
@@ -670,7 +671,7 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
         var sets = isEditing ? [] : element.node.layoutValue(for: SwipeActionsKey.self)
         if environment.platformProfile.isIOS, !sets.contains(where: { $0.edge == .trailing }), canDelete(element), let owner = element.owner, let delete = owner._onDelete {
             let offset = element.offset
-            sets.append(_SwipeActionSet(edge: .trailing, allowsFullSwipe: !isEditing, content: AnyView(Button("Delete", role: .destructive) { delete(IndexSet(integer: offset)) })))
+            sets.append(_SwipeActionSet(edge: .trailing, allowsFullSwipe: !isEditing, content: AnyView(Button(StringCatalogs.systemWord("Delete"), role: .destructive) { delete(IndexSet(integer: offset)) })))
         }
         return sets
     }

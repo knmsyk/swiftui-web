@@ -249,7 +249,7 @@ public struct Alert {
 
         /// A button that cancels the presentation, labelled with the system's "Cancel".
         public static func cancel(_ action: (() -> Void)? = {}) -> Alert.Button {
-            Alert.Button(style: .cancel, label: Text("Cancel"), action: action)
+            Alert.Button(style: .cancel, label: Text(verbatim: StringCatalogs.systemWord("Cancel")), action: action)
         }
 
         /// A button that does something destructive.
@@ -262,7 +262,7 @@ public struct Alert {
 
     /// An alert with one button: `dismissButton`, or "OK" when there is none.
     public init(title: Text, message: Text? = nil, dismissButton: Alert.Button? = nil) {
-        storage = _LegacyAlertStorage(title: title, message: message, buttons: [dismissButton ?? .default(Text("OK"))])
+        storage = _LegacyAlertStorage(title: title, message: message, buttons: [dismissButton ?? .default(Text(verbatim: StringCatalogs.systemWord("OK")))])
     }
 
     /// An alert with two buttons.
