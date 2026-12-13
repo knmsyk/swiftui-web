@@ -24,23 +24,11 @@ public final class CairoTextEngine: TextEngine {
     public func advance(of text: String, font: ResolvedFont) -> CGFloat {
         let key = font.key + "|" + text
         if let cached = widths[key] { return cached }
-        let family: String
-        switch font.family {
-        case "system", "system-rounded": family = "sans-serif"
-        case "system-serif": family = "serif"
-        case "system-monospaced": family = "monospace"
-        default: family = font.family
-        }
-        // Cairo's toy font API has no per-glyph fallback: text with CJK characters takes a CJK face.
-        let face = family == "sans-serif" && text.unicodeScalars.contains(where: { $0.value >= 0x2E80 }) ? "Noto Sans CJK JP" : family
-        cairo_select_font_face(context, face, font.italic ? CAIRO_FONT_SLANT_ITALIC : CAIRO_FONT_SLANT_NORMAL, font.weight.value >= 600 ? CAIRO_FONT_WEIGHT_BOLD : CAIRO_FONT_WEIGHT_NORMAL)
-        cairo_set_font_size(context, Double(font.size))
+        let face = CairoFontFaces.face(family: font.family, size: font.size, weight: font.weight.value, text: text)
+        CairoFontFaces.select(context, face, size: font.size, italic: font.italic)
         var extents = cairo_text_extents_t()
         cairo_text_extents(context, text, &extents)
-        var width = CGFloat(extents.x_advance)
-        if SubstituteTracking.applies(family: font.family, text: text) {
-            width += SubstituteTracking.perCharacter(size: font.size) * CGFloat(text.count)
-        }
+        let width = CGFloat(extents.x_advance) + face.tracking * CGFloat(text.count)
         widths[key] = width
         return width
     }

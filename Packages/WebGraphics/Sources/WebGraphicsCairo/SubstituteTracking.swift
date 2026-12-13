@@ -24,10 +24,5 @@ enum SubstituteTracking {
         }
         return 0
     }
-
-    /// Whether `family` is drawn with the substitute (and `text` not with the CJK face).
-    static func applies(family: String, text: String) -> Bool {
-        (family == "system" || family == "system-rounded") && !text.unicodeScalars.contains(where: { $0.value >= 0x2E80 })
-    }
 }
 #endif

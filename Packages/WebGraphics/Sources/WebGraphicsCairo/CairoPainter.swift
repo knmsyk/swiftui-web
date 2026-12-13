@@ -337,19 +337,10 @@ public final class CairoPainter {
     // MARK: Text
 
     private func drawText(_ context: OpaquePointer, _ text: String, _ font: DisplayFont, _ origin: CGPoint) {
-        let family: String
-        switch font.family {
-        case "system", "system-rounded": family = "sans-serif"
-        case "system-serif": family = "serif"
-        case "system-monospaced": family = "monospace"
-        default: family = font.family
-        }
-        // Cairo's toy font API has no per-glyph fallback: text with CJK characters takes a CJK face.
-        let face = family == "sans-serif" && text.unicodeScalars.contains(where: { $0.value >= 0x2E80 }) ? "Noto Sans CJK JP" : family
-        cairo_select_font_face(context, face, font.italic ? CAIRO_FONT_SLANT_ITALIC : CAIRO_FONT_SLANT_NORMAL, font.weight >= 600 ? CAIRO_FONT_WEIGHT_BOLD : CAIRO_FONT_WEIGHT_NORMAL)
-        cairo_set_font_size(context, Double(font.size))
+        let face = CairoFontFaces.face(family: font.family, size: font.size, weight: font.weight, text: text)
+        CairoFontFaces.select(context, face, size: font.size, italic: font.italic)
         cairo_move_to(context, Double(origin.x), Double(origin.y))
-        let spacing = font.letterSpacing + (SubstituteTracking.applies(family: font.family, text: text) ? SubstituteTracking.perCharacter(size: font.size) : 0)
+        let spacing = font.letterSpacing + face.tracking
         if spacing != 0 {
             var x = Double(origin.x)
             for character in text {

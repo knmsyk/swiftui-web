@@ -5,7 +5,7 @@
 import Testing
 import Foundation
 import WebGraphics
-import WebGraphicsCairo
+@testable import WebGraphicsCairo
 
 @Suite @MainActor struct CairoPainterTests {
     private func pixel(_ surface: OpaquePointer, _ x: Int, _ y: Int) -> (Int, Int, Int, Double) {
@@ -101,6 +101,18 @@ import WebGraphicsCairo
         let wrapped = engine.layout("Hello wrapping world of text", font: font, width: 90)
         #expect(wrapped.lines.count >= 2 && wrapped.size.width <= 90)
         #expect(engine.metrics(for: font).lineHeight > 15)
+    }
+
+    @Test func systemFacesCanBeReplaced() {
+        let font = ResolvedFont(family: "system", size: 17, weight: FontWeight(400), italic: false, textStyle: nil)
+        let substitute = CairoTextEngine().advance(of: "Hello", font: font)
+        CairoFontFaces.systemResolver = { _, _, _ in CairoFontFace(family: "sans-serif", tracking: 2) }
+        defer { CairoFontFaces.systemResolver = nil }
+        let replaced = CairoTextEngine().advance(of: "Hello", font: font)
+        // The substitute tracks 17 pt at -0.44 per character; the named face at +2.
+        #expect(abs(replaced - substitute - 5 * 2.44) < 0.01, "\(substitute) \(replaced)")
+        // CJK text keeps the CJK face whatever the resolver says.
+        #expect(CairoFontFaces.face(family: "system", size: 17, weight: 400, text: "設定").family == "Noto Sans CJK JP")
     }
 }
 #endif
