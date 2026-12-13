@@ -37,7 +37,10 @@ public final class CairoTextEngine: TextEngine {
         cairo_set_font_size(context, Double(font.size))
         var extents = cairo_text_extents_t()
         cairo_text_extents(context, text, &extents)
-        let width = CGFloat(extents.x_advance)
+        var width = CGFloat(extents.x_advance)
+        if SubstituteTracking.applies(family: font.family, text: text) {
+            width += SubstituteTracking.perCharacter(size: font.size) * CGFloat(text.count)
+        }
         widths[key] = width
         return width
     }

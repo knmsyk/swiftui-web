@@ -349,7 +349,8 @@ public final class CairoPainter {
         cairo_select_font_face(context, face, font.italic ? CAIRO_FONT_SLANT_ITALIC : CAIRO_FONT_SLANT_NORMAL, font.weight >= 600 ? CAIRO_FONT_WEIGHT_BOLD : CAIRO_FONT_WEIGHT_NORMAL)
         cairo_set_font_size(context, Double(font.size))
         cairo_move_to(context, Double(origin.x), Double(origin.y))
-        if font.letterSpacing != 0 {
+        let spacing = font.letterSpacing + (SubstituteTracking.applies(family: font.family, text: text) ? SubstituteTracking.perCharacter(size: font.size) : 0)
+        if spacing != 0 {
             var x = Double(origin.x)
             for character in text {
                 let glyph = String(character)
@@ -357,7 +358,7 @@ public final class CairoPainter {
                 cairo_show_text(context, glyph)
                 var extents = cairo_text_extents_t()
                 cairo_text_extents(context, glyph, &extents)
-                x += extents.x_advance + Double(font.letterSpacing)
+                x += extents.x_advance + Double(spacing)
             }
         } else {
             cairo_show_text(context, text)
