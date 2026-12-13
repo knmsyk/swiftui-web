@@ -339,11 +339,21 @@ struct _IOSBorderlessButtonBody: View {
     let metrics: PlatformMetricsTable
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.controlSize) private var controlSize
+    @Environment(\._foregroundIsExplicit) private var foregroundIsExplicit
 
     var body: some View {
-        configuration.label
-            .font(_ButtonSizeMetrics(controlSize, metrics: metrics, isIOS: true).font)
-            .foregroundColor(_iosButtonTint(configuration.role, enabled: isEnabled, metrics: metrics).opacity(configuration.isPressed ? 0.5 : 1))
+        // A foreground style set on the button or above it wins over the tint (an enabled
+        // button's label then draws in it); a disabled one still dims.
+        let tint = _iosButtonTint(configuration.role, enabled: isEnabled, metrics: metrics).opacity(configuration.isPressed ? 0.5 : 1)
+        if foregroundIsExplicit && isEnabled {
+            configuration.label
+                .font(_ButtonSizeMetrics(controlSize, metrics: metrics, isIOS: true).font)
+                .opacity(configuration.isPressed ? 0.5 : 1)
+        } else {
+            configuration.label
+                .font(_ButtonSizeMetrics(controlSize, metrics: metrics, isIOS: true).font)
+                .foregroundColor(tint)
+        }
     }
 }
 

@@ -13,6 +13,10 @@ package struct ForegroundStyleKey: EnvironmentKey {
     package static let defaultValue: Color? = nil
 }
 
+package struct ForegroundExplicitKey: EnvironmentKey {
+    package static let defaultValue = false
+}
+
 package struct ForegroundGradientKey: EnvironmentKey {
     package static let defaultValue: (any _GradientStyle)? = nil
 }
@@ -22,6 +26,13 @@ extension EnvironmentValues {
     package var foregroundColor: Color? {
         get { self[ForegroundStyleKey.self] }
         set { self[ForegroundStyleKey.self] = newValue }
+    }
+
+    /// Whether an ancestor set a foreground style (even `.primary`): an iOS borderless button's
+    /// label then keeps it instead of the tint (`NavigationLink { … }.foregroundStyle(.primary)`).
+    package var _foregroundIsExplicit: Bool {
+        get { self[ForegroundExplicitKey.self] }
+        set { self[ForegroundExplicitKey.self] = newValue }
     }
 
     /// A gradient set by `foregroundStyle`: text draws with it (Docs/elements/Gradient.md); a
@@ -137,6 +148,7 @@ extension View {
     /// (`.foreground`) leave it.
     nonisolated public func foregroundStyle<S: ShapeStyle>(_ style: S) -> some View {
         transformEnvironment(\.self) { environment in
+            if style is HierarchicalShapeStyle || style._asColor != nil { environment._foregroundIsExplicit = true }
             if let color = style._asColor {
                 environment.foregroundColor = color
                 environment.foregroundGradient = nil
@@ -158,6 +170,7 @@ extension View {
     nonisolated public func foregroundColor(_ color: Color?) -> some View {
         transformEnvironment(\.self) { environment in
             environment.foregroundColor = color
+            environment._foregroundIsExplicit = color != nil
             environment.foregroundGradient = nil
         }
     }
