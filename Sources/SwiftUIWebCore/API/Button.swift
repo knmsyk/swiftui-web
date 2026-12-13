@@ -202,6 +202,8 @@ extension Label: _IconLikeLabel {}
 extension ModifiedContent: _IconLikeLabel where Content: _IconLikeLabel {}
 extension Group: _IconLikeLabel where Content: _IconLikeLabel {}
 extension _ConditionalContent: _IconLikeLabel where TrueContent: _IconLikeLabel, FalseContent: _IconLikeLabel {}
+/// A spinner standing in for an icon while work runs (a refresh button's `if loading { ProgressView() } else { Label }`).
+extension ProgressView: _IconLikeLabel {}
 
 /// A type that applies standard interaction behavior and a custom appearance to all buttons
 /// within a view hierarchy.

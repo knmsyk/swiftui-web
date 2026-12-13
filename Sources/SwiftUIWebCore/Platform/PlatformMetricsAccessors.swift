@@ -703,6 +703,8 @@ extension PlatformMetrics {
     package static var navigationBarItemPadding: CGFloat { current.navigationBarItemPadding }
     package static var navigationBarIconPadding: CGFloat { current.navigationBarIconPadding }
     package static var navigationBarItemSpacing: CGFloat { current.navigationBarItemSpacing }
+    package static var navigationBarSharedItemSpacing: CGFloat { current.navigationBarSharedItemSpacing }
+    package static var navigationBarSharedInset: CGFloat { current.navigationBarSharedInset }
     package static var navigationBarGlassOutset: CGFloat { current.navigationBarGlassOutset }
     package static var navigationBarImageScale: Image.Scale { current.navigationBarImageScale }
     package static var navigationBarGlassRimAlpha: Double { current.navigationBarGlassRimAlpha }

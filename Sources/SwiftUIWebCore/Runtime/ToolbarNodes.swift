@@ -489,15 +489,42 @@ struct _ToolbarScopeRowView: View {
 struct _IOSBarItemsView: View {
     let items: [_ToolbarItemData]
 
+    private func item(_ data: _ToolbarItemData, sharedGlass: Bool = false) -> some View {
+        data.view
+            .environment(\._iOSBarItem, true)
+            .environment(\._iOSBarSharedGlass, sharedGlass)
+            .buttonStyle(_IOSBarButtonStyle(prominent: data.placement.isProminentOnIOS))
+            .font(.body)
+            .imageScale(PlatformMetrics.navigationBarImageScale)
+            .fixedSize(horizontal: true, vertical: false)
+            .modifier(_ToolbarItemEnvironment(captured: data.environment))
+    }
+
+    /// The items of one placement group, in runs: neighbouring plain items share one glass
+    /// capsule (iOS 27: three icon items about 55 apart in a 159 pt capsule), a prominent item
+    /// keeps its own. Unmodelled: a `ToolbarSpacer` splitting a run.
+    private func runs(_ group: ToolbarItemPlacement.Group) -> [[_ToolbarItemData]] {
+        var result: [[_ToolbarItemData]] = []
+        var previousShares = false
+        for data in items where data.placement.iOSGroup == group {
+            let shares = !data.placement.isProminentOnIOS && !data.isGroup
+            if shares, previousShares { result[result.count - 1].append(data) } else { result.append([data]) }
+            previousShares = shares
+        }
+        return result
+    }
+
     private func pills(_ group: ToolbarItemPlacement.Group) -> some View {
-        ForEach(Array(items.enumerated()).filter { $0.element.placement.iOSGroup == group }, id: \.offset) { entry in
-            entry.element.view
-                .environment(\._iOSBarItem, true)
-                .buttonStyle(_IOSBarButtonStyle(prominent: entry.element.placement.isProminentOnIOS))
-                .font(.body)
-                .imageScale(PlatformMetrics.navigationBarImageScale)
-                .fixedSize(horizontal: true, vertical: false)
-                .modifier(_ToolbarItemEnvironment(captured: entry.element.environment))
+        ForEach(Array(runs(group).enumerated()), id: \.offset) { entry in
+            if entry.element.count == 1 {
+                item(entry.element[0])
+            } else {
+                HStack(spacing: PlatformMetrics.navigationBarSharedItemSpacing) {
+                    ForEach(Array(entry.element.enumerated()), id: \.offset) { item($0.element, sharedGlass: true) }
+                }
+                .padding(.horizontal, PlatformMetrics.navigationBarSharedInset)
+                .background(_IOSBarGlass(prominent: false, isPressed: false))
+            }
         }
     }
 
@@ -538,7 +565,7 @@ struct _IOSBarPill: ViewModifier {
     @Environment(\._tint) private var tint
 
     func body(content: Content) -> some View {
-        content
+        glass(content
             .fontWeight(prominent ? .semibold : nil)
             // Bar items are drawn in the label colour; a confirmation action is prominent glass on iOS 26: white on the tint.
             // A disabled item dims its label like other controls and fades the whole pill
@@ -548,18 +575,42 @@ struct _IOSBarPill: ViewModifier {
                              // An explicit `tint` colours the item (iOS 27 captures of a tinted app); otherwise the label colour.
                              : tint.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.primary))
             .padding(.horizontal, iconOnly ? PlatformMetrics.navigationBarIconPadding : PlatformMetrics.navigationBarItemPadding)
-            .frame(minWidth: PlatformMetrics.navigationBarItemHeight, minHeight: PlatformMetrics.navigationBarItemHeight, maxHeight: PlatformMetrics.navigationBarItemHeight)
-            // The glass reaches `navigationBarGlassOutset` past the item's frame (iOS 27: a 36 pt
-            // item in a 44 pt capsule, ios/search/empty-list).
-            .background(
-                Capsule()
-                    .fill(prominent ? AnyShapeStyle(Color.accentColor.opacity(isPressed ? 0.7 : 1))
-                                    : AnyShapeStyle(Color(.sRGB, white: 1, opacity: isPressed ? 0.3 : 0.45)))
-                    .shadow(color: Color(.sRGB, white: 0, opacity: 0.08), radius: 4, y: 2)
-                    .overlay(Capsule().strokeBorder(Color(.sRGB, white: 0, opacity: PlatformMetrics.navigationBarGlassRimAlpha), lineWidth: 0.5))
-                    .padding(-PlatformMetrics.navigationBarGlassOutset)
-            )
-            .opacity(isPressed ? 0.7 : isEnabled ? 1 : PlatformMetrics.disabledBarItemOpacity)
+            .frame(minWidth: PlatformMetrics.navigationBarItemHeight, minHeight: PlatformMetrics.navigationBarItemHeight, maxHeight: PlatformMetrics.navigationBarItemHeight))
+        // The glass reaches `navigationBarGlassOutset` past the item's frame (iOS 27: a 36 pt
+        // item in a 44 pt capsule, ios/search/empty-list).
+        .opacity(isPressed ? 0.7 : isEnabled ? 1 : PlatformMetrics.disabledBarItemOpacity)
+    }
+
+    @Environment(\._iOSBarSharedGlass) private var sharedGlass
+
+    @ViewBuilder private func glass(_ content: some View) -> some View {
+        if sharedGlass { content } else { content.background(_IOSBarGlass(prominent: prominent, isPressed: isPressed)) }
+    }
+}
+
+/// The glass capsule behind iOS bar items, reaching `navigationBarGlassOutset` past the frame.
+struct _IOSBarGlass: View {
+    let prominent: Bool
+    let isPressed: Bool
+
+    var body: some View {
+        Capsule()
+            .fill(prominent ? AnyShapeStyle(Color.accentColor.opacity(isPressed ? 0.7 : 1))
+                            : AnyShapeStyle(Color(.sRGB, white: 1, opacity: isPressed ? 0.3 : 0.45)))
+            .shadow(color: Color(.sRGB, white: 0, opacity: 0.08), radius: 4, y: 2)
+            .overlay(Capsule().strokeBorder(Color(.sRGB, white: 0, opacity: PlatformMetrics.navigationBarGlassRimAlpha), lineWidth: 0.5))
+            .padding(-PlatformMetrics.navigationBarGlassOutset)
+    }
+}
+
+package struct IOSBarSharedGlassKey: EnvironmentKey {
+    package static let defaultValue = false
+}
+extension EnvironmentValues {
+    /// Inside a run of iOS bar items that share one glass capsule: the items draw none.
+    package var _iOSBarSharedGlass: Bool {
+        get { self[IOSBarSharedGlassKey.self] }
+        set { self[IOSBarSharedGlassKey.self] = newValue }
     }
 }
 

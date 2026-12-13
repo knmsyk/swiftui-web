@@ -219,6 +219,8 @@ extension PlatformMetricsTable {
         t.navigationBarGlassOutset = 4
         t.navigationBarImageScale = .large
         t.navigationBarIconPadding = 6
+        t.navigationBarSharedItemSpacing = 17                         // iOS 27 (17e capture): three large-scale icon items about 55 apart in a 159 pt capsule
+        t.navigationBarSharedInset = 2
         t.listEmptyShowsWindow = true                                  // ios/search/empty-list: white behind an empty grouped list
         t.navigationBarGlassRimAlpha = 0.1
         t.disabledBarItemLabelOpacity = 0.32
