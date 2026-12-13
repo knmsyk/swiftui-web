@@ -758,11 +758,17 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
     /// view that ignores the safe area extends up under the bar (ios/representable/safearea-color,
     /// safearea-ignored). A scroll view or list is laid out under the bar as well rather than
     /// extending and insetting (the goldens place its frame there).
+    /// The bottom bands (search field, bottom toolbar) the top screen's content sits above.
+    private var topScreenBottomInset: CGFloat = 0
+
     override package func providedSafeAreaInsets(for child: ViewNode) -> EdgeInsets {
         let bars = self.bars
         for (index, screen) in screens.enumerated() where screen.nodes.contains(where: { $0 === child }) {
-            guard index < bars.count, let bar = bars[index] else { return EdgeInsets() }
-            return EdgeInsets(top: bar.height, leading: 0, bottom: 0, trailing: 0)
+            // The top screen's search field and bottom toolbar float over its content: their
+            // bands are safe area, so a background or a list's ground reaches under them.
+            let bottom = index == screens.count - 1 ? topScreenBottomInset : 0
+            guard index < bars.count, let bar = bars[index] else { return EdgeInsets(top: 0, leading: 0, bottom: bottom, trailing: 0) }
+            return EdgeInsets(top: bar.height, leading: 0, bottom: bottom, trailing: 0)
         }
         return EdgeInsets()
     }
@@ -803,6 +809,7 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
             // The top screen's bottom toolbar takes a band under it too.
             let bottomBand = mountBottomBar(over: groups.last ?? [])
             let bottoms: [CGFloat] = placed.indices.map { $0 == placed.count - 1 ? bottomBand : 0 }
+            topScreenBottomInset = environment.platformProfile.isIOS ? searchBandInset(chrome) + bottomBand : 0
             if placed.isEmpty { placed = [] }
             var box = CGSize(width: frame.width, height: frame.height)
             for (((group, bar), chrome), bottom) in zip(zip(placed, chromes), bottoms) {
