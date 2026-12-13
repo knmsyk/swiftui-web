@@ -76,6 +76,17 @@ package final class ImageNode: LeafNode<Image>, _FrameSubscriber, _ImageNodeMark
             resource = environment.assetCatalog.image(named: name)
             symbol = nil
             symbolSize = nil
+            if resource == nil, let custom = environment.assetCatalog.symbol(named: name) {
+                // A custom symbol draws like a system one, in the foreground style at the font's
+                // size: its template's advance wide and its ink tall, scaled by the image scale.
+                let b = custom.bounds
+                symbol = (SymbolGlyph(icon: name, mode: 3),
+                          SymbolGlyphOutline(firstElement: custom.ops.count, bounds: (b[0], b[1], b[2], b[3]), ops: custom.ops, unitsPerEm: custom.unitsPerEm))
+                let imageScale: CGFloat = switch environment.imageScale { case .small: 0.783; case .large: 1.29; default: 1 }
+                let k = environment._resolvedFont.size * imageScale / CGFloat(custom.unitsPerEm)
+                symbolSize = SystemSymbolMetrics.Size(width: CGFloat(max(custom.advance, b[2] - b[0])) * k, height: CGFloat(b[3] - b[1]) * k,
+                                                     descent: CGFloat(max(0, b[3])) * k)
+            }
         case .drawing, .renderer:
             resource = nil
             symbol = nil
@@ -182,6 +193,11 @@ package final class ImageNode: LeafNode<Image>, _FrameSubscriber, _ImageNodeMark
             return
         }
         if case .system = view.source {
+            paintSymbol(into: &list, context: context)
+            return
+        }
+        if case .named = view.source, resource == nil, symbol != nil {
+            // A custom symbol set.
             paintSymbol(into: &list, context: context)
             return
         }

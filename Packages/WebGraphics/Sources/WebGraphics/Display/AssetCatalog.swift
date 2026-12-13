@@ -140,6 +140,24 @@ public struct DataVariant: Hashable, Sendable {
     }
 }
 
+/// A custom symbol (a `.symbolset`): its Regular-M glyph from the template, at point size 100
+/// (`unitsPerEm`) with its origin at the left margin on the baseline, y down. `ops` is the flat
+/// command list the symbol painter draws (0 move x y, 1 line x y, 2 cubic, 3 close); `bounds` the
+/// ink box (minX, minY, maxX, maxY); `advance` the width between the template's margins.
+public struct CatalogSymbol: Hashable, Sendable {
+    public var advance: Double
+    public var bounds: [Double]
+    public var ops: [Double]
+    public var unitsPerEm: Double
+
+    public init(advance: Double, bounds: [Double], ops: [Double], unitsPerEm: Double = 100) {
+        self.advance = advance
+        self.bounds = bounds
+        self.ops = ops
+        self.unitsPerEm = unitsPerEm
+    }
+}
+
 /// Every image and colour set of an app's catalogs, keyed by name (`Folder/name` for
 /// namespaced folders), and the font files it bundles, keyed by PostScript name.
 public struct AssetCatalog: Sendable, Equatable {
@@ -152,10 +170,14 @@ public struct AssetCatalog: Sendable, Equatable {
     /// and the catalogs' source language (`Bundle.developmentLocalization`).
     public var localizations: [String]
     public var sourceLanguage: String?
+    /// The custom symbol sets, keyed by name like images.
+    public var symbols: [String: CatalogSymbol]
 
     public init(images: [String: CatalogImage] = [:], colors: [String: [ColorVariant]] = [:], fonts: [String: FontResource] = [:],
-                localizations: [String] = [], sourceLanguage: String? = nil, data: [String: [DataVariant]] = [:]) {
+                localizations: [String] = [], sourceLanguage: String? = nil, data: [String: [DataVariant]] = [:],
+                symbols: [String: CatalogSymbol] = [:]) {
         self.images = images
+        self.symbols = symbols
         self.data = data
         self.colors = colors
         self.fonts = fonts
@@ -171,6 +193,9 @@ public struct AssetCatalog: Sendable, Equatable {
     public static let empty = AssetCatalog()
 
     public func image(named name: String) -> CatalogImage? { images[name] }
+
+    /// The custom symbol named `name`, when the catalogs hold a symbol set by that name.
+    public func symbol(named name: String) -> CatalogSymbol? { symbols[name] }
 
     /// The data set's file for an idiom as Xcode's Contents.json names it (`iphone`, `ipad`):
     /// the idiom's own, else the universal one, else the first.

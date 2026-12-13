@@ -68,6 +68,13 @@ extension AssetCatalog {
         let colors: [String: ColorSet]
         let fonts: [String: FontEntry]?
         let data: [String: DataSet]?
+        struct SymbolSet: Decodable {
+            let advance: Double
+            let bounds: [Double]
+            let ops: [Double]
+            let unitsPerEm: Double?
+        }
+        let symbols: [String: SymbolSet]?
     }
 
     public init(manifestData data: Data) throws {
@@ -98,7 +105,11 @@ extension AssetCatalog {
         for (name, set) in document.data ?? [:] {
             data[name] = set.variants.map { DataVariant(idiom: $0.idiom ?? "universal", base64: $0.base64, typeIdentifier: $0.typeIdentifier) }
         }
-        self.init(images: images, colors: colors, fonts: fonts, data: data)
+        var symbols: [String: CatalogSymbol] = [:]
+        for (name, set) in document.symbols ?? [:] where set.bounds.count == 4 {
+            symbols[name] = CatalogSymbol(advance: set.advance, bounds: set.bounds, ops: set.ops, unitsPerEm: set.unitsPerEm ?? 100)
+        }
+        self.init(images: images, colors: colors, fonts: fonts, data: data, symbols: symbols)
     }
 
     public init(contentsOf url: URL) throws {

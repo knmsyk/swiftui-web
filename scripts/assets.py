@@ -58,6 +58,58 @@ def image_size(path):
     return None
 
 
+def svg_path_ops(d):
+    """An SVG path's commands as absolute move/line/cubic/close ops (quadratics raised to cubics)."""
+    tokens = re.findall(r'[MmLlHhVvCcSsQqTtZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?', d)
+    ops, i, cmd = [], 0, None
+    x = y = sx = sy = 0.0
+    last_c = last_q = None
+    def num():
+        nonlocal i
+        v = float(tokens[i]); i += 1; return v
+    while i < len(tokens):
+        if re.match(r'[A-Za-z]', tokens[i]):
+            cmd = tokens[i]; i += 1
+            if cmd in "Zz":
+                ops.append(3); x, y = sx, sy; last_c = last_q = None; continue
+        rel = cmd.islower(); c = cmd.upper()
+        ox, oy = (x, y) if rel else (0.0, 0.0)
+        if c == "M":
+            x, y = ox + num(), oy + num(); sx, sy = x, y; ops += [0, x, y]
+            cmd = "l" if rel else "L"; last_c = last_q = None
+        elif c == "L":
+            x, y = ox + num(), oy + num(); ops += [1, x, y]; last_c = last_q = None
+        elif c == "H":
+            x = ox + num(); ops += [1, x, y]; last_c = last_q = None
+        elif c == "V":
+            y = (y if rel else 0.0) + num(); ops += [1, x, y]; last_c = last_q = None
+        elif c in "CS":
+            if c == "C": x1, y1 = ox + num(), oy + num()
+            else: x1, y1 = (2 * x - last_c[0], 2 * y - last_c[1]) if last_c else (x, y)
+            x2, y2 = ox + num(), oy + num(); x, y = ox + num(), oy + num()
+            ops += [2, x1, y1, x2, y2, x, y]; last_c = (x2, y2); last_q = None
+        elif c in "QT":
+            if c == "Q": qx, qy = ox + num(), oy + num()
+            else: qx, qy = (2 * x - last_q[0], 2 * y - last_q[1]) if last_q else (x, y)
+            nx, ny = ox + num(), oy + num()
+            ops += [2, x + 2 / 3 * (qx - x), y + 2 / 3 * (qy - y), nx + 2 / 3 * (qx - nx), ny + 2 / 3 * (qy - ny), nx, ny]
+            x, y = nx, ny; last_q = (qx, qy); last_c = None
+        else:
+            raise ValueError(f"unsupported path command {cmd!r}")
+    return ops
+
+
+def ops_points(ops):
+    """The x and y of every point the ops name (control points included)."""
+    xs, ys, i = [], [], 0
+    while i < len(ops):
+        op = ops[i]; i += 1
+        count = {0: 1, 1: 1, 2: 3, 3: 0}[op]
+        for _ in range(count):
+            xs.append(ops[i]); ys.append(ops[i + 1]); i += 2
+    return xs, ys
+
+
 def svg_size(path):
     """(width, height) in points from an SVG's width/height (px or unitless) or its viewBox."""
     head = path.read_text(errors="replace")[:4000]
@@ -114,6 +166,7 @@ class Catalog:
         self.images = {}
         self.colors = {}
         self.data = {}
+        self.symbols = {}
 
     def read(self, root):
         self.root = root
@@ -127,7 +180,8 @@ class Catalog:
             elif child.suffix in (".appiconset", ".launchimage", ".brandassets", ".imagestack", ".cubetextureset", ".textureset"):
                 pass
             elif child.suffix == ".dataset": self.dataset(child, prefix + child.stem)
-            elif child.suffix in (".symbolset", ".spriteatlas"):
+            elif child.suffix == ".symbolset": self.symbolset(child, prefix + child.stem)
+            elif child.suffix == ".spriteatlas":
                 warn(f"{child.relative_to(self.root.parent)}: {child.suffix[1:]} is not supported")
             elif child.suffix == "":
                 properties = read_contents(child).get("properties", {})
@@ -203,6 +257,37 @@ class Catalog:
             image["capInsets"] = insets
             if resizing.get("center", {}).get("mode") == "tile": image["tilesCenter"] = True
         self.images[name] = image
+
+    def symbolset(self, directory, name):
+        # A custom symbol's template: its Regular-M glyph, drawn at point size 100 with its origin
+        # at the left margin on the baseline (the group's translation). The outline is kept as the
+        # flat command list the symbol painter draws (0 move, 1 line, 2 cubic, 3 close), in those
+        # units, y down; the advance is the left-to-right margin distance.
+        doc = read_contents(directory)
+        files = [entry.get("filename") for entry in doc.get("symbols", []) if entry.get("filename")]
+        if not files:
+            warn(f"{name}: no symbol file"); return
+        path = directory / files[0]
+        if not path.is_file():
+            warn(f"{name}: missing {files[0]}"); return
+        text = path.read_text(encoding="utf-8")
+        group = re.search(r'<g id="Regular-M"[^>]*>(.*?)</g>', text, re.S)
+        def line_x(ident):
+            found = re.search(r'<line[^>]*id="' + ident + r'"[^>]*/>', text)
+            x = found and re.search(r'x1="([-\d.]+)"', found.group(0))
+            return float(x.group(1)) if x else None
+        left, right = line_x("left-margin-Regular-M"), line_x("right-margin-Regular-M")
+        if not group or left is None or right is None:
+            warn(f"{name}: {files[0]} is not a symbol template with a Regular-M glyph"); return
+        ops = []
+        for d in re.findall(r'<path[^>]*\sd="([^"]*)"', group.group(1)):
+            ops += svg_path_ops(d)
+        if not ops:
+            warn(f"{name}: the Regular-M glyph has no paths"); return
+        xs, ys = ops_points(ops)
+        self.symbols[name] = {"advance": round(right - left, 3), "unitsPerEm": 100,
+                              "bounds": [round(min(xs), 3), round(min(ys), 3), round(max(xs), 3), round(max(ys), 3)],
+                              "ops": [round(v, 3) if isinstance(v, float) else v for v in ops]}
 
     def dataset(self, directory, name):
         # NSDataAsset reads a data set's bytes synchronously, and a page can't read a file beside it
@@ -430,6 +515,7 @@ def main():
     manifest = {"version": 1, "catalogs": [p.name for p in catalogs],
                 "images": dict(sorted(catalog.images.items())), "colors": dict(sorted(catalog.colors.items())),
                 "data": dict(sorted(catalog.data.items())),
+                "symbols": dict(sorted(catalog.symbols.items())),
                 "fonts": dict(sorted(fonts.items())),
                 "localizations": localizations["languages"], "sourceLanguage": localizations["source"]}
     text = json.dumps(manifest, indent=2, sort_keys=True)
