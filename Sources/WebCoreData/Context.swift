@@ -71,6 +71,9 @@ open class NSManagedObjectContext: CustomStringConvertible, @unchecked Sendable 
     public var transactionAuthor: String?
     /// Recorded; a context here always takes the stores' rows when it fetches.
     public var automaticallyMergesChangesFromParent = false
+    /// The undo manager that records the context's changes: none by default on iOS, and none
+    /// is driven here (a manager set on the context is kept, and given no undo actions).
+    public var undoManager: UndoManager?
     public var mergePolicy: Any = NSMergePolicy.error
     public var stalenessInterval: TimeInterval = -1
     public var shouldDeleteInaccessibleFaults = true

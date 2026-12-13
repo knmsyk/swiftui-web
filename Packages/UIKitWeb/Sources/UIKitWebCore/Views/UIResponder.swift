@@ -52,6 +52,12 @@ extension UIResponderBase: Hashable {
 open class UIResponder: UIResponderBase {
     public override init() { super.init() }
 
+    // UIAccessibilityFocus (Apple declares it on NSObject): no assistive technology moves focus
+    // here, so the callbacks are never sent and no element reports focus.
+    open func accessibilityElementDidBecomeFocused() {}
+    open func accessibilityElementDidLoseFocus() {}
+    open func accessibilityElementIsFocused() -> Bool { false }
+
     /// The next object in the responder chain, or nil at the end.
     open var next: UIResponder? { nil }
 
