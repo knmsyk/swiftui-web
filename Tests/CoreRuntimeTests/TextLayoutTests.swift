@@ -59,13 +59,19 @@ private let large = ResolvedFont(family: "system", size: 26, weight: .regular, i
     @Test func japaneseWrapsByCharacterButStartsTheLastLineOnAWord() {
         var options = TextLayoutOptions.default
         options.japaneseWordBreaks = true
-        // Ten characters per line. Character wrapping would start the last line inside a word;
+        // Character wrapping would start the last line inside a word;
         // that break moves back to the word's start.
-        let text = "この画面に新しい項目が追加されると表示されます"
-        #expect(texts(lay(text, width: 100)) == ["この画面に新しい項目", "が追加されると表示さ", "れます"])
-        #expect(texts(lay(text, width: 100, options: options)) == ["この画面に新しい項目", "が追加されると表示", "されます"])
-        // Two lines: the second starts on the word rather than mid-word.
-        #expect(texts(lay("この画面には新しい項目が表示されます", width: 100, options: options)) == ["この画面には新しい", "項目が表示されます"])
+        let text = "書類を保存すると一覧に表示されます。"
+        #expect(texts(lay(text, width: 160, options: options)) == ["書類を保存すると一覧に表示", "されます。"])
+        // A helping verb after a te-form is a word of its own.
+        #expect(texts(lay("右上のボタンを押してください。", width: 120, options: options)) == ["右上のボタンを押して", "ください。"])
+        // Earlier lines still break between any two characters.
+        #expect(texts(lay("この画面には新しい項目が追加されると表示されます。", width: 100, options: options)) == ["この画面には新しい項", "目が追加されると表示", "されます。"])
+    }
+
+    @Test func ideographicTextOutsideJapaneseAvoidsALoneLastCharacter() {
+        // "まだありません。" at 70: character wrapping leaves "ん。" alone; one more character moves down.
+        #expect(texts(lay("まだありません。", width: 70)) == ["まだありま", "せん。"])
     }
 
     @Test func twoLineParagraphsAvoidALoneLastWord() {

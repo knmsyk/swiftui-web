@@ -338,6 +338,15 @@ public struct TextLayouter {
             let previousStart = pieces[pieces.count - 2].lo
             let snapped = breakPieces { $0 <= previousStart || wordStarts.contains($0) }
             if snapped.count == pieces.count { pieces = snapped }
+        } else if wordStarts == nil, maxWidth != nil, pieces.count >= 2, let last = pieces.last, !last.truncated,
+                  last.lo < chars.count, chars.contains(where: Self.isIdeographic), chars[last.lo - 1] != "\n",
+                  !(last.lo + 1 ..< last.hi).contains(where: { Self.breaksBetween(chars[$0 - 1], chars[$0]) }) {
+            // Outside a Japanese locale every ideograph is a word, and a last line of one (with
+            // its closing punctuation) takes one more from the line above (measured iOS 27:
+            // "…ありま" / "せん。", not "…ありませ" / "ん。").
+            let orphanStart = last.lo
+            let pushed = breakPieces { $0 != orphanStart }
+            if pushed.count == pieces.count { pieces = pushed }
         }
         // A paragraph that wraps to exactly two lines does not leave a single word alone on the
         // second: the first line's last word moves down when that makes the two lines more

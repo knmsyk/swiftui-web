@@ -1,8 +1,9 @@
 // Word boundaries in Japanese text, for line breaking in a Japanese locale: Apple's text
-// system then breaks Japanese at word boundaries (新しい項目を追加すると…表示 | されます) rather than
-// between any two characters. The boundaries come from BudouX's word model, scored as BudouX's
+// system wraps Japanese between any two characters but starts a last line at a word
+// (一覧に表示 | されます, not 一覧に表示され | ます). The boundaries come from BudouX's word model, scored as BudouX's
 // parser does; between two hiragana (an inflection, a particle run) only where its phrase model
-// also ends a phrase (表示されます stays whole, 書類を | ここから splits).
+// also ends a phrase (表示されます stays whole, 書類を | ここから splits), or where a helping
+// verb follows a te-form (行って | ください).
 
 enum JapaneseWordBreaker {
     private struct Model {
@@ -29,11 +30,21 @@ enum JapaneseWordBreaker {
         return (0x3041...0x309F).contains(value)
     }
 
+    /// Helping verbs written in kana start a word of their own after a verb's te-form
+    /// (行って | ください, measured iOS 27), unlike inflections and particles.
+    private static let auxiliaryVerbs: [[Character]] = ["くださ", "いただ"].map(Array.init)
+    private static func startsAuxiliaryVerb(_ chars: [Character], at i: Int) -> Bool {
+        guard chars[i - 1] == "て" || chars[i - 1] == "で" else { return false }
+        return auxiliaryVerbs.contains { verb in i + verb.count <= chars.count && Array(chars[i ..< i + verb.count]) == verb }
+    }
+
     /// The indices `i` of `chars` where a word starts (a break may come before `chars[i]`).
     static func boundaries(_ chars: [Character]) -> Set<Int> {
         let words = scored(chars, words)
         let phrases = scored(chars, phrases)
-        return words.filter { i in !(isHiragana(chars[i - 1]) && isHiragana(chars[i])) || phrases.contains(i) }
+        return words.filter { i in
+            !(isHiragana(chars[i - 1]) && isHiragana(chars[i])) || phrases.contains(i) || startsAuxiliaryVerb(chars, at: i)
+        }
     }
 
     private static func scored(_ chars: [Character], _ m: Model) -> Set<Int> {

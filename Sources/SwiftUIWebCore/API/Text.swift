@@ -484,8 +484,9 @@ extension EnvironmentValues {
     package var textLayoutOptions: TextLayoutOptions {
         var options = TextLayoutOptions(lineLimit: lineLimit, truncationMode: truncationMode, lineSpacing: lineSpacing, minimumLines: minimumLines,
                                         kerning: _kerning, tracking: _tracking, textScale: _textScale, minimumScaleFactor: minimumScaleFactor, allowsTightening: allowsTightening)
-        // In a Japanese locale Apple's text breaks Japanese between words (measured on Japanese
-        // captures); elsewhere between any two characters.
+        // Japanese wraps between any two characters; in a Japanese locale a last line that would
+        // start inside a word starts at the word instead (一覧に表示 | されます), elsewhere a last
+        // line of one character takes one more (まだありま | せん。).
         options.japaneseWordBreaks = locale.identifier.hasPrefix("ja")
         return options
     }
