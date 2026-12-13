@@ -76,12 +76,17 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         }.flatMap(\.items)
     }
 
-    /// In the window, where `navigationBarWindowTop` says the bar's own band starts (a device's
-    /// status band): the bar heights include a 20 pt one (the iPhone SE's), and the stack already
-    /// sits below the host's top safe-area inset.
+    /// In the window, where the device puts the bar (`Runtime.windowNavigationBarTop`).
     private var windowBarTopInset: CGFloat {
-        guard let top = PlatformMetrics.navigationBarWindowTop else { return 0 }
-        return top - 20 - runtime.safeAreaInsets.top
+        guard let top = runtime.windowNavigationBarTop else { return 0 }
+        // The stack already sits below the host's top safe-area inset.
+        return top - runtime.safeAreaInsets.top
+    }
+
+    /// A screen without a bar starts below the window's status band, where the host does not inset it already.
+    private var windowContentTopInset: CGFloat {
+        guard environment.platformProfile.isIOS, barTopInset == windowBarTopInset else { return 0 }
+        return max(0, runtime.windowStatusBand - runtime.safeAreaInsets.top)
     }
 
     /// Inside a sheet (ios/sheet/nav) the bar sits `sheetNavigationBarTopInset` lower.
@@ -112,6 +117,7 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
     private func contentEnvironment(large: Bool, pushed: Bool = false) -> EnvironmentValues {
         var environment = environment
         environment._navigationContext = context
+        environment._navigationBarAlways = false
         environment.dismiss = DismissAction { [weak self] in self?.pop() }
         if pushed { environment.isPresented = true }
         environment._underNavigationBar = environment.platformProfile.isIOS && large
@@ -215,7 +221,9 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
 
     private func bar(over nodes: [ViewNode], index: Int, previousLarge: Bool, collapsed: Bool = false, hiddenBySearch: Bool = true) -> Bar? {
         guard environment.platformProfile.isIOS, let top = nodes.first else { return nil }
-        if nodes.contains(where: Self.holdsStack) { return nil }
+        // A screen that is (or holds) a stack leaves the bar to it (a split view's detail column
+        // whose detail is a `NavigationStack`: one bar, not two).
+        if nodes.contains(where: { $0 is NavigationStackNode || Self.holdsStack($0) }) { return nil }
         // A presented search hides the bar (ios/search/active) unless the search keeps it; the
         // content still lays out as under its bar (`settleBarModes`: the list keeps no top inset).
         if hiddenBySearch, let search = search(over: nodes), search.isPresented, !search.searchSource.keepsBar { return nil }
@@ -230,7 +238,7 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         let hidesBack = (top.descendants(where: { $0 is any _NavigationBackButtonHiddenProviding }).first as? any _NavigationBackButtonHiddenProviding)?._hidesBackButton ?? false
         let back = (index > 0 || effectiveRootBack != nil) && !hidesBack
         let items = toolbarItems(over: nodes).filter(\.placement.isInIOSNavigationBar)
-        guard title != nil || back || !items.isEmpty else { return nil }
+        guard title != nil || back || !items.isEmpty || (index == 0 && environment._navigationBarAlways) else { return nil }
         var large: Bool
         switch mode {
         case .inline: large = false
@@ -299,11 +307,21 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         var bottom: CGFloat
     }
 
+    /// What the search band takes from the stack's content: the band sits on the window's bottom
+    /// edge, so the part over a home indicator's safe area (which the stack's frame already
+    /// leaves out) takes nothing more (iOS 27 captures: content centred above a 758 pt band top on an 844 pt screen).
+    private func searchBandInset(_ chrome: SearchChrome?) -> CGFloat {
+        guard let chrome else { return 0 }
+        let overhang = environment.platformProfile.isIOS ? runtime.safeAreaInsets.bottom : 0
+        return max(0, chrome.bottom - overhang)
+    }
+
     private func searchChrome(over nodes: [ViewNode]) -> SearchChrome? {
         guard let provider = search(over: nodes) else { return nil }
         let source = provider.searchSource
         let presented = provider.isPresented
-        let scopes = presented ? runtime.activeSearchScopes : nil
+        // iOS 27 shows no scope bar under a presented field (ios/search/active).
+        let scopes = presented && PlatformMetrics.searchShowsScopeBar ? runtime.activeSearchScopes : nil
         var top: CGFloat = presented && !source.keepsBar ? PlatformMetrics.searchPresentedTopInset : 0
         if scopes != nil { top += PlatformMetrics.searchScopeBandHeight }
         return SearchChrome(source: source, presented: presented, scopes: scopes, top: top,
@@ -325,7 +343,10 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         } else {
             searchBar = AnyView._makeNode(_NodeContext(view: barView, parent: self, environment: environment))
         }
-        let band = CGRect(x: 0, y: frame.height - chrome.bottom, width: frame.width, height: chrome.bottom)
+        // On the window's bottom edge: under a home indicator's safe area the stack's frame ends
+        // higher, and the field still sits 28 above the screen's edge (iOS 27).
+        let bottomOverhang = environment.platformProfile.isIOS ? runtime.safeAreaInsets.bottom : 0
+        let band = CGRect(x: 0, y: frame.height + bottomOverhang - chrome.bottom, width: frame.width, height: chrome.bottom)
         for node in searchBar?.layoutChildren ?? [] {
             node.place(at: band.origin, anchor: .topLeading, proposal: ProposedViewSize(band.size), by: self)
         }
@@ -785,7 +806,7 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
             if placed.isEmpty { placed = [] }
             var box = CGSize(width: frame.width, height: frame.height)
             for (((group, bar), chrome), bottom) in zip(zip(placed, chromes), bottoms) {
-                let taken = (bar?.height ?? 0) + (chrome?.top ?? 0) + (chrome?.bottom ?? 0) + bottom
+                let taken = (bar?.height ?? windowContentTopInset) + (chrome?.top ?? 0) + searchBandInset(chrome) + bottom
                 let inner = taken > 0 ? ProposedViewSize(width: proposal.width, height: proposal.height.map { max(0, $0 - taken) }) : proposal
                 for node in group {
                     let size = node.sizeThatFits(inner)
@@ -794,8 +815,8 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
                 }
             }
             for (((group, bar), chrome), bottom) in zip(zip(placed, chromes), bottoms) {
-                let above = (bar?.height ?? 0) + (chrome?.top ?? 0)
-                let taken = above + (chrome?.bottom ?? 0) + bottom
+                let above = (bar?.height ?? windowContentTopInset) + (chrome?.top ?? 0)
+                let taken = above + searchBandInset(chrome) + bottom
                 let inner = taken > 0 ? ProposedViewSize(width: proposal.width, height: proposal.height.map { max(0, $0 - taken) }) : proposal
                 for node in group {
                     let size = node.sizeThatFits(inner)
@@ -863,8 +884,9 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         if bar != nil, let top = nodes.first,
            let ground = (top.descendants(where: { $0 is any _ListGroundProviding }).first as? any _ListGroundProviding)?._groundColor {
             list.append(.fillRect(bounds, ground.resolve(in: environment)))
-        } else if environment.platformProfile.isIOS {
-            // An iOS screen is opaque: the window's colour (white; black in the dark appearance)
+        } else if environment.platformProfile.isIOS, !(environment._inSidebarColumn && environment.horizontalSizeClass == .regular) {
+            // An iOS screen is opaque (but for an iPad's sidebar column, which shows its panel:
+            // ipad/splitview/basic): the window's colour (white; black in the dark appearance)
             // behind content without a ground of its own (ios/dark/nav `push`).
             list.append(.fillRect(bounds, environment.platformProfile.resolve(.windowBackground, scheme: environment.colorScheme)))
         }

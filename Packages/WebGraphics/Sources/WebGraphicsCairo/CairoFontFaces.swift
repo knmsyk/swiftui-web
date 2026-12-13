@@ -12,11 +12,26 @@ public struct CairoFontFace: Hashable, Sendable {
     public var family: String
     public var bold: Bool
     public var tracking: CGFloat
+    /// Kana and punctuation at their proportional widths (the face's 'palt' feature, which the
+    /// toy API does not apply), as Apple's platforms set Japanese system text.
+    public var proportional: Bool
+    /// The size the face is drawn at against the font's point size (`CairoFontFaces.cjkEm`).
+    public var scale: CGFloat = 1
+    /// The CJK substitute: its glyphs take the ideograph adjustments (ink scale, drop).
+    public var cjk = false
 
-    public init(family: String, bold: Bool = false, tracking: CGFloat = 0) {
+    public init(family: String, bold: Bool = false, tracking: CGFloat = 0, proportional: Bool = false) {
         self.family = family
         self.bold = bold
         self.tracking = tracking
+        self.proportional = proportional
+    }
+
+    /// The proportional adjustment of `scalar` at `size`: where its glyph is drawn from the pen,
+    /// and how much its advance changes, in points.
+    func proportionalAdjustment(of scalar: Unicode.Scalar, size: CGFloat) -> (placement: CGFloat, advance: CGFloat) {
+        guard proportional, let entry = (bold ? CJKProportionalTable.bold : CJKProportionalTable.regular)[scalar.value] else { return (0, 0) }
+        return (CGFloat(entry.placement) * size / 1000, CGFloat(entry.advance) * size / 1000)
     }
 }
 
@@ -27,11 +42,92 @@ public enum CairoFontFaces {
     /// measured widths are cached.
     public static var systemResolver: (@Sendable (_ family: String, _ size: CGFloat, _ weight: Int) -> CairoFontFace?)?
 
+    /// How large the Japanese and Chinese substitute draws its kana and ideographs against its
+    /// em, about each glyph's centre (1 draws the substitute as is). Comparisons with Apple's
+    /// Japanese face, whose glyphs sit smaller in the em than Noto Sans CJK's, set it below 1;
+    /// layout (advances) is unchanged.
+    public static var ideographInkScale: CGFloat = 1
+    /// How far below the substitute's position the kana and ideographs are drawn, in ems (Apple's
+    /// Japanese face sits its glyphs lower on the baseline than Noto Sans CJK does).
+    public static var ideographDrop: CGFloat = 0
+
+    /// Whether `scalar` takes the CJK face (kana, ideographs, CJK punctuation, full-width forms).
+    static func isCJK(_ scalar: Unicode.Scalar) -> Bool { scalar.value >= 0x2E80 }
+
+    /// `text` in runs of one face each: a system font's Latin and CJK runs apart, as Apple's
+    /// cascade sets Latin letters, digits and spaces in the system face within Japanese text;
+    /// any other family, or text of one kind, is one run.
+    static func runs(family: String, text: String) -> [String] {
+        guard family == "system" || family == "system-rounded" else { return [text] }
+        var runs: [String] = []
+        var current = "", currentIsCJK: Bool?
+        for character in text {
+            let cjk = character.unicodeScalars.first.map(isCJK) ?? false
+            if let currentIsCJK, currentIsCJK != cjk { runs.append(current); current = "" }
+            current.append(character)
+            currentIsCJK = cjk
+        }
+        if !current.isEmpty { runs.append(current) }
+        return runs
+    }
+
+    /// The space set between a CJK run and a run of Latin letters next to it, in ems
+    /// (0: none). Apple's iOS 27 text system sets about an eighth of an em there.
+    public static var cjkLatinSpacing: CGFloat = 0
+
+    /// The space between `run` and the run after it.
+    static func spacing(after run: String, before next: String, size: CGFloat) -> CGFloat {
+        guard cjkLatinSpacing != 0, let last = run.unicodeScalars.last, let first = next.unicodeScalars.first else { return 0 }
+        // Letters only: digits sit against Japanese with no space ("30日").
+        func alphanumeric(_ scalar: Unicode.Scalar) -> Bool { scalar.properties.isAlphabetic }
+        let between = (isCJK(last) && !isCJK(first) && alphanumeric(first)) || (!isCJK(last) && alphanumeric(last) && isCJK(first))
+        return between ? cjkLatinSpacing * size : 0
+    }
+
+    /// Apple's Japanese setting, where set: CJK characters drawn at this fraction of the point
+    /// size on full-width advances (no proportional kana), and the comma, full stop and
+    /// brackets on half an em at the text's ends. iOS 27 measures 0.9373 (every kana, kanji and
+    /// full-width form at each text style); nil keeps the substitute's proportional setting.
+    public static var cjkEm: CGFloat?
+
+    static let trimmedAtEnd: Set<Character> = Set("、。，．」』）】〉》〕］｝")
+    static let trimmedAtStart: Set<Character> = Set("「『（【〈《〔［｛")
+
+    /// One run in one face, glyph by glyph: each glyph's offset from the pen and its advance,
+    /// as the engine measures and the painter places them. `context` has the face selected.
+    static func glyphs(_ context: OpaquePointer, _ text: String, face: CairoFontFace, size: CGFloat,
+                       atStart: Bool, atEnd: Bool) -> [(glyph: String, character: Character, placement: CGFloat, advance: CGFloat)] {
+        var out: [(glyph: String, character: Character, placement: CGFloat, advance: CGFloat)] = []
+        let characters = Array(text)
+        for (index, character) in characters.enumerated() {
+            let glyph = String(character)
+            var extents = cairo_text_extents_t()
+            cairo_text_extents(context, glyph, &extents)
+            var placement: CGFloat = 0, advance = CGFloat(extents.x_advance)
+            for scalar in character.unicodeScalars {
+                let each = face.proportionalAdjustment(of: scalar, size: size)
+                placement += each.placement
+                advance += each.advance
+            }
+            if face.cjk, cjkEm != nil {
+                if atEnd, index == characters.count - 1, trimmedAtEnd.contains(character) { advance /= 2 }
+                if atStart, index == 0, trimmedAtStart.contains(character) { placement -= advance / 2; advance /= 2 }
+            }
+            out.append((glyph, character, placement, advance + face.tracking))
+        }
+        return out
+    }
+
     static func face(family: String, size: CGFloat, weight: Int, text: String) -> CairoFontFace {
-        let cjk = text.unicodeScalars.contains(where: { $0.value >= 0x2E80 })
+        let cjk = text.unicodeScalars.contains(where: isCJK)
         switch family {
         case "system", "system-rounded":
-            if cjk { return CairoFontFace(family: "Noto Sans CJK JP", bold: weight >= 600) }
+            if cjk {
+                var face = CairoFontFace(family: "Noto Sans CJK JP", bold: weight >= 600, proportional: cjkEm == nil)
+                face.scale = cjkEm ?? 1
+                face.cjk = true
+                return face
+            }
             if let face = systemResolver?(family, size, weight) { return face }
             return CairoFontFace(family: "sans-serif", bold: weight >= 600, tracking: SubstituteTracking.perCharacter(size: size))
         case "system-serif": return CairoFontFace(family: "serif", bold: weight >= 600)
@@ -43,7 +139,20 @@ public enum CairoFontFaces {
     static func select(_ context: OpaquePointer, _ face: CairoFontFace, size: CGFloat, italic: Bool) {
         cairo_select_font_face(context, face.family, italic ? CAIRO_FONT_SLANT_ITALIC : CAIRO_FONT_SLANT_NORMAL,
                                face.bold ? CAIRO_FONT_WEIGHT_BOLD : CAIRO_FONT_WEIGHT_NORMAL)
-        cairo_set_font_size(context, Double(size))
+        cairo_set_font_size(context, Double(size * face.scale))
+        cairo_set_font_options(context, appleLikeOptions)
     }
+
+    /// Glyphs as Apple's platforms draw them, whatever the host's fontconfig says: greyscale
+    /// antialiasing (no subpixel colour fringes, which also read heavier), no hinting, and
+    /// unhinted advances (a hinted advance rounds every glyph to a whole pixel).
+    private static let appleLikeOptions: OpaquePointer = {
+        let options = cairo_font_options_create()!
+        cairo_font_options_set_antialias(options, CAIRO_ANTIALIAS_GRAY)
+        cairo_font_options_set_subpixel_order(options, CAIRO_SUBPIXEL_ORDER_DEFAULT)
+        cairo_font_options_set_hint_style(options, CAIRO_HINT_STYLE_NONE)
+        cairo_font_options_set_hint_metrics(options, CAIRO_HINT_METRICS_OFF)
+        return options
+    }()
 }
 #endif

@@ -2,10 +2,10 @@
   "fixture" : "uikit\/textview\/looks",
   "frames" : {
     "attributed" : {
-      "height" : 57,
+      "height" : 56.666666666666657,
       "width" : 288,
       "x" : 16,
-      "y" : 16
+      "y" : 15.999999999999996
     },
     "defaultFont" : {
       "height" : 30,
@@ -40,10 +40,10 @@
     {
       "frames" : {
         "attributed" : {
-          "height" : 57,
+          "height" : 56.666666666666657,
           "width" : 288,
           "x" : 16,
-          "y" : 16
+          "y" : 15.999999999999996
         },
         "defaultFont" : {
           "height" : 30,

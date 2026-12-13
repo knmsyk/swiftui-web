@@ -180,6 +180,8 @@ package final class ProgressRingNode: LeafNode<_ProgressRing>, _FrameSubscriber 
             let inner = PlatformMetrics.spinnerInnerRadius * scale, outer = PlatformMetrics.spinnerOuterRadius * scale
             let style = StrokeStyle(lineWidth: PlatformMetrics.spinnerSpokeWidth * scale, lineCap: .round)
             let phase = spinnerPhase
+            // A tint the view sets colours the spokes (iOS), the darkest at full strength.
+            let tint = PlatformMetrics.spinnerTakesTint ? environment._tint?.resolve(in: environment) : nil
             for index in 0..<PlatformMetrics.spinnerSpokes {
                 // The darkest spoke points left at the start and steps clockwise; the others
                 // fade clockwise behind it.
@@ -188,7 +190,11 @@ package final class ProgressRingNode: LeafNode<_ProgressRing>, _FrameSubscriber 
                 var spoke = Path()
                 spoke.move(to: CGPoint(x: center.x + inner * CGFloat(_cos(angle)), y: center.y + inner * CGFloat(_sin(angle))))
                 spoke.addLine(to: CGPoint(x: center.x + outer * CGFloat(_cos(angle)), y: center.y + outer * CGFloat(_sin(angle))))
-                list.append(.strokePath(spoke, style: style, black(alpha)))
+                if let tint {
+                    list.append(.strokePath(spoke, style: style, tint.multiplyingAlpha(by: alpha / PlatformMetrics.spinnerMaxAlpha)))
+                } else {
+                    list.append(.strokePath(spoke, style: style, black(alpha)))
+                }
             }
         }
     }

@@ -925,6 +925,81 @@ extension TextMetricsRequests {
                 requests.append(TextMetricRequest(string, .system(size: size, weight: "medium", design: "default")))
             }
         }
+        // ios/unavailable/wide: the title and the wrapped description, English and Japanese, at the
+        // widths a column with side padding proposes on a 390 pt phone.
+        for title in ["No Saved Items", "項目はまだありません"] {
+            for style in ["title3", "title2", "headline"] {
+                requests.append(TextMetricRequest(title, .style(style, weight: "bold")))
+                requests.append(TextMetricRequest(title, .style(style, weight: "semibold")))
+            }
+            for width: CGFloat in [390, 358, 350, 342, 334, 326, 0] { requests.append(TextMetricRequest(title, .style("title3", weight: "bold"), width: width)) }
+        }
+        for description in ["Items you save will stay available here for later reading.", "新しい項目を追加すると、ここに一覧が表示されます。"] {
+            for style in ["title3", "body", "callout"] { requests.append(TextMetricRequest(description, .style(style))) }
+            for width: CGFloat in [390, 358, 350, 342, 334, 330, 326, 322, 320, 310, 300, 290, 0] {
+                requests.append(TextMetricRequest(description, .style("title3"), width: width))
+                requests.append(TextMetricRequest(description, .style("body"), width: width))
+            }
+        }
+        // ios/tabs/four: the fourth tab's label.
+        requests.append(TextMetricRequest("Library", .system(size: 10, weight: "medium", design: "default")))
+        requests.append(TextMetricRequest("Library", .system(size: 10, weight: "medium", design: "default"), width: 0))
+        // ipad/splitview/*: the sidebar's rows and headers, the detail's heading and paragraph.
+        for string in ["Browse", "Inbox", "Today", "Starred", "Manage"] {
+            requests.append(TextMetricRequest(string, .style("body")))
+            requests.append(TextMetricRequest(string, .style("body"), width: 0))
+            requests.append(TextMetricRequest(string, .style("body", weight: "semibold")))
+            requests.append(TextMetricRequest(string, .style("footnote", weight: "semibold")))
+        }
+        requests.append(TextMetricRequest("Today", .style("title2", weight: "bold")))
+        requests.append(TextMetricRequest("Today", .style("title2", weight: "bold"), width: 468))
+        requests.append(TextMetricRequest("First paragraph", .style("body")))
+        requests.append(TextMetricRequest("First paragraph", .style("body"), width: 468))
+        // ios/search/empty-list: the title, the overlay's texts, the bar button and the prompt.
+        requests.append(TextMetricRequest("Items", .style("largeTitle", weight: "bold")))
+        requests.append(TextMetricRequest("Items", .style("headline")))
+        requests.append(TextMetricRequest("No Items", .style("title3", weight: "bold")))
+        for width: CGFloat in [390, 358, 350, 342, 334, 326, 0] { requests.append(TextMetricRequest("No Items", .style("title3", weight: "bold"), width: width)) }
+        requests.append(TextMetricRequest("Add an item or search for one to see it here.", .style("title3")))
+        requests.append(TextMetricRequest("Add an item or search for one to see it here.", .style("body")))
+        for width: CGFloat in [390, 358, 350, 342, 334, 330, 326, 322, 320, 310, 300, 290, 0] {
+            requests.append(TextMetricRequest("Add an item or search for one to see it here.", .style("title3"), width: width))
+            requests.append(TextMetricRequest("Add an item or search for one to see it here.", .style("body"), width: width))
+        }
+        for string in ["Edit", "Find items"] {
+            requests.append(TextMetricRequest(string, .style("body")))
+            requests.append(TextMetricRequest(string, .style("body", weight: "medium")))
+            requests.append(TextMetricRequest(string, .style("body", weight: "semibold")))
+        }
+        // ios/search/empty-list: the description at the width its padded column proposes.
+        for width: CGFloat in [262, 260, 258, 256, 254, 252, 250] {
+            requests.append(TextMetricRequest("Add an item or search for one to see it here.", .style("body"), width: width))
+        }
+        // Japanese advances, one character at a time: each kana, the common punctuation and a few
+        // ideographs, ten in a row (the width over ten is the advance), at the text styles that
+        // set most Japanese text, regular and semibold.
+        var japanese: [String] = []
+        for scalar in 0x3041...0x3096 { japanese.append(String(UnicodeScalar(scalar)!)) }
+        for scalar in 0x30A1...0x30FA { japanese.append(String(UnicodeScalar(scalar)!)) }
+        japanese += ["ー", "、", "。", "，", "．", "・", "「", "」", "『", "』", "（", "）", "！", "？", "：", "〜", "…", "　",
+                     "一", "年", "月", "日", "０", "１", "Ａ"]
+        for character in japanese {
+            let run = String(repeating: character, count: 10)
+            for style in ["body", "subheadline"] {
+                requests.append(TextMetricRequest(run, .style(style)))
+            }
+            requests.append(TextMetricRequest(run, .style("body", weight: "semibold")))
+        }
+        // The same advances at the other sizes, for the ideograph, a kana and the comma, and the
+        // comma between ideographs and at a line's end.
+        for run in ["一一一一一一一一一一", "ああああああああああ", "、、、、、、、、、、"] {
+            for style in ["caption2", "caption", "footnote", "callout", "headline", "title3", "title2", "title", "largeTitle"] {
+                requests.append(TextMetricRequest(run, .style(style)))
+            }
+        }
+        for string in ["一、一", "一。", "一、", "一一", "一", "あ、あ", "あ。", "「一」", "一（一）一"] {
+            requests.append(TextMetricRequest(string, .style("body")))
+        }
         return requests
     }()
 }

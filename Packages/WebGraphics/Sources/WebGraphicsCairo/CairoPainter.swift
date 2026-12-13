@@ -410,23 +410,49 @@ public final class CairoPainter {
     // MARK: Text
 
     private func drawText(_ context: OpaquePointer, _ text: String, _ font: DisplayFont, _ origin: CGPoint) {
+        // Each run in its own face, one after the other.
+        let runs = CairoFontFaces.runs(family: font.family, text: text)
+        var x = origin.x
+        for (index, run) in runs.enumerated() {
+            x += drawRun(context, run, font, CGPoint(x: x, y: origin.y), atStart: index == 0, atEnd: index == runs.count - 1)
+            if index + 1 < runs.count { x += CairoFontFaces.spacing(after: run, before: runs[index + 1], size: font.size) }
+        }
+    }
+
+    /// Draws one run of one face; returns its advance (as the text engine measures it).
+    @discardableResult
+    private func drawRun(_ context: OpaquePointer, _ text: String, _ font: DisplayFont, _ origin: CGPoint, atStart: Bool, atEnd: Bool) -> CGFloat {
         let face = CairoFontFaces.face(family: font.family, size: font.size, weight: font.weight, text: text)
         CairoFontFaces.select(context, face, size: font.size, italic: font.italic)
         cairo_move_to(context, Double(origin.x), Double(origin.y))
-        let spacing = font.letterSpacing + face.tracking
-        if spacing != 0 {
+        if font.letterSpacing != 0 || face.tracking != 0 || face.proportional || face.cjk {
             var x = Double(origin.x)
-            for character in text {
-                let glyph = String(character)
-                cairo_move_to(context, x, Double(origin.y))
-                cairo_show_text(context, glyph)
-                var extents = cairo_text_extents_t()
-                cairo_text_extents(context, glyph, &extents)
-                x += extents.x_advance + Double(spacing)
+            for glyph in CairoFontFaces.glyphs(context, text, face: face, size: font.size, atStart: atStart, atEnd: atEnd) {
+                let scale = Double(CairoFontFaces.ideographInkScale)
+                let drop = Double(CairoFontFaces.ideographDrop * font.size)
+                let size = Double(font.size * face.scale)
+                if scale != 1 || drop != 0, face.cjk, TextLayouter.isIdeographic(glyph.character) {
+                    // Smaller about the glyph's centre: half its advance across, 0.38 em up
+                    // (the middle of an ideograph's em box), on the same advance.
+                    var extents = cairo_text_extents_t()
+                    cairo_text_extents(context, glyph.glyph, &extents)
+                    cairo_set_font_size(context, size * scale)
+                    cairo_move_to(context, x + Double(glyph.placement) + extents.x_advance * (1 - scale) / 2,
+                                  Double(origin.y) - 0.38 * size * (1 - scale) + drop)
+                    cairo_show_text(context, glyph.glyph)
+                    cairo_set_font_size(context, size)
+                } else {
+                    cairo_move_to(context, x + Double(glyph.placement), Double(origin.y))
+                    cairo_show_text(context, glyph.glyph)
+                }
+                x += Double(glyph.advance + font.letterSpacing)
             }
-        } else {
-            cairo_show_text(context, text)
+            return CGFloat(x) - origin.x
         }
+        var extents = cairo_text_extents_t()
+        cairo_text_extents(context, text, &extents)
+        cairo_show_text(context, text)
+        return CGFloat(extents.x_advance)
     }
 
     // MARK: Images

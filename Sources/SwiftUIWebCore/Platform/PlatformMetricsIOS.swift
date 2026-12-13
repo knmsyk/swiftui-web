@@ -105,6 +105,15 @@ extension PlatformMetricsTable {
         t.listLabelIconWidth = 24
         t.listLabelIconSpacing = 16
         t.listLabelIconScale = .large
+        t.listFooterSlotHeight = 0                                     // iOS 27 (ios/list/footer): the slot is the footnote line
+        t.listGroupedFooterBottom = 71.0 / 3                           // and the next card 23⅔ below it
+        t.listLabelIconOverflows = true                                // iOS 27 (ios/label/list): the row is the title's line
+        // An iPad's split view (iPadOS 27, iPad A16: ipad/splitview/*): a 320 pt sidebar column
+        // from the window's edge, full height in its own grey, no line after it.
+        t.sidebarDefaultWidth = 320
+        t.sidebarPanelColor = RGBA(r: 231, g: 234, b: 238)
+        t.sidebarDividerThickness = 0
+        t.splitColumnTakesIdeal = true
         t.controlsUsePlainSpacing = true                                // ios/layout/controls
         t.menuIsPlainLabel = true                                       // ios/menu/basic: "Options" is 62 wide, its body label
         t.menuDisabledLabelAlpha = 67.0 / 255
@@ -121,13 +130,17 @@ extension PlatformMetricsTable {
         t.progressRingRegularDiameter = 20
         t.spinnerMaxAlpha = 98.0 / 255
         t.spinnerMinAlpha = 30.0 / 255
+        t.spinnerInnerRadius = 4.5                                      // iOS 27 (ios/progress/basic): ink from 3.5 to 10 pt out
+        t.spinnerOuterRadius = 9
+        t.spinnerSpokeWidth = 2
+        t.spinnerTakesTint = true
         t.listSeparatorAlpha = 25.0 / 255
         // Navigation bars (ios/nav/basic, ios/nav/inline): 116.5 with the large title, 64 inline.
         t.navigationBarLargeHeight = 116                               // iOS 27 (17e): 153 with the status band; 116.5 on iOS 26
         t.navigationBarInlineHeight = 64
-        t.navigationBarWindowTop = 57                                   // iOS 27, iPhone 17e: the bar's band 57 down (47 safe area + 10), 20 on the SE
         t.navigationLargeTitleCollapse = 52.5                           // ios/nav/scroll: the bars' difference
         t.navigationTitleInset = 16                                     // the large title starts 16 in (ios/nav/basic pixels)
+        t.navigationLargeTitleTop = 67.83                               // iOS 27 (17e): the large title's baseline 2.33 lower than iOS 26 (ios/search/empty-list pixels)
         t.sheetNavigationBarTopInset = 5.5                              // ios/sheet/nav (iOS 27)
         // Sheets, alerts, dialogs, the tab bar, date pills and list selection (2026-09-18, the iPhone SE
         // simulator: ios/sheet/, ios/alert/, ios/dialog/, ios/tabs/, ios/datepicker/compact, ios/list/selection).
@@ -175,7 +188,38 @@ extension PlatformMetricsTable {
         t.dialogGlassFill = RGBA(r: 254, g: 254, b: 254)
         t.dialogButtonFillAlpha = 31.0 / 255                            // (223) over 254
         t.tabBarAtBottom = true
+        // Search (ios/search, iOS 27 on the iPhone 17e): the field's band is 86 at rest and presented.
+        t.searchBandHeight = 86
+        t.searchPresentedBandHeight = 86
+        t.searchPresentedTopInset = 36                                 // iOS 27: the content 36 below the status band, no scope bar
+        t.searchShowsScopeBar = false
+        t.unavailableTitleIsPrimary = true                             // ios/unavailable/basic: a black title
+        // iOS 27 (ios/unavailable/wide, iPhone 17e): a larger symbol (the tray 56.33 x 40.33), the
+        // title 20 below it and the description 3 below the title.
+        t.unavailableIconSize = 40.33
+        t.unavailableIconGap = 20
+        t.unavailableDescriptionGap = 3
+        t.unavailableDescriptionBottom = 24                            // the column sits 6 higher than with 12
+        t.unavailableDescriptionInset = 32                             // the description wraps 32 in from each side (289 of 390)
+        t.searchFieldHeight = 48                                       // iOS 27: 48 tall, 9.75 below the band's top (28 above the bottom)
+        t.searchFieldTop = 9.75
+        // iOS 27 (iPhone 17e captures): a black magnifier, the prompt in the secondary label
+        // colour (151 over white) and a faint hairline rim.
+        t.searchMagnifierIsPrimary = true
+        t.searchPromptIsSecondary = true
+        t.searchFieldRimAlpha = 0.1
+        // iOS 27 bar items (ios/search/empty-list): a 36 pt item in a 44 pt glass capsule with a
+        // hairline rim; a disabled item's label about a third black, its glass unchanged.
+        t.navigationBarGlassOutset = 4
+        t.navigationBarImageScale = .large
+        t.navigationBarIconPadding = 6
+        t.listEmptyShowsWindow = true                                  // ios/search/empty-list: white behind an empty grouped list
+        t.navigationBarGlassRimAlpha = 0.1
+        t.disabledBarItemLabelOpacity = 0.32
+        t.searchFieldFill = RGBA(r: 252, g: 253, b: 255, a: 0.67)      // (248) over the grouped ground
         t.datePills = true
+        t.datePillHeight = 103.0 / 3                                   // iOS 27: 34⅓ (38.5 on iOS 26)
+        t.dateTimePillHeight = 36                                      // iOS 27: 36 (40 on iOS 26)
         t.listSelectionInset = 0
         t.listSelectionCornerRadius = 0
         t.listSelectionFill = RGBA(r: 209, g: 209, b: 214)

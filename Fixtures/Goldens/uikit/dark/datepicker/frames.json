@@ -2,31 +2,31 @@
   "fixture" : "uikit\/dark\/datepicker",
   "frames" : {
     "date" : {
-      "height" : 38.5,
+      "height" : 34.333333333333343,
       "width" : 240,
       "x" : 16,
-      "y" : 16
+      "y" : 16.000000000000004
     },
     "dateAndTime" : {
-      "height" : 40,
+      "height" : 36,
       "width" : 240,
       "x" : 16,
       "y" : 112
     },
     "disabled" : {
-      "height" : 38.5,
+      "height" : 34.333333333333343,
       "width" : 240,
       "x" : 16,
       "y" : 160
     },
     "narrow" : {
-      "height" : 40,
+      "height" : 36,
       "width" : 200,
       "x" : 16,
       "y" : 208
     },
     "time" : {
-      "height" : 40,
+      "height" : 36,
       "width" : 240,
       "x" : 16,
       "y" : 64

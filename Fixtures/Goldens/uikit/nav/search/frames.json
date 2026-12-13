@@ -2,7 +2,7 @@
   "fixture" : "uikit\/nav\/search",
   "frames" : {
     "bar" : {
-      "height" : 106.5,
+      "height" : 106,
       "width" : 320,
       "x" : 0,
       "y" : 10
@@ -14,16 +14,10 @@
       "y" : 0
     },
     "label" : {
-      "height" : 20.5,
+      "height" : 20.333333333333329,
       "width" : 61,
       "x" : 16,
-      "y" : 16
-    },
-    "search" : {
-      "height" : 60,
-      "width" : 320,
-      "x" : 0,
-      "y" : 116.5
+      "y" : 15.999999999999998
     }
   },
   "size" : {

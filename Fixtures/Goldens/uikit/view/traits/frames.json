@@ -20,20 +20,20 @@
       "y" : 96
     },
     "darkLabel" : {
-      "height" : 20.5,
-      "width" : 41.5,
-      "x" : 12,
+      "height" : 20.333333333333329,
+      "width" : 41.333333333333343,
+      "x" : 12.000000000000004,
       "y" : 96
     },
     "darkSecondary" : {
-      "height" : 16,
+      "height" : 15.666666666666657,
       "width" : 65,
       "x" : 12,
       "y" : 124
     },
     "darkSwitch" : {
-      "height" : 30,
-      "width" : 68,
+      "height" : 28,
+      "width" : 63,
       "x" : 240,
       "y" : 103
     },
@@ -56,20 +56,20 @@
       "y" : 252
     },
     "innerLabel" : {
-      "height" : 20.5,
-      "width" : 41.5,
-      "x" : 20,
+      "height" : 20.333333333333314,
+      "width" : 41.333333333333343,
+      "x" : 20.000000000000004,
       "y" : 252
     },
     "innerSecondary" : {
-      "height" : 16,
+      "height" : 15.666666666666686,
       "width" : 65,
       "x" : 20,
       "y" : 280
     },
     "innerSwitch" : {
-      "height" : 30,
-      "width" : 68,
+      "height" : 28,
+      "width" : 63,
       "x" : 248,
       "y" : 259
     },
@@ -98,20 +98,20 @@
       "y" : 172
     },
     "overriddenLabel" : {
-      "height" : 20.5,
-      "width" : 41.5,
-      "x" : 12,
+      "height" : 20.333333333333343,
+      "width" : 41.333333333333343,
+      "x" : 12.000000000000004,
       "y" : 172
     },
     "overriddenSecondary" : {
-      "height" : 16,
+      "height" : 15.666666666666657,
       "width" : 65,
       "x" : 12,
       "y" : 200
     },
     "overriddenSwitch" : {
-      "height" : 30,
-      "width" : 68,
+      "height" : 28,
+      "width" : 63,
       "x" : 240,
       "y" : 179
     },
@@ -134,20 +134,20 @@
       "y" : 20
     },
     "plainLabel" : {
-      "height" : 20.5,
-      "width" : 41.5,
-      "x" : 12,
+      "height" : 20.333333333333329,
+      "width" : 41.333333333333343,
+      "x" : 12.000000000000004,
       "y" : 20
     },
     "plainSecondary" : {
-      "height" : 16,
+      "height" : 15.666666666666664,
       "width" : 65,
       "x" : 12,
       "y" : 48
     },
     "plainSwitch" : {
-      "height" : 30,
-      "width" : 68,
+      "height" : 28,
+      "width" : 63,
       "x" : 240,
       "y" : 27
     }

@@ -2,16 +2,16 @@
   "fixture" : "uikit\/table\/pinned",
   "frames" : {
     "row0" : {
-      "height" : 56,
+      "height" : 52,
       "width" : 320,
       "x" : 0,
       "y" : 50
     },
     "row4" : {
-      "height" : 56,
+      "height" : 52,
       "width" : 320,
       "x" : 0,
-      "y" : 324
+      "y" : 308
     },
     "table" : {
       "height" : 400,
@@ -37,19 +37,19 @@
           "height" : 28,
           "width" : 320,
           "x" : 0,
-          "y" : 196
+          "y" : 133
         },
         "row0" : {
-          "height" : 56,
+          "height" : 52,
           "width" : 320,
           "x" : 0,
-          "y" : -50
+          "y" : -97
         },
         "row4" : {
-          "height" : 56,
+          "height" : 52,
           "width" : 320,
           "x" : 0,
-          "y" : 224
+          "y" : 161
         },
         "table" : {
           "height" : 400,
@@ -66,25 +66,25 @@
           "height" : 28,
           "width" : 320,
           "x" : 0,
-          "y" : -14
+          "y" : 0
         },
         "header1" : {
           "height" : 28,
           "width" : 320,
           "x" : 0,
-          "y" : 36
+          "y" : 117
         },
         "row0" : {
-          "height" : 56,
+          "height" : 52,
           "width" : 320,
           "x" : 0,
-          "y" : -210
+          "y" : -113
         },
         "row4" : {
-          "height" : 56,
+          "height" : 52,
           "width" : 320,
           "x" : 0,
-          "y" : 64
+          "y" : 145
         },
         "table" : {
           "height" : 400,

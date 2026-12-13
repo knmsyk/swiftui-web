@@ -461,6 +461,10 @@ package struct UnderNavigationBarKey: EnvironmentKey {
     package static let defaultValue = false
 }
 
+package struct NavigationBarAlwaysKey: EnvironmentKey {
+    package static let defaultValue = false
+}
+
 package struct NavigationBarOverhangKey: EnvironmentKey {
     package static let defaultValue: CGFloat = 0
 }
@@ -471,6 +475,13 @@ extension EnvironmentValues {
     package var _underNavigationBar: Bool {
         get { self[UnderNavigationBarKey.self] }
         set { self[UnderNavigationBarKey.self] = newValue }
+    }
+
+    /// Whether the next navigation stack shows its root's bar even with no title, back button or
+    /// items (a regular split view's columns: ipad/splitview/basic).
+    package var _navigationBarAlways: Bool {
+        get { self[NavigationBarAlwaysKey.self] }
+        set { self[NavigationBarAlwaysKey.self] = newValue }
     }
 
     /// The height of the iOS navigation bar above the screen's content: a scroll view under it

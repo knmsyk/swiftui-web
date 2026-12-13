@@ -482,8 +482,12 @@ extension EnvironmentValues {
     }
 
     package var textLayoutOptions: TextLayoutOptions {
-        TextLayoutOptions(lineLimit: lineLimit, truncationMode: truncationMode, lineSpacing: lineSpacing, minimumLines: minimumLines,
-                          kerning: _kerning, tracking: _tracking, textScale: _textScale, minimumScaleFactor: minimumScaleFactor, allowsTightening: allowsTightening)
+        var options = TextLayoutOptions(lineLimit: lineLimit, truncationMode: truncationMode, lineSpacing: lineSpacing, minimumLines: minimumLines,
+                                        kerning: _kerning, tracking: _tracking, textScale: _textScale, minimumScaleFactor: minimumScaleFactor, allowsTightening: allowsTightening)
+        // In a Japanese locale Apple's text breaks Japanese between words (measured on Japanese
+        // captures); elsewhere between any two characters.
+        options.japaneseWordBreaks = locale.identifier.hasPrefix("ja")
+        return options
     }
 
     /// The text scale of this environment (`View.textScale`).

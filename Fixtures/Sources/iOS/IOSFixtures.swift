@@ -69,6 +69,25 @@ public enum IOSFixtures {
         }
     }.platform(.iOS)
 
+    /// ContentUnavailableView across a phone's width: how wide the description wraps, the gaps
+    /// between symbol, title and description, and Japanese line breaking.
+    public static let unavailableWide = Fixture("ios/unavailable/wide", size: CGSize(width: 390, height: 700)) {
+        VStack(spacing: 0) {
+            ContentUnavailableView {
+                Label { Text("No Saved Items").probe("title") } icon: { Image(systemName: "tray").probe("icon") }
+            } description: {
+                Text("Items you save will stay available here for later reading.").probe("description")
+            }
+            .frame(height: 350).probe("en")
+            ContentUnavailableView {
+                Label { Text("項目はまだありません").probe("titleJa") } icon: { Image(systemName: "tray").probe("iconJa") }
+            } description: {
+                Text("新しい項目を追加すると、ここに一覧が表示されます。").probe("descriptionJa")
+            }
+            .frame(height: 350).probe("ja")
+        }
+    }.platform(.iOS)
+
     public static let button = Fixture("ios/button/basic", size: CGSize(width: 320, height: 320)) {
         VStack(alignment: .leading, spacing: 12) {
             Button("OK") {}.probe("plain")
@@ -410,7 +429,7 @@ public enum IOSFixtures {
         .probe("nav")
     }.platform(.iOS)
 
-    public static let all: [Fixture] = [unavailable, navigationListScroll, navigationIgnores, textStyles, layoutBasics, toggle, button, slider, stepper, textField, picker, settings,
+    public static let all: [Fixture] = [unavailable, unavailableWide, navigationListScroll, navigationIgnores, textStyles, layoutBasics, toggle, button, slider, stepper, textField, picker, settings,
                                         form, list, listPlain, navigation, navigationInline,
                                         navigationPush, navigationPushInline, navigationPushNoBack, navigationSizing, navigationScroll]
 }

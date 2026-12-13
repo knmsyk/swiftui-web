@@ -179,6 +179,19 @@ public final class Runtime {
     /// their goldens are transparent).
     public var paintsWindowBackground = false
 
+    /// The status band at the top of the device's window (an iPhone 17e: 47), which iOS
+    /// navigation bars and tab content at the window's top sit under. 0 (a page) has none.
+    public var windowStatusBand: CGFloat = 0 {
+        didSet { if windowStatusBand != oldValue { requestLayout() } }
+    }
+
+    /// Where an iOS navigation bar at the window's top starts, from the window's top: the bar
+    /// heights include the iPhone SE's 20 pt status band, and other devices place them otherwise
+    /// (an iPhone 17e on iOS 27: 37, an iPad A16: 22). nil: at the stack's top.
+    public var windowNavigationBarTop: CGFloat? = nil {
+        didSet { if windowNavigationBarTop != oldValue { requestLayout() } }
+    }
+
     /// The host's safe area (a `UIHostingController` under a navigation bar; a browser page has
     /// none): the root view is laid out inside it unless it extends into it, as under a
     /// `safeAreaPadding` (ios/representable/hostingsafearea).

@@ -67,9 +67,16 @@ package enum StackLayoutEngine {
             }.map(\.element)
             for (k, measurement) in ordered.enumerated() {
                 let share = groupAvailable / CGFloat(ordered.count - k)
+                // Room for this child at its maximum with every later one at its own: a stack
+                // placed at the length it reported for no proposal (a scroll view's content)
+                // gives a large, barely flexible child (a heading and a wrapping paragraph over
+                // a grid) its whole length even when an equal share would be less, as the
+                // smaller siblings after it need less than theirs.
+                let laterMaxima = ordered[(k + 1)...].reduce(CGFloat(0)) { $0 + $1.maximum }
+                let roomForAll = laterMaxima.isFinite && groupAvailable - laterMaxima >= measurement.maximum - 0.001
                 let size: CGSize
                 if measurement.maximum.isFinite, measurement.minimum == measurement.maximum
-                    || (share >= measurement.maximum && isBounded(subviews[measurement.index], axis: axis, maximum: measurement.maximum, crossProposal: crossProposal)) {
+                    || ((share >= measurement.maximum || roomForAll) && isBounded(subviews[measurement.index], axis: axis, maximum: measurement.maximum, crossProposal: crossProposal)) {
                     // A child of one size (its zero and infinite answers agree: a text that
                     // cannot wrap further, an image, a fixed frame, a row of them), or a bounded
                     // child offered at least what it takes when offered everything, takes the

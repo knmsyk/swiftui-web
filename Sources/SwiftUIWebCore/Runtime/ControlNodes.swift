@@ -239,8 +239,10 @@ package final class PickerNode: LayoutNode<_PickerHost>, _Interactive, _KeyHandl
             for index in result.indices {
                 let selected = result[index].tag == self.view.selected
                 // An option with an image (an `Image` or a `Label`) shows itself; a text its title
-                // in the style's font (picker/options).
-                let hasImage = !result[index].node.descendants(where: { $0 is any _ImageNodeMarker }).isEmpty
+                // in the style's font (picker/options). An iOS segment shows a `Label`'s title
+                // alone: only an image without text is drawn as the image.
+                let iOSSegment = isIOS && style == .segmented && !result[index].title.isEmpty
+                let hasImage = !iOSSegment && !result[index].node.descendants(where: { $0 is any _ImageNodeMarker }).isEmpty
                 let view = hasImage ? AnyView(EmptyView()) : titleView(result[index].title, selected: selected)
                 if index < titles.count {
                     titles[index].update(view: view, environment: environment, force: false)

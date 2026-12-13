@@ -2,16 +2,16 @@
   "fixture" : "uikit\/table\/subtitle",
   "frames" : {
     "row0" : {
-      "height" : 73,
+      "height" : 62,
       "width" : 320,
       "x" : 0,
       "y" : 50
     },
     "row1" : {
-      "height" : 73,
+      "height" : 62,
       "width" : 320,
       "x" : 0,
-      "y" : 123
+      "y" : 112
     },
     "table" : {
       "height" : 400,

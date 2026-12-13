@@ -39,7 +39,7 @@ public struct Menu<Label: View, Content: View>: View {
             _SubmenuHost(label: AnyView(label), content: AnyView(content))
         } else {
             // In an iOS navigation bar the menu's button is the bar's glass pill, as a button's is.
-            let shown = iOSBarItem ? AnyView(label.modifier(_IOSBarPill(prominent: false))) : AnyView(label)
+            let shown = iOSBarItem ? AnyView(label.modifier(_IOSBarPill(prominent: false, iconOnly: label is any _IconLikeLabel))) : AnyView(label)
             let configuration = MenuStyleConfiguration(label: shown, content: AnyView(content.environment(\._iOSBarItem, false)), primaryAction: primaryAction,
                                                        indicator: indicator != .hidden)
             style.makeBodyErased(configuration)

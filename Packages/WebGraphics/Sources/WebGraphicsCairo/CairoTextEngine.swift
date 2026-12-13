@@ -24,13 +24,27 @@ public final class CairoTextEngine: TextEngine {
     public func advance(of text: String, font: ResolvedFont) -> CGFloat {
         let key = font.key + "|" + text
         if let cached = widths[key] { return cached }
-        let face = CairoFontFaces.face(family: font.family, size: font.size, weight: font.weight.value, text: text)
-        CairoFontFaces.select(context, face, size: font.size, italic: font.italic)
-        var extents = cairo_text_extents_t()
-        cairo_text_extents(context, text, &extents)
-        let width = CGFloat(extents.x_advance) + face.tracking * CGFloat(text.count)
+        let runs = CairoFontFaces.runs(family: font.family, text: text)
+        var width: CGFloat = 0
+        for (index, run) in runs.enumerated() {
+            width += advance(ofRun: run, font: font, atStart: index == 0, atEnd: index == runs.count - 1)
+            if index + 1 < runs.count { width += CairoFontFaces.spacing(after: run, before: runs[index + 1], size: font.size) }
+        }
         widths[key] = width
         return width
+    }
+
+    /// One run of one face; `atStart` and `atEnd` say whether it begins or ends the text.
+    private func advance(ofRun text: String, font: ResolvedFont, atStart: Bool, atEnd: Bool) -> CGFloat {
+        let face = CairoFontFaces.face(family: font.family, size: font.size, weight: font.weight.value, text: text)
+        CairoFontFaces.select(context, face, size: font.size, italic: font.italic)
+        if face.proportional || face.cjk {
+            // Glyph by glyph, each advance adjusted (the painter places them the same way).
+            return CairoFontFaces.glyphs(context, text, face: face, size: font.size, atStart: atStart, atEnd: atEnd).reduce(0) { $0 + $1.advance }
+        }
+        var extents = cairo_text_extents_t()
+        cairo_text_extents(context, text, &extents)
+        return CGFloat(extents.x_advance) + face.tracking * CGFloat(text.count)
     }
 
     public func layout(_ runs: [StyledRun], options: TextLayoutOptions, width: CGFloat?) -> TextLayout {

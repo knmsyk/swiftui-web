@@ -40,7 +40,7 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
         let path = detailPath
         let binding = _NavigationPathBinding(get: { path.values }, set: { path.values = $0 })
         detail = NavigationStackNode(_NodeContext(view: _NavigationStackHost(root: context.view.detail, path: binding, values: []),
-                                                  parent: self, environment: context.environment))
+                                                  parent: self, environment: detailEnvironment))
         self.context = _NavigationContext(stack: detail)
         self.context.showDetail = { [weak self] clear in self?.showSelectedDetail(clear: clear) }
         sidebar = AnyView._makeNode(_NodeContext(view: sidebarView(context.view.sidebar), parent: self, environment: sidebarEnvironment))
@@ -89,14 +89,24 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
     /// toolbar show in a bar (UIKit collapses the split view into one navigation controller with
     /// the sidebar at its root); its links and destinations still target the detail's stack.
     private func sidebarView(_ sidebar: AnyView) -> AnyView {
-        guard isCompact, environment.platformProfile.isIOS else { return sidebar }
-        return AnyView(_CompactSidebarColumn(content: sidebar, context: context))
+        guard environment.platformProfile.isIOS else { return sidebar }
+        // Regular (an iPad, ipad/splitview): the column has its own bar as well, shown even
+        // untitled (it holds the sidebar button).
+        return AnyView(_CompactSidebarColumn(content: sidebar, context: context, barAlways: !isCompact))
     }
 
     /// Leading columns' links and destination registrations target the detail stack.
     private var leadingEnvironment: EnvironmentValues {
         var environment = environment
         environment._navigationContext = context
+        return environment
+    }
+
+    /// On a regular iPhone or iPad the detail column always has its bar (ipad/splitview/basic:
+    /// an untitled detail sits under a 64 pt bar).
+    private var detailEnvironment: EnvironmentValues {
+        var environment = environment
+        environment._navigationBarAlways = environment.platformProfile.isIOS && !isCompact
         return environment
     }
 
@@ -118,7 +128,7 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
         case (nil, nil): break
         }
         detail.update(view: _NavigationStackHost(root: view.detail, path: detail.view.path, values: detailPath.values),
-                      environment: environment, force: force)
+                      environment: detailEnvironment, force: force)
     }
 
     // MARK: Visibility
@@ -126,6 +136,9 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
     /// A compact width (an iPhone) shows one column: the preferred compact column, the detail
     /// once a link in a leading column pushes (its stack's back pops back to the column).
     package var isCompact: Bool { environment.horizontalSizeClass == .compact }
+
+    /// iOS: the columns' panels reach the window's edges under the safe area.
+    override package var extendsIntoSafeArea: Bool { environment.platformProfile.isIOS }
 
     package var compactColumn: NavigationSplitViewColumn {
         let column = view.compactColumn
@@ -189,14 +202,14 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
         }
         if showsSidebar {
             let range = Self.columnWidth(of: sidebar) ?? _SplitColumnWidth()
-            let width = range.clamped(sidebarWidthOverride ?? range.resolved(default: PlatformMetrics.sidebarDefaultWidth))
+            let width = range.clamped(sidebarWidthOverride ?? range.resolved(default: PlatformMetrics.sidebarDefaultWidth, takesIdeal: PlatformMetrics.splitColumnTakesIdeal))
             let inset = PlatformMetrics.sidebarInset
             plan.sidebar = CGRect(x: inset, y: inset, width: width, height: max(0, size.height - 2 * inset))
             x = inset + width
         }
         if showsContent, let content {
             let range = Self.columnWidth(of: content) ?? _SplitColumnWidth()
-            let width = range.clamped(contentWidthOverride ?? range.resolved(default: PlatformMetrics.splitContentDefaultWidth))
+            let width = range.clamped(contentWidthOverride ?? range.resolved(default: PlatformMetrics.splitContentDefaultWidth, takesIdeal: PlatformMetrics.splitColumnTakesIdeal))
             plan.content = CGRect(x: x, y: 0, width: width, height: size.height)
             x += width
             plan.divider = CGRect(x: x, y: 0, width: PlatformMetrics.dividerThickness, height: size.height)
@@ -297,10 +310,17 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
         sidebarFrame = plan.sidebar
         contentFrame = plan.content
         detailFrame = plan.detail
-        if let area = plan.sidebar { for node in sidebar.layoutChildren { placeColumn(node, in: area) } }
-        if let area = plan.content, let content { for node in content.layoutChildren { placeColumn(node, in: area) } }
+        // iOS: the split fills the window and its columns' panels reach its edges; their content
+        // keeps out of the safe area (ipad/splitview/basic: the columns end 20 pt above the bottom,
+        // over the home indicator).
+        let overlap = environment.platformProfile.isIOS ? safeAreaOverlap : EdgeInsets()
+        func safe(_ area: CGRect) -> CGRect {
+            CGRect(x: area.minX, y: area.minY + overlap.top, width: area.width, height: max(0, area.height - overlap.top - overlap.bottom))
+        }
+        if let area = plan.sidebar { for node in sidebar.layoutChildren { placeColumn(node, in: safe(area)) } }
+        if let area = plan.content, let content { for node in content.layoutChildren { placeColumn(node, in: safe(area)) } }
         // A compact split keeps the hidden detail out of the layout (its probes stay silent).
-        if !isCompact || compactColumn == .detail { placeColumn(detail, in: plan.detail) }
+        if !isCompact || compactColumn == .detail { placeColumn(detail, in: safe(plan.detail)) }
     }
 
     private func setCompact(_ column: NavigationSplitViewColumn) {
@@ -372,8 +392,17 @@ extension Runtime {
 package struct _CompactSidebarColumn: View {
     let content: AnyView
     let context: _NavigationContext
+    var barAlways = false
 
     package var body: some View {
-        NavigationStack { content.environment(\._navigationContext, context) }
+        // Regular (an iPad): the column's title is inline beside the sidebar button.
+        NavigationStack {
+            if barAlways {
+                content.environment(\._navigationContext, context).navigationBarTitleDisplayMode(.inline)
+            } else {
+                content.environment(\._navigationContext, context)
+            }
+        }
+        .environment(\._navigationBarAlways, barAlways)
     }
 }

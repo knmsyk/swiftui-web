@@ -62,6 +62,7 @@ extension PlatformMetrics {
     package static var switchTrackOn: Double { current.switchTrackOn }
     package static var switchTrackOff: Double { current.switchTrackOff }
     package static var disabledLabelOpacity: Double { current.disabledLabelOpacity }
+    package static var disabledBarItemOpacity: Double { current.disabledBarItemOpacity }
     package static var textFieldHeight: CGFloat { current.textFieldHeight }
     package static var textFieldMultilinePadding: CGFloat { current.textFieldMultilinePadding }
     package static var textFieldIdealInset: CGFloat { current.textFieldIdealInset }
@@ -254,13 +255,18 @@ extension PlatformMetrics {
     package static var dialogButtonFillAlpha: Double { current.dialogButtonFillAlpha }
     package static var tabBarAtBottom: Bool { current.tabBarAtBottom }
     package static var tabBarContentBottomInset: CGFloat { current.tabBarContentBottomInset }
-    package static var tabBarCapsuleSideInset: CGFloat { current.tabBarCapsuleSideInset }
+    package static var tabBarCapsuleMinSideInset: CGFloat { current.tabBarCapsuleMinSideInset }
+    package static var tabBarSlotWidth: CGFloat { current.tabBarSlotWidth }
+    package static var tabBarSlotPadding: CGFloat { current.tabBarSlotPadding }
+    package static var tabBarCrowdedPadding: CGFloat { current.tabBarCrowdedPadding }
+    package static var tabBarCrowdedLabelPadding: CGFloat { current.tabBarCrowdedLabelPadding }
+    package static var tabPillLabelPadding: CGFloat { current.tabPillLabelPadding }
     package static var tabBarCapsuleBottomInset: CGFloat { current.tabBarCapsuleBottomInset }
     package static var tabBarCapsuleHeight: CGFloat { current.tabBarCapsuleHeight }
     package static var tabBarCapsuleFill: RGBA { current.tabBarCapsuleFill }
     package static var tabBarGlassSigma: CGFloat { current.tabBarGlassSigma }
-    package static var tabBarInnerPadding: CGFloat { current.tabBarInnerPadding }
     package static var tabPillSize: CGSize { current.tabPillSize }
+    package static var tabPillSlotExtra: CGFloat { current.tabPillSlotExtra }
     package static var tabPillTop: CGFloat { current.tabPillTop }
     package static var tabPillAlpha: Double { current.tabPillAlpha }
     package static var tabIconSize: CGFloat { current.tabIconSize }
@@ -364,6 +370,7 @@ extension PlatformMetrics {
     package static var spinnerInnerRadius: CGFloat { current.spinnerInnerRadius }
     package static var spinnerOuterRadius: CGFloat { current.spinnerOuterRadius }
     package static var spinnerSpokeWidth: CGFloat { current.spinnerSpokeWidth }
+    package static var spinnerTakesTint: Bool { current.spinnerTakesTint }
     package static var spinnerMaxAlpha: Double { current.spinnerMaxAlpha }
     package static var spinnerMinAlpha: Double { current.spinnerMinAlpha }
     package static var tabBarHeight: CGFloat { current.tabBarHeight }
@@ -540,6 +547,7 @@ extension PlatformMetrics {
     package static var colorPanelSwatchSpacing: CGFloat { current.colorPanelSwatchSpacing }
     package static var sidebarDefaultWidth: CGFloat { current.sidebarDefaultWidth }
     package static var splitContentDefaultWidth: CGFloat { current.splitContentDefaultWidth }
+    package static var splitColumnTakesIdeal: Bool { current.splitColumnTakesIdeal }
     package static var sidebarInset: CGFloat { current.sidebarInset }
     package static var sidebarCornerRadius: CGFloat { current.sidebarCornerRadius }
     package static var sidebarPanelColor: RGBA { current.sidebarPanelColor }
@@ -549,11 +557,13 @@ extension PlatformMetrics {
     package static var sidebarDividerThickness: CGFloat { current.sidebarDividerThickness }
     package static var splitDividerAlpha: Double { current.splitDividerAlpha }
     package static var unavailableSpacing: CGFloat { current.unavailableSpacing }
+    package static var unavailableTitleIsPrimary: Bool { current.unavailableTitleIsPrimary }
     package static var unavailableTopPadding: CGFloat { current.unavailableTopPadding }
     package static var unavailableIconSize: CGFloat { current.unavailableIconSize }
     package static var unavailableIconGap: CGFloat { current.unavailableIconGap }
     package static var unavailableDescriptionGap: CGFloat { current.unavailableDescriptionGap }
     package static var unavailableDescriptionBottom: CGFloat { current.unavailableDescriptionBottom }
+    package static var unavailableDescriptionInset: CGFloat { current.unavailableDescriptionInset }
     package static var unavailableActionsGap: CGFloat { current.unavailableActionsGap }
     package static var unavailableBottomPadding: CGFloat { current.unavailableBottomPadding }
     package static var unavailableActionsBottomPadding: CGFloat { current.unavailableActionsBottomPadding }
@@ -649,6 +659,7 @@ extension PlatformMetrics {
     package static var listGroupedMargin: CGFloat { current.listGroupedMargin }
     package static var listGroupedContentInset: CGFloat { current.listGroupedContentInset }
     package static var listGroupedCornerRadius: CGFloat { current.listGroupedCornerRadius }
+    package static var listLabelIconOverflows: Bool { current.listLabelIconOverflows }
     package static var listGroupedRowHeight: CGFloat { current.listGroupedRowHeight }
     package static var listGroupedRowPadding: CGFloat { current.listGroupedRowPadding }
     package static var listGroupedTopInset: CGFloat { current.listGroupedTopInset }
@@ -667,13 +678,20 @@ extension PlatformMetrics {
     package static var listGroupedCompactHeaderTop: CGFloat { current.listGroupedCompactHeaderTop }
     package static var listPlainHeaderTop: CGFloat { current.listPlainHeaderTop }
     package static var listPlainContentInset: CGFloat { current.listPlainContentInset }
+    package static var listSidebarMargin: CGFloat { current.listSidebarMargin }
+    package static var listSidebarContentInset: CGFloat { current.listSidebarContentInset }
+    package static var listSidebarHeaderPadding: CGFloat { current.listSidebarHeaderPadding }
+    package static var listSidebarHeaderTop: CGFloat { current.listSidebarHeaderTop }
+    package static var listSidebarSelectionFill: RGBA { current.listSidebarSelectionFill }
+    package static var listSidebarLabelIconSpacing: CGFloat { current.listSidebarLabelIconSpacing }
+    package static var listGroupedRegularMargin: CGFloat { current.listGroupedRegularMargin }
+    package static var listEmptyShowsWindow: Bool { current.listEmptyShowsWindow }
     package static var listLinkChevronSize: CGSize { current.listLinkChevronSize }
     package static var listLinkChevronTrailing: CGFloat { current.listLinkChevronTrailing }
     package static var listLinkChevronReserve: CGFloat { current.listLinkChevronReserve }
     package static var listLinkChevronAlpha: Double { current.listLinkChevronAlpha }
     package static var navigationBarLargeHeight: CGFloat { current.navigationBarLargeHeight }
     package static var navigationBarInlineHeight: CGFloat { current.navigationBarInlineHeight }
-    package static var navigationBarWindowTop: CGFloat? { current.navigationBarWindowTop }
     package static var navigationLargeTitleTop: CGFloat { current.navigationLargeTitleTop }
     package static var navigationTitleInset: CGFloat { current.navigationTitleInset }
     package static var navigationLargeTitleCollapse: CGFloat { current.navigationLargeTitleCollapse }
@@ -682,7 +700,12 @@ extension PlatformMetrics {
     package static var navigationBarItemHeight: CGFloat { current.navigationBarItemHeight }
     package static var navigationBarItemInset: CGFloat { current.navigationBarItemInset }
     package static var navigationBarItemPadding: CGFloat { current.navigationBarItemPadding }
+    package static var navigationBarIconPadding: CGFloat { current.navigationBarIconPadding }
     package static var navigationBarItemSpacing: CGFloat { current.navigationBarItemSpacing }
+    package static var navigationBarGlassOutset: CGFloat { current.navigationBarGlassOutset }
+    package static var navigationBarImageScale: Image.Scale { current.navigationBarImageScale }
+    package static var navigationBarGlassRimAlpha: Double { current.navigationBarGlassRimAlpha }
+    package static var disabledBarItemLabelOpacity: Double { current.disabledBarItemLabelOpacity }
     package static var sheetNavigationBarTopInset: CGFloat { current.sheetNavigationBarTopInset }
     package static var navigationBackButtonInset: CGFloat { current.navigationBackButtonInset }
     package static var navigationBackButtonDiameter: CGFloat { current.navigationBackButtonDiameter }
@@ -698,6 +721,7 @@ extension PlatformMetrics {
     package static var searchBandHeight: CGFloat { current.searchBandHeight }
     package static var searchPresentedBandHeight: CGFloat { current.searchPresentedBandHeight }
     package static var searchPresentedTopInset: CGFloat { current.searchPresentedTopInset }
+    package static var searchShowsScopeBar: Bool { current.searchShowsScopeBar }
     package static var searchFieldHeight: CGFloat { current.searchFieldHeight }
     package static var searchFieldInset: CGFloat { current.searchFieldInset }
     package static var searchPresentedFieldInset: CGFloat { current.searchPresentedFieldInset }
@@ -705,6 +729,9 @@ extension PlatformMetrics {
     package static var searchPresentedFieldTop: CGFloat { current.searchPresentedFieldTop }
     package static var searchFieldFill: RGBA { current.searchFieldFill }
     package static var searchFieldShadowAlpha: Double { current.searchFieldShadowAlpha }
+    package static var searchFieldRimAlpha: Double { current.searchFieldRimAlpha }
+    package static var searchMagnifierIsPrimary: Bool { current.searchMagnifierIsPrimary }
+    package static var searchPromptIsSecondary: Bool { current.searchPromptIsSecondary }
     package static var searchFieldShadowRadius: CGFloat { current.searchFieldShadowRadius }
     package static var searchFieldShadowOffset: CGFloat { current.searchFieldShadowOffset }
     package static var searchMagnifierInset: CGFloat { current.searchMagnifierInset }

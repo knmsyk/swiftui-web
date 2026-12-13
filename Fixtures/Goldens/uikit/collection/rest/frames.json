@@ -67,19 +67,19 @@
           "height" : 20,
           "width" : 20,
           "x" : 92,
-          "y" : 102
+          "y" : 55
         },
         "badge1" : {
           "height" : 20,
           "width" : 20,
           "x" : 191,
-          "y" : 102
+          "y" : 55
         },
         "badge2" : {
           "height" : 20,
           "width" : 20,
           "x" : 290,
-          "y" : 102
+          "y" : 55
         },
         "collection" : {
           "height" : 400,
@@ -97,25 +97,25 @@
           "height" : 70,
           "width" : 288,
           "x" : 16,
-          "y" : 18
+          "y" : -29
         },
         "row0" : {
           "height" : 44,
           "width" : 288,
           "x" : 16,
-          "y" : 214
+          "y" : 167
         },
         "square0" : {
           "height" : 90,
           "width" : 90,
           "x" : 16,
-          "y" : 108
+          "y" : 61
         },
         "square2" : {
           "height" : 90,
           "width" : 90,
           "x" : 214,
-          "y" : 108
+          "y" : 61
         }
       },
       "name" : "scroll"

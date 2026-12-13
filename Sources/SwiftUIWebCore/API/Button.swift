@@ -71,7 +71,8 @@ public struct Button<Label: View>: View {
                 .layoutValue(key: _ButtonRoleKey.self, value: role)
         } else {
             let configuration = ButtonStyleConfiguration(
-                label: ButtonStyleConfiguration.Label(AnyView(label)), isPressed: isPressed, role: role)
+                label: ButtonStyleConfiguration.Label(AnyView(label)), isPressed: isPressed, role: role,
+                _labelIsIcon: label is any _IconLikeLabel)
             // The role travels as a layout value for layouts that order or hide actions by it (iOS alerts).
             _ButtonHost(action: action, isPressed: $isPressed, label: AnyView(style.makeBodyErased(configuration)))
                 .layoutValue(key: _ButtonRoleKey.self, value: role)
@@ -182,7 +183,25 @@ public struct ButtonStyleConfiguration {
     public let label: Label
     public let isPressed: Bool
     public let role: ButtonRole?
+    /// The label is a symbol (an `Image`, or a `Label`, which an iOS bar shows as its icon):
+    /// bar styles pad it less than a title.
+    package var _labelIsIcon = false
+
+    package init(label: Label, isPressed: Bool, role: ButtonRole?, _labelIsIcon: Bool = false) {
+        self.label = label
+        self.isPressed = isPressed
+        self.role = role
+        self._labelIsIcon = _labelIsIcon
+    }
 }
+
+/// Labels that an iOS bar item shows as a symbol alone.
+package protocol _IconLikeLabel {}
+extension Image: _IconLikeLabel {}
+extension Label: _IconLikeLabel {}
+extension ModifiedContent: _IconLikeLabel where Content: _IconLikeLabel {}
+extension Group: _IconLikeLabel where Content: _IconLikeLabel {}
+extension _ConditionalContent: _IconLikeLabel where TrueContent: _IconLikeLabel, FalseContent: _IconLikeLabel {}
 
 /// A type that applies standard interaction behavior and a custom appearance to all buttons
 /// within a view hierarchy.

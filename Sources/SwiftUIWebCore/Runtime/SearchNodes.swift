@@ -416,7 +416,7 @@ struct _IOSSearchBarView: View {
         HStack(spacing: 0) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: PlatformMetrics.searchMagnifierSize))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(PlatformMetrics.searchMagnifierIsPrimary ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                 .frame(width: PlatformMetrics.searchTextInset - PlatformMetrics.searchMagnifierInset, alignment: .leading)
             if let tokens = source.tokens, tokens.count() > 0 {
                 HStack(spacing: PlatformMetrics.searchTokenGap) {
@@ -429,6 +429,7 @@ struct _IOSSearchBarView: View {
             TextField(source.prompt ?? StringCatalogs.systemWord("Search"), text: source.text)
                 .textFieldStyle(.plain)
                 .font(.body)
+                .environment(\._searchFieldPrompt, true)
                 .focused($focused)
                 .frame(height: PlatformMetrics.searchTextLineHeight, alignment: .top)
             if presented && !text.isEmpty {
@@ -450,6 +451,7 @@ struct _IOSSearchBarView: View {
         .background(Capsule().fill(Color(PlatformMetrics.searchFieldFill))
             .shadow(color: Color.black.opacity(PlatformMetrics.searchFieldShadowAlpha),
                     radius: PlatformMetrics.searchFieldShadowRadius, y: PlatformMetrics.searchFieldShadowOffset))
+        .overlay(Capsule().strokeBorder(Color.black.opacity(PlatformMetrics.searchFieldRimAlpha), lineWidth: 0.5))
     }
 
     private func cancel() {
@@ -509,5 +511,16 @@ extension Color {
     /// A measured colour as a view colour.
     package init(_ rgba: RGBA) {
         self.init(red: rgba.red, green: rgba.green, blue: rgba.blue, opacity: rgba.alpha)
+    }
+}
+
+package struct SearchFieldPromptKey: EnvironmentKey {
+    package static let defaultValue = false
+}
+extension EnvironmentValues {
+    /// Inside a `searchable` field: its prompt takes `PlatformMetrics.searchPromptColor` when set.
+    package var _searchFieldPrompt: Bool {
+        get { self[SearchFieldPromptKey.self] }
+        set { self[SearchFieldPromptKey.self] = newValue }
     }
 }

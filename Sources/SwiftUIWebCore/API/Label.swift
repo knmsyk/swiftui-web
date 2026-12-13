@@ -175,12 +175,15 @@ package struct _LabelIconLayout: Equatable {
     package var tint: Color
     /// The image scale the icon takes (iOS list rows: large), or the environment's.
     package var scale: Image.Scale?
+    /// The icon overflows the row rather than growing it (iOS 27: a row is its title's line).
+    package var iconOverflows: Bool
 
-    package init(iconWidth: CGFloat, spacing: CGFloat, tint: Color, scale: Image.Scale? = nil) {
+    package init(iconWidth: CGFloat, spacing: CGFloat, tint: Color, scale: Image.Scale? = nil, iconOverflows: Bool = false) {
         self.iconWidth = iconWidth
         self.spacing = spacing
         self.tint = tint
         self.scale = scale
+        self.iconOverflows = iconOverflows
     }
 }
 
@@ -208,8 +211,10 @@ package struct _TitleAndIconLabel: View {
             HStack(alignment: ._iconCenter, spacing: iconLayout.spacing) {
                 if let scale = iconLayout.scale {
                     icon.imageScale(scale).foregroundStyle(iconLayout.tint).frame(width: iconLayout.iconWidth)
+                        .frame(height: iconLayout.iconOverflows ? 0 : nil)
                 } else {
                     icon.foregroundStyle(iconLayout.tint).frame(width: iconLayout.iconWidth)
+                        .frame(height: iconLayout.iconOverflows ? 0 : nil)
                 }
                 _IconAlignedTitle(content: configuration.title)
             }

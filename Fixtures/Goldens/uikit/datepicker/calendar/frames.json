@@ -2,7 +2,7 @@
   "fixture" : "uikit\/datepicker\/calendar",
   "frames" : {
     "calendar" : {
-      "height" : 288,
+      "height" : 287.66666666666663,
       "width" : 280,
       "x" : 0,
       "y" : 8

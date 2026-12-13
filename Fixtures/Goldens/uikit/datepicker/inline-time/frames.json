@@ -2,7 +2,7 @@
   "fixture" : "uikit\/datepicker\/inline-time",
   "frames" : {
     "inlineTime" : {
-      "height" : 373.5,
+      "height" : 366,
       "width" : 320,
       "x" : 0,
       "y" : 8

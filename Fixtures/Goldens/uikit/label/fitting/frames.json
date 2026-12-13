@@ -2,14 +2,14 @@
   "fixture" : "uikit\/label\/fitting",
   "frames" : {
     "attributed" : {
-      "height" : 29,
+      "height" : 28.666666666666657,
       "width" : 142,
       "x" : 16,
       "y" : 136
     },
     "fitted" : {
       "height" : 24,
-      "width" : 150.5,
+      "width" : 150.33333333333334,
       "x" : 16,
       "y" : 190
     },

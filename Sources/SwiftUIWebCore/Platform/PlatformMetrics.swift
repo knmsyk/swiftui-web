@@ -91,6 +91,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var switchTrackOff = 25.0 / 255
     /// Disabled control labels keep 30 % of their alpha (66/216 for the primary label colour).
     package var disabledLabelOpacity = 0.3
+    package var disabledBarItemOpacity = 1.0                       // a disabled iOS bar item's pill (iOS 27: not faded)
 
     // TextField (macOS 26.2: fixtures textfield/basic, textfield/styles; pixels sampled, Docs/elements/TextField.md)
     package var textFieldHeight: CGFloat = 24
@@ -318,22 +319,30 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var dialogButtonFillAlpha = 16.0 / 255                // (230) over the panel's 245
     package var tabBarAtBottom = false                            // iOS: the floating capsule at the window's bottom
     package var tabBarContentBottomInset: CGFloat = 83            // iOS: the content area ends 83 above the window's bottom
-    package var tabBarCapsuleSideInset: CGFloat = 52.5
-    package var tabBarCapsuleBottomInset: CGFloat = 23
-    package var tabBarCapsuleHeight: CGFloat = 58
+    // iOS 27 (iPhone 17e: ios/tabs/basic, ios/tabs/badges): the capsule fits its tabs, 86 pt
+    // slots and 8.5 at each end (275 for three), up to 20.5 from the window's sides, where five
+    // share the width less 14.25 at each end; 62 tall, 21 above the window's bottom.
+    package var tabBarCapsuleMinSideInset: CGFloat = 20.5
+    package var tabBarSlotWidth: CGFloat = 86
+    package var tabBarSlotPadding: CGFloat = 8.5
+    package var tabBarCrowdedPadding: CGFloat = 14.25
+    package var tabBarCrowdedLabelPadding: CGFloat = 9.5      // iOS 27: a crowded bar's long label keeps this much each side
+    package var tabPillLabelPadding: CGFloat = 20            // iOS 27: the pill reaches this far past a long label
+    package var tabBarCapsuleBottomInset: CGFloat = 21
+    package var tabBarCapsuleHeight: CGFloat = 62
     /// The capsule's tint over its blurred ground: white at 31 % (251 over white;
     /// ios/representable/hostingsafearea-tabs over yellow). The glass's refraction is not drawn.
     package var tabBarCapsuleFill: RGBA = RGBA(red: 1, green: 1, blue: 1, alpha: 0.31)
     /// The blur under the capsule (2026-10-09: the UIKit platters' glass, Docs/elements/UIKit/UIView.md).
     package var tabBarGlassSigma: CGFloat = 20
-    package var tabBarInnerPadding: CGFloat = 5.625               // the slots share the capsule's width less this at each end
-    package var tabPillSize: CGSize = CGSize(width: 93.5, height: 53.5)   // the selected tab's pill, 2 below the capsule's top
-    package var tabPillTop: CGFloat = 2
+    package var tabPillSize: CGSize = CGSize(width: 93.5, height: 57.5)   // the selected tab's pill, 2.25 below the capsule's top
+    package var tabPillSlotExtra: CGFloat = 18.5                  // in narrow slots the pill is the slot and this (80 for 61.5 pt slots)
+    package var tabPillTop: CGFloat = 2.25
     package var tabPillAlpha = 22.0 / 255                         // (233) over the capsule's 252
     package var tabIconSize: CGFloat = 24                         // the symbol's point size (a house is 26.5 × 23.5)
-    package var tabIconTop: CGFloat = 7.5                         // from the pill's top
+    package var tabIconTop: CGFloat = 9                           // from the pill's top
     package var tabLabelSize: CGFloat = 10
-    package var tabLabelBaseline: CGFloat = 44                    // from the pill's top
+    package var tabLabelBaseline: CGFloat = 48                    // from the pill's top
     package var datePills = false                                 // iOS: the compact picker's values sit in tinted pills
     package var datePillPadding: CGFloat = 13.5                   // each side of the text
     package var datePillCornerRadius: CGFloat = 8
@@ -447,6 +456,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var spinnerInnerRadius: CGFloat = 6.5                     // approximate: the spinner animates
     package var spinnerOuterRadius: CGFloat = 14
     package var spinnerSpokeWidth: CGFloat = 3
+    package var spinnerTakesTint = false                               // iOS: `.tint` colours the spinner
     package var spinnerMaxAlpha = 53.0 / 255
     package var spinnerMinAlpha = 17.0 / 255
 
@@ -644,6 +654,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     // 26.2 floated a white 140 pt panel inset 8 with 7.5 pt corners)
     package var sidebarDefaultWidth: CGFloat = 144                // the sidebar column, from the window's edge
     package var splitContentDefaultWidth: CGFloat = 200
+    package var splitColumnTakesIdeal = false                     // macOS 27 clamps the default; iPadOS 27 takes the ideal
     package var sidebarInset: CGFloat = 0
     package var sidebarCornerRadius: CGFloat = 0
     package var sidebarPanelColor = RGBA(red: 251.0 / 255, green: 251.0 / 255, blue: 251.0 / 255, alpha: 1)   // the sidebar's fill (dark unverified)
@@ -655,6 +666,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
 
     // ContentUnavailableView (macOS 26.2: fixture unavailable/basic, Docs/elements/ContentUnavailableView.md)
     package var unavailableSpacing: CGFloat = 12
+    package var unavailableTitleIsPrimary = false
     package var unavailableTopPadding: CGFloat = 20
     /// macOS 27 / iOS (unavailable/corners, probed 2026-10-11): the symbol's size (36 pt: the
     /// tray is 50 × 37.5 against Apple's 50.5 × 36.5) and its gap to the title; the description
@@ -665,6 +677,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var unavailableIconGap: CGFloat = 24
     package var unavailableDescriptionGap: CGFloat = 6
     package var unavailableDescriptionBottom: CGFloat = 12
+    package var unavailableDescriptionInset: CGFloat = 0     // iOS 27: the description's side insets
     package var unavailableActionsGap: CGFloat = 6
     package var unavailableBottomPadding: CGFloat = 26
     package var unavailableActionsBottomPadding: CGFloat = 20
@@ -801,6 +814,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var listGroupedMargin: CGFloat = 16                        // the card's inset from the list's edges
     package var listGroupedContentInset: CGFloat = 16                  // a row's content inside the card
     package var listGroupedCornerRadius: CGFloat = 26
+    package var listLabelIconOverflows = false                         // a label row's icon overflows the row instead of growing it
     package var listGroupedRowHeight: CGFloat = 56                     // minimum; else content + 2 × padding
     package var listGroupedRowPadding: CGFloat = 15
     package var listGroupedTopInset: CGFloat = 35                      // above a first card without a header
@@ -819,6 +833,15 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var listGroupedCompactHeaderTop: CGFloat = 16              // and a header's text 16 below the previous card (27.5 by default)
     package var listPlainHeaderTop: CGFloat = 32
     package var listPlainContentInset: CGFloat = 16
+    // An iPad's sidebar list (iPadOS 27, iPad A16: ipad/splitview/basic)
+    package var listSidebarMargin: CGFloat = 16                        // the selection pill's inset from the column's edges
+    package var listSidebarContentInset: CGFloat = 16                  // the row content 32 pt in
+    package var listSidebarHeaderPadding: CGFloat = 11.75              // a 44 pt header block: 11.75 + text + 11.75
+    package var listSidebarHeaderTop: CGFloat = 21.75                  // 10 pt between sections, then the header's padding
+    package var listSidebarSelectionFill = RGBA(r: 55, g: 127, b: 238) // the selected row's pill
+    package var listSidebarLabelIconSpacing: CGFloat = 10              // iPad sidebar: the title 34 after the icon slot's start (24 + 10)
+    package var listGroupedRegularMargin: CGFloat = 20                 // iOS, regular width: the cards' inset from the column's sides
+    package var listEmptyShowsWindow = false                           // iOS 27: a grouped list without rows has no ground of its own
     package var listLinkChevronSize = CGSize(width: 7, height: 12)
     package var listLinkChevronTrailing: CGFloat = 2
     /// The space a link row keeps for its chevron: its width and the 13 pt before it.
@@ -826,7 +849,6 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var listLinkChevronAlpha = 0.3
     package var navigationBarLargeHeight: CGFloat = 117
     package var navigationBarInlineHeight: CGFloat = 64
-    package var navigationBarWindowTop: CGFloat? = nil                 // where a window's bar band starts below its top (nil: 20, the heights' own status band)
     package var navigationLargeTitleTop: CGFloat = 65.5
     package var navigationTitleInset: CGFloat = 20
     package var navigationLargeTitleCollapse: CGFloat = 53             // the large title's own height: scrolled past it, the bar is the inline one (ios/nav/scroll)
@@ -840,7 +862,12 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var navigationBarItemHeight: CGFloat = 36
     package var navigationBarItemInset: CGFloat = 20
     package var navigationBarItemPadding: CGFloat = 12
+    package var navigationBarIconPadding: CGFloat = 12                 // a symbol's padding (iOS 27: 6, a 24 pt ellipsis in a 36 pt item)
     package var navigationBarItemSpacing: CGFloat = 8                  // between two pills of a group (unmeasured)
+    package var navigationBarGlassOutset: CGFloat = 0                  // the glass capsule's reach past the item's frame
+    package var navigationBarImageScale: Image.Scale = .medium         // bar items' symbols (iOS 27: large, a 24 x 8.33 ellipsis)
+    package var navigationBarGlassRimAlpha = 0.06                      // its hairline rim
+    package var disabledBarItemLabelOpacity = 0.3                      // a disabled bar item's label
     // A navigation stack inside a sheet (ios/sheet/nav): its bar, title and items sit 5.5 lower
     // than at the window's top (the row under an inline untitled bar at 104.5 from the card's
     // top, under the large title at 122; 99 and 116.5 at the window's top).
@@ -864,6 +891,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var searchBandHeight: CGFloat = 76                                // the band the field takes at rest
     package var searchPresentedBandHeight: CGFloat = 60                       // while presented (the capture has no keyboard)
     package var searchPresentedTopInset: CGFloat = 10                         // the content's top while the bar hides
+    package var searchShowsScopeBar = true                                    // the scope bar's band under the status bar while presented
     package var searchFieldHeight: CGFloat = 46
     package var searchFieldInset: CGFloat = 28                                // from the window's sides at rest
     package var searchPresentedFieldInset: CGFloat = 12
@@ -871,6 +899,9 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var searchPresentedFieldTop: CGFloat = 0.5
     package var searchFieldFill = RGBA(r: 252, g: 253, b: 255, a: 0.8)        // (250, 251, 254) over the grey ground, 252 over white
     package var searchFieldShadowAlpha = 0.08
+    package var searchFieldRimAlpha = 0.0                                     // a hairline rim round the capsule (iOS 27)
+    package var searchMagnifierIsPrimary = false                              // iOS 27: the magnifier in the label colour
+    package var searchPromptIsSecondary = false                               // iOS 27: the prompt in the secondary label colour
     package var searchFieldShadowRadius: CGFloat = 8
     package var searchFieldShadowOffset: CGFloat = 4
     package var searchMagnifierInset: CGFloat = 20                            // the magnifier's left edge from the capsule's

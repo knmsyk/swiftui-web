@@ -8,34 +8,34 @@
       "y" : 0
     },
     "header-Library" : {
-      "height" : 52,
+      "height" : 44,
       "width" : 288,
       "x" : 16,
       "y" : 0
     },
     "header-Tags" : {
-      "height" : 52,
+      "height" : 44,
       "width" : 288,
       "x" : 16,
-      "y" : 218
+      "y" : 186
     },
     "row-Favourites" : {
-      "height" : 52,
+      "height" : 44,
       "width" : 288,
       "x" : 16,
-      "y" : 156
+      "y" : 132
     },
     "row-Recents" : {
-      "height" : 52,
+      "height" : 44,
       "width" : 288,
       "x" : 16,
-      "y" : 52
+      "y" : 44
     },
     "row-Shared" : {
-      "height" : 52,
+      "height" : 44,
       "width" : 288,
       "x" : 16,
-      "y" : 104
+      "y" : 88
     }
   },
   "size" : {

@@ -15,11 +15,14 @@ private var nextListIdentifier = 4_000_000
 @MainActor
 package protocol _ListGroundProviding: AnyObject {
     var _groundColor: Color? { get }
+    /// Whether the list laid out any rows (an empty iOS grouped list shows the window instead of its ground).
+    var _hasRows: Bool { get }
 }
 
 @MainActor
 package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Content>>, _Interactive, _KeyHandling, _ListGroundProviding, _DropTarget, _FrameSubscriber, _SwipeWheelReceiving {
-    package var _groundColor: Color? { profile.cards ? profile.background : nil }
+    package var _groundColor: Color? { profile.cards && (_hasRows || !PlatformMetrics.listEmptyShowsWindow) ? profile.background : nil }
+    package var _hasRows: Bool { elements.contains { $0.kind == .row } }
     package private(set) var child: TypedNode<Content>!
     private let identifier: Int
 
@@ -63,8 +66,9 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
         if let color = profile.rowForeground { environment.foregroundColor = color }
         environment._sectionStyling = _SectionStyling(font: profile.headerFont ?? .subheadline.weight(.semibold), foreground: .secondary, footerFont: profile.footerFont)
         let metrics = environment.platformProfile.metrics   // read explicitly: updates run outside a profile selection
-        environment._labelIconLayout = _LabelIconLayout(iconWidth: metrics.listLabelIconWidth, spacing: metrics.listLabelIconSpacing,
-                                                        tint: .accentColor, scale: metrics.listLabelIconScale)
+        environment._labelIconLayout = _LabelIconLayout(iconWidth: metrics.listLabelIconWidth, spacing: profile.labelIconSpacing ?? metrics.listLabelIconSpacing,
+                                                        tint: .accentColor, scale: metrics.listLabelIconScale,
+                                                        iconOverflows: metrics.listLabelIconOverflows)
         environment._inListRow = true
         return environment
     }
@@ -440,8 +444,17 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
             if element.kind == .row, let background = backgrounds[ObjectIdentifier(element.node)] {
                 for layer in background.layoutChildren { layer.paint(into: &list, context: context.child(at: layer.presentedFrame)) }
             }
-            let focusedSelection = selected[index] && PlatformMetrics.listSelectionFill == nil && isFocusedInKeyWindow
-            if selected[index] {
+            // A row with its own `listRowBackground` shows that instead of the sidebar's pill.
+            let ownBackground = backgrounds[ObjectIdentifier(element.node)] != nil
+            let pillSelection = selected[index] && profile.selectionPill != nil
+            let focusedSelection = selected[index] && (pillSelection ? !ownBackground : PlatformMetrics.listSelectionFill == nil && isFocusedInKeyWindow)
+            if pillSelection {
+                if !ownBackground, let pill = profile.selectionPill {
+                    // An iPad sidebar's selected row: a capsule across the row, inset by the margin.
+                    let cell = CGRect(x: profile.margin, y: element.frame.minY, width: max(0, frame.width - 2 * profile.margin), height: element.frame.height)
+                    list.append(.fillRRect(context.absoluteRect(cell), cornerRadius: cell.height / 2, pill))
+                }
+            } else if selected[index] {
                 let cell = context.absoluteRect(element.frame.insetBy(dx: PlatformMetrics.listSelectionInset, dy: 0))
                 // A focused list in a key window shows its selection in the system's selected
                 // content colour with white text (measured); elsewhere the grey band; iOS fills
@@ -1199,5 +1212,39 @@ extension ListContentNode: _ListRowIdentifying {
         })
         guard let hit = elements.first(where: { $0.kind == .row && $0.frame.contains(point) }), let id = hit.id else { return [] }
         return selected.contains(id) ? selected : [id]
+    }
+}
+
+/// A list's ground behind its scroll view: the profile's colour, left out while a list that
+/// `hidesWhenEmpty` has no rows (iOS 27: an empty inset grouped list shows the white window,
+/// ios/search/empty-list).
+public struct _ListGround: View {
+    package let color: Color
+    package let hidesWhenEmpty: Bool
+    public typealias Body = Never
+    public static func _makeNode(_ context: _NodeContext<_ListGround>) -> TypedNode<_ListGround> {
+        ListGroundNode(context)
+    }
+}
+
+@MainActor
+package final class ListGroundNode: LeafNode<_ListGround> {
+    override package func computeSizeThatFits(_ proposal: ProposedViewSize) -> CGSize {
+        CGSize(width: proposal.width ?? 0, height: proposal.height ?? 0)
+    }
+
+    private var listHasRows: Bool {
+        var node: ViewNode? = parent
+        for _ in 0..<4 {
+            guard let current = node else { break }
+            if let list = current.descendants(where: { $0 is any _ListGroundProviding }).first as? any _ListGroundProviding { return list._hasRows }
+            node = current.parent
+        }
+        return true
+    }
+
+    override package func paintSelf(into list: inout DisplayList, context: PaintContext) {
+        if view.hidesWhenEmpty, !listHasRows { return }
+        list.append(.fillRect(absoluteBounds(context), view.color.resolve(in: environment)))
     }
 }

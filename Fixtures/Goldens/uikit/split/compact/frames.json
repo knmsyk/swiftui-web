@@ -2,10 +2,10 @@
   "fixture" : "uikit\/split\/compact",
   "frames" : {
     "compact" : {
-      "height" : 20.5,
-      "width" : 70,
+      "height" : 20.333333333333329,
+      "width" : 69.666666666666671,
       "x" : 16,
-      "y" : 16
+      "y" : 15.999999999999998
     },
     "split" : {
       "height" : 480,
@@ -22,10 +22,10 @@
     {
       "frames" : {
         "compact" : {
-          "height" : 20.5,
-          "width" : 70,
+          "height" : 20.333333333333329,
+          "width" : 69.666666666666671,
           "x" : 16,
-          "y" : 16
+          "y" : 15.999999999999998
         },
         "split" : {
           "height" : 480,

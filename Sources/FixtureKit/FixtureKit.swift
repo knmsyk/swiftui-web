@@ -158,6 +158,16 @@ public final class FixtureRunner {
     private let instance: FixtureInstance
     private let collector = FrameCollector()
 
+    /// The display scale an iOS fixture lays out at: its goldens' device (the iPhone 17e is 3x).
+    public static let iOSDisplayScale: CGFloat = 3
+    /// Its status band, which a navigation bar at the window's top sits under.
+    public static let iPhoneStatusBand: CGFloat = 47
+    public static let iPhoneNavigationBarTop: CGFloat = 37
+    /// `ipad/` fixtures are the iPad A16's (iPadOS 27): 2x, regular in both directions.
+    public static let iPadDisplayScale: CGFloat = 2
+    /// The iPad's home indicator band: the columns end 20 pt above the window's bottom.
+    public static let iPadBottomInset: CGFloat = 20
+
     public init(_ fixture: Fixture, textEngine: (any TextEngine)? = nil, assets: AssetCatalog = .empty) {
         self.fixture = fixture
         var environment = EnvironmentValues()
@@ -165,14 +175,27 @@ public final class FixtureRunner {
         environment.locale = Locale(identifier: "en_US")
         environment.colorScheme = fixture.colorScheme
         environment.platformProfile = fixture.platform == .iOS ? .iOS : .macOS
+        let iPad = fixture.name.hasPrefix("ipad/")
+        if iPad {
+            environment.horizontalSizeClass = .regular
+            environment.verticalSizeClass = .regular
+        }
         runtime = Runtime(environment: environment)
+        if fixture.platform == .iOS { runtime.hostDisplayScale = iPad ? Self.iPadDisplayScale : Self.iOSDisplayScale }
+        // The iPhone's fixture windows reach its status band; the iPad's do not.
+        if fixture.platform == .iOS, !iPad {
+            runtime.windowStatusBand = Self.iPhoneStatusBand
+            runtime.windowNavigationBarTop = Self.iPhoneNavigationBarTop
+        }
+        if iPad { runtime.safeAreaInsets.bottom = Self.iPadBottomInset }
         if let textEngine { runtime.textEngine = textEngine }
         runtime.assetCatalog = assets
         instance = fixture.instantiate()
         let collector = collector
+        // An iPad fixture is the whole window: its view fills it, reaching under the safe area.
+        let content = iPad ? AnyView(instance.view) : AnyView(instance.view.frame(width: fixture.size.width, height: fixture.size.height))
         runtime.mount(
-            instance.view
-                .frame(width: fixture.size.width, height: fixture.size.height)
+            content
                 .coordinateSpace(name: fixtureRootSpace)
                 .onPreferenceChange(ProbeKey.self) { collector.frames = $0 })
     }

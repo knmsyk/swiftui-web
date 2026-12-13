@@ -2,22 +2,22 @@
   "fixture" : "uikit\/table\/grouped",
   "frames" : {
     "row0" : {
-      "height" : 56,
+      "height" : 52,
       "width" : 288,
       "x" : 16,
-      "y" : 55.5
+      "y" : 55.333332061767578
     },
     "row1" : {
-      "height" : 56,
+      "height" : 52,
       "width" : 288,
       "x" : 16,
-      "y" : 111.5
+      "y" : 107.33333206176758
     },
     "row2" : {
-      "height" : 56,
+      "height" : 52,
       "width" : 288,
       "x" : 16,
-      "y" : 235.5
+      "y" : 227.33333015441895
     },
     "table" : {
       "height" : 400,

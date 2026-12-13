@@ -22,6 +22,11 @@
 @_exported import SwiftDataHost
 import SwiftUIWebCore
 import WebCombine
+#if canImport(Glibc)
+import Glibc
+#elseif canImport(Darwin)
+import Darwin
+#endif
 
 // MARK: - The macros (SwiftDataMacros)
 
@@ -878,13 +883,23 @@ public final class _ModelStore: @unchecked Sendable {
     /// The contexts over this store (weakly): a save in one reaches the others' observers,
     /// and a fetch in one adopts rows another saved.
     private var contexts: [_WeakContext] = []
+    /// Contexts made on other threads (a model actor's, a detached task's) share the store:
+    /// one at a time, re-entrant for a save that reaches the other contexts.
+    private let lock = _StoreLock()
     final class _WeakContext { weak var context: ModelContext?; init(_ context: ModelContext) { self.context = context } }
-    func attach(_ context: ModelContext) { contexts.append(_WeakContext(context)); contexts.removeAll { $0.context == nil } }
-    func didSave(by saver: ModelContext) { for entry in contexts { entry.context?.storeDidSave(by: saver) } }
+    func attach(_ context: ModelContext) {
+        lock.lock(); defer { lock.unlock() }
+        contexts.append(_WeakContext(context)); contexts.removeAll { $0.context == nil }
+    }
+    func didSave(by saver: ModelContext) {
+        lock.lock(); defer { lock.unlock() }
+        for entry in contexts { entry.context?.storeDidSave(by: saver) }
+    }
 
     /// Rows another context saved that `context` does not hold yet: made and adopted, their
     /// relationships resolved (what one context's `@Query` sees after a model actor's save).
     func sync(into context: ModelContext) {
+        lock.lock(); defer { lock.unlock() }
         guard context.syncedGeneration != generation else { return }
         context.syncedGeneration = generation
         let ordered = rows.keys.sorted { ($0.entityName, $0.number) < ($1.entityName, $1.number) }
@@ -944,22 +959,26 @@ public final class _ModelStore: @unchecked Sendable {
     }
 
     func nextIdentifier(for entity: String) -> PersistentIdentifier {
+        lock.lock(); defer { lock.unlock() }
         let number = (counters[entity] ?? 0) + 1
         counters[entity] = number
         return PersistentIdentifier(entityName: entity, number: number, store: name)
     }
 
     func put(_ model: any PersistentModel) {
+        lock.lock(); defer { lock.unlock() }
         var values: [String: _StoredValue] = [:]
         for property in type(of: model)._persistedProperties { values[property.name] = property.read(model) }
         if rows[model._storage.identifier] != values { rows[model._storage.identifier] = values; generation += 1 }
     }
 
     func remove(_ identifier: PersistentIdentifier) {
+        lock.lock(); defer { lock.unlock() }
         if rows.removeValue(forKey: identifier) != nil { generation += 1 }
     }
 
     func eraseAll() throws {
+        lock.lock(); defer { lock.unlock() }
         rows.removeAll(); counters.removeAll()
         generation += 1
         try flush()
@@ -968,6 +987,7 @@ public final class _ModelStore: @unchecked Sendable {
     /// Writes the rows through the host; a refused write (no storage left, a browser that
     /// blocks it) is the save's error.
     func flush() throws {
+        lock.lock(); defer { lock.unlock() }
         guard !inMemory, let host = Host.store else { return }
         do { try host.save(name, _StoreCodec.encode(rows: rows, counters: counters, version: schema.version.description)) }
         catch { throw SwiftDataError.saveFailed(name, reason: "\(error)") }
@@ -975,6 +995,7 @@ public final class _ModelStore: @unchecked Sendable {
 
     /// Rebuilds the models in `context`: attributes first, then relationships by identifier.
     func load(into context: ModelContext) {
+        lock.lock(); defer { lock.unlock() }
         guard !rows.isEmpty else { return }
         var made: [PersistentIdentifier: any PersistentModel] = [:]
         let ordered = rows.keys.sorted { ($0.entityName, $0.number) < ($1.entityName, $1.number) }
@@ -1293,4 +1314,26 @@ final class _QueryBox<Element: PersistentModel>: WebCombine.ObservableObject {
         stop = { end() }
     }
     deinit { stop?() }
+}
+
+
+/// A re-entrant lock where the platform has threads; nothing where it has one (the browser).
+final class _StoreLock: @unchecked Sendable {
+#if canImport(Glibc) || canImport(Darwin)
+    private let mutex: UnsafeMutablePointer<pthread_mutex_t> = {
+        let mutex = UnsafeMutablePointer<pthread_mutex_t>.allocate(capacity: 1)
+        var attributes = pthread_mutexattr_t()
+        pthread_mutexattr_init(&attributes)
+        pthread_mutexattr_settype(&attributes, Int32(PTHREAD_MUTEX_RECURSIVE))
+        pthread_mutex_init(mutex, &attributes)
+        pthread_mutexattr_destroy(&attributes)
+        return mutex
+    }()
+    deinit { pthread_mutex_destroy(mutex); mutex.deallocate() }
+    func lock() { pthread_mutex_lock(mutex) }
+    func unlock() { pthread_mutex_unlock(mutex) }
+#else
+    func lock() {}
+    func unlock() {}
+#endif
 }

@@ -78,5 +78,35 @@ public enum IOSSearchFixtures {
         .probe("nav")
     }.platform(.iOS).capturesWindow()
 
-    public static let all: [Fixture] = [basic, active, tokens]
+    /// An empty searchable list with an overlaid unavailable view and toolbar buttons, one of
+    /// them disabled: the list's ground when it has no rows, the overlay's place, the bar
+    /// buttons' look and the field at the bottom.
+    public static let emptyList = Fixture("ios/search/empty-list", size: phone) {
+        NavigationStack {
+            List {
+                ForEach([String](), id: \.self) { Text($0) }
+            }
+            .overlay {
+                ContentUnavailableView {
+                    Label { Text("No Items").probe("title") } icon: { Image(systemName: "tray").probe("icon") }
+                } description: {
+                    Text("Add an item or search for one to see it here.").probe("description")
+                }
+            }
+            .probe("list")
+            .navigationTitle("Items")
+            .searchable(text: .constant(""), prompt: "Find items")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Edit") {}.disabled(true).probe("edit")
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Menu { Button("Add") {} } label: { Image(systemName: "ellipsis").probe("more") }
+                }
+            }
+        }
+        .probe("nav")
+    }.platform(.iOS).capturesWindow()
+
+    public static let all: [Fixture] = [basic, active, tokens, emptyList]
 }

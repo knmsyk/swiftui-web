@@ -495,6 +495,7 @@ struct _IOSBarItemsView: View {
                 .environment(\._iOSBarItem, true)
                 .buttonStyle(_IOSBarButtonStyle(prominent: entry.element.placement.isProminentOnIOS))
                 .font(.body)
+                .imageScale(PlatformMetrics.navigationBarImageScale)
                 .fixedSize(horizontal: true, vertical: false)
                 .modifier(_ToolbarItemEnvironment(captured: entry.element.environment))
         }
@@ -524,7 +525,7 @@ struct _IOSBarItemsView: View {
 struct _IOSBarButtonStyle: ButtonStyle {
     let prominent: Bool
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.modifier(_IOSBarPill(prominent: prominent, isPressed: configuration.isPressed))
+        configuration.label.modifier(_IOSBarPill(prominent: prominent, isPressed: configuration.isPressed, iconOnly: configuration._labelIsIcon))
     }
 }
 
@@ -532,21 +533,33 @@ struct _IOSBarButtonStyle: ButtonStyle {
 struct _IOSBarPill: ViewModifier {
     let prominent: Bool
     var isPressed = false
+    var iconOnly = false
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\._tint) private var tint
+
     func body(content: Content) -> some View {
         content
             .fontWeight(prominent ? .semibold : nil)
             // Bar items are drawn in the label colour; a confirmation action is prominent glass on iOS 26: white on the tint.
-            .foregroundStyle(prominent ? AnyShapeStyle(Color.white) : AnyShapeStyle(.primary))
-            .padding(.horizontal, PlatformMetrics.navigationBarItemPadding)
+            // A disabled item dims its label like other controls and fades the whole pill
+            // (iOS 27: the label about 11% black over white).
+            .foregroundStyle(prominent ? AnyShapeStyle(Color.white)
+                             : !isEnabled ? AnyShapeStyle(Color.primary.opacity(PlatformMetrics.disabledBarItemLabelOpacity))
+                             // An explicit `tint` colours the item (iOS 27 captures of a tinted app); otherwise the label colour.
+                             : tint.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.primary))
+            .padding(.horizontal, iconOnly ? PlatformMetrics.navigationBarIconPadding : PlatformMetrics.navigationBarItemPadding)
             .frame(minWidth: PlatformMetrics.navigationBarItemHeight, minHeight: PlatformMetrics.navigationBarItemHeight, maxHeight: PlatformMetrics.navigationBarItemHeight)
+            // The glass reaches `navigationBarGlassOutset` past the item's frame (iOS 27: a 36 pt
+            // item in a 44 pt capsule, ios/search/empty-list).
             .background(
                 Capsule()
                     .fill(prominent ? AnyShapeStyle(Color.accentColor.opacity(isPressed ? 0.7 : 1))
                                     : AnyShapeStyle(Color(.sRGB, white: 1, opacity: isPressed ? 0.3 : 0.45)))
                     .shadow(color: Color(.sRGB, white: 0, opacity: 0.08), radius: 4, y: 2)
+                    .overlay(Capsule().strokeBorder(Color(.sRGB, white: 0, opacity: PlatformMetrics.navigationBarGlassRimAlpha), lineWidth: 0.5))
+                    .padding(-PlatformMetrics.navigationBarGlassOutset)
             )
-            .overlay(Capsule().strokeBorder(Color(.sRGB, white: 0, opacity: 0.06), lineWidth: 0.5))
-            .opacity(isPressed ? 0.7 : 1)
+            .opacity(isPressed ? 0.7 : isEnabled ? 1 : PlatformMetrics.disabledBarItemOpacity)
     }
 }
 

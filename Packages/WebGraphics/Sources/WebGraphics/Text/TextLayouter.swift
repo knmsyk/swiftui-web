@@ -100,6 +100,31 @@ public struct TextLayouter {
         return best
     }
 
+    /// A line may break between two characters when either is Japanese or Chinese (kana,
+    /// ideographs, full-width forms), as UAX #14 allows for ideographic text, except before
+    /// closing punctuation, small kana and the prolonged sound mark and after opening
+    /// brackets (the strict kinsoku rules Apple's Japanese line breaking follows).
+    static func breaksBetween(_ before: Character, _ after: Character) -> Bool {
+        guard before != " ", after != " ", before != "\n", after != "\n" else { return false }
+        guard isIdeographic(before) || isIdeographic(after) else { return false }
+        if noBreakBefore.contains(after) || noBreakAfter.contains(before) { return false }
+        return true
+    }
+
+    public static func isIdeographic(_ character: Character) -> Bool {
+        guard let scalar = character.unicodeScalars.first else { return false }
+        switch scalar.value {
+        case 0x3000...0x303F, 0x3040...0x309F, 0x30A0...0x30FF, 0x31F0...0x31FF, 0x3400...0x4DBF,
+             0x4E00...0x9FFF, 0xF900...0xFAFF, 0xFF00...0xFFEF, 0x20000...0x2FFFF:
+            return true
+        default:
+            return false
+        }
+    }
+
+    private static let noBreakBefore: Set<Character> = Set("、。，．・：；？！ー―‐〜～」』）】〉》〕］｝〙〗’”ゝゞヽヾ々〻ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ.,:;?!)]}%")
+    private static let noBreakAfter: Set<Character> = Set("「『（【〈《〔［｛〘〖‘“([{")
+
     private func layoutBase(_ runs: [StyledRun], options: TextLayoutOptions, width maxWidth: CGFloat?) -> TextLayout {
         // The secondary text scale measures the scaled font plus its tracking after every
         // character; line metrics stay the base font's (`ResolvedFont.secondaryScaled`).
@@ -254,6 +279,7 @@ public struct TextLayouter {
 
         // Break the text into pieces (lines before vertical placement).
         var pieces: [Piece] = []
+        let wordStarts: Set<Int>? = options.japaneseWordBreaks && chars.contains(where: Self.isIdeographic) ? JapaneseWordBreaker.boundaries(chars) : nil
         if chars.isEmpty {
             pieces.append(Piece(lo: 0, hi: 0, width: 0, inkWidth: 0, fragments: [], runsShown: [0]))
         } else {
@@ -266,7 +292,7 @@ public struct TextLayouter {
                 var best: Int? = nil
                 while hi < chars.count {
                     hi += 1
-                    guard hi == chars.count || isSpace(chars[hi - 1]) else { continue }
+                    guard hi == chars.count || isSpace(chars[hi - 1]) || (Self.breaksBetween(chars[hi - 1], chars[hi]) && (wordStarts?.contains(hi) ?? true)) else { continue }
                     // Trailing spaces hang: only the drawn part has to fit.
                     if let maxWidth, half(raw(lo, inkEnd(lo, hi))) > maxWidth { break }
                     best = hi

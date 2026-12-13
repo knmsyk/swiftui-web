@@ -2,28 +2,28 @@
   "fixture" : "uikit\/table\/configured",
   "frames" : {
     "row0" : {
-      "height" : 57,
+      "height" : 53,
       "width" : 320,
       "x" : 0,
       "y" : 0
     },
     "row1" : {
-      "height" : 57,
+      "height" : 53,
       "width" : 320,
       "x" : 0,
-      "y" : 57
+      "y" : 53
     },
     "row2" : {
-      "height" : 76.5,
+      "height" : 69.333335876464844,
       "width" : 320,
       "x" : 0,
-      "y" : 114
+      "y" : 106
     },
     "row3" : {
-      "height" : 57,
+      "height" : 53,
       "width" : 320,
       "x" : 0,
-      "y" : 190.5
+      "y" : 175.33333587646484
     },
     "table" : {
       "height" : 300,

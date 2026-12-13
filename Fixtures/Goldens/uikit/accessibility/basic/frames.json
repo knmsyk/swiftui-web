@@ -98,8 +98,8 @@
       "y" : 210
     },
     "switch" : {
-      "height" : 30,
-      "width" : 68,
+      "height" : 28,
+      "width" : 63,
       "x" : 16,
       "y" : 170
     },
@@ -214,8 +214,8 @@
           "y" : 210
         },
         "switch" : {
-          "height" : 30,
-          "width" : 68,
+          "height" : 28,
+          "width" : 63,
           "x" : 16,
           "y" : 170
         },

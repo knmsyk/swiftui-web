@@ -43,19 +43,19 @@
           "height" : 30,
           "width" : 320,
           "x" : 0,
-          "y" : 234
+          "y" : 187
         },
         "item5" : {
           "height" : 44,
           "width" : 320,
           "x" : 0,
-          "y" : 190
+          "y" : 143
         },
         "item6" : {
           "height" : 44,
           "width" : 320,
           "x" : 0,
-          "y" : 264
+          "y" : 217
         }
       },
       "name" : "scroll"
@@ -72,25 +72,25 @@
           "height" : 30,
           "width" : 320,
           "x" : 0,
-          "y" : -16
+          "y" : -220
         },
         "header1" : {
           "height" : 30,
           "width" : 320,
           "x" : 0,
-          "y" : 14
+          "y" : 0
         },
         "item5" : {
           "height" : 44,
           "width" : 320,
           "x" : 0,
-          "y" : -30
+          "y" : -77
         },
         "item6" : {
           "height" : 44,
           "width" : 320,
           "x" : 0,
-          "y" : 44
+          "y" : -3
         }
       },
       "name" : "push"

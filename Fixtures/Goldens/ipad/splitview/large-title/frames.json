@@ -1,0 +1,51 @@
+{
+  "fixture" : "ipad\/splitview\/large-title",
+  "frames" : {
+    "detail" : {
+      "height" : 1044,
+      "width" : 500,
+      "x" : 320,
+      "y" : 116
+    },
+    "detailList" : {
+      "height" : 1044,
+      "width" : 500,
+      "x" : 320,
+      "y" : 116
+    },
+    "detailRow" : {
+      "height" : 20.5,
+      "width" : 32.5,
+      "x" : 360,
+      "y" : 131.75
+    },
+    "row0" : {
+      "height" : 20.5,
+      "width" : 44.5,
+      "x" : 32,
+      "y" : 79.75
+    },
+    "row1" : {
+      "height" : 20.5,
+      "width" : 57,
+      "x" : 32,
+      "y" : 131.75
+    },
+    "sidebar" : {
+      "height" : 1096,
+      "width" : 320,
+      "x" : 0,
+      "y" : 64
+    },
+    "split" : {
+      "height" : 1180,
+      "width" : 820,
+      "x" : 0,
+      "y" : 0
+    }
+  },
+  "size" : {
+    "height" : 1180,
+    "width" : 820
+  }
+}

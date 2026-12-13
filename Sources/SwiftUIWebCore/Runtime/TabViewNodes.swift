@@ -66,6 +66,11 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
     }
 
     private var bottomBar: Bool { PlatformMetrics.tabBarAtBottom }
+    /// The window's status band over the content, where the host does not inset it already.
+    private var statusBandInset: CGFloat {
+        guard environment.platformProfile.isIOS else { return 0 }
+        return max(0, runtime.windowStatusBand - runtime.safeAreaInsets.top)
+    }
 
     package private(set) var tabs: [Tab] = []
     package private(set) var bar: CGRect = .zero
@@ -146,16 +151,47 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
     private func planBottomBar(size: CGSize) -> (tabs: [Tab], bar: CGRect, selected: Int?) {
         var tabs = collectTabs()
         let selected = tabs.firstIndex { view.selection.isSelected($0.tag) } ?? (tabs.isEmpty ? nil : 0)
-        let inset = PlatformMetrics.tabBarCapsuleSideInset
-        let bar = CGRect(x: inset, y: size.height - PlatformMetrics.tabBarCapsuleBottomInset - PlatformMetrics.tabBarCapsuleHeight,
-                         width: max(0, size.width - 2 * inset), height: PlatformMetrics.tabBarCapsuleHeight)
-        let slot = tabs.isEmpty ? 0 : (bar.width - 2 * PlatformMetrics.tabBarInnerPadding) / CGFloat(tabs.count)
-        let pill = PlatformMetrics.tabPillSize
+        // The capsule sits on the window's bottom edge, under the home indicator's safe area.
+        let bottom = size.height + runtime.safeAreaInsets.bottom
+        let natural = CGFloat(tabs.count) * PlatformMetrics.tabBarSlotWidth + 2 * PlatformMetrics.tabBarSlotPadding
+        let widest = max(0, size.width - 2 * PlatformMetrics.tabBarCapsuleMinSideInset)
+        let width = min(natural, widest)
+        let padding = natural > widest ? PlatformMetrics.tabBarCrowdedPadding : PlatformMetrics.tabBarSlotPadding
+        let bar = CGRect(x: (size.width - width) / 2, y: bottom - PlatformMetrics.tabBarCapsuleBottomInset - PlatformMetrics.tabBarCapsuleHeight,
+                         width: width, height: PlatformMetrics.tabBarCapsuleHeight)
+        // The slots share the bar equally, except that a crowded bar widens a slot whose label
+        // needs more (iOS 27: a long label takes its width plus `tabBarCrowdedLabelPadding` on
+        // each side, the other slots split what is left).
+        let labels = tabs.map { $0.shown?.sizeThatFits(.unspecified).width ?? 0 }
+        let slots = Self.slotWidths(total: max(0, bar.width - 2 * padding),
+                                    minima: labels.map { natural > widest ? $0 + 2 * PlatformMetrics.tabBarCrowdedLabelPadding : 0 })
+        var x = bar.minX + padding
         for index in tabs.indices {
-            let centre = bar.minX + PlatformMetrics.tabBarInnerPadding + slot * (CGFloat(index) + 0.5)
-            tabs[index].segment = CGRect(x: centre - pill.width / 2, y: bar.minY + PlatformMetrics.tabPillTop, width: pill.width, height: pill.height)
+            let slot = slots[index]
+            let centre = x + slot / 2
+            x += slot
+            // The pill is at most its own width, at least the label with its padding.
+            let width = max(min(PlatformMetrics.tabPillSize.width, slot + PlatformMetrics.tabPillSlotExtra),
+                            labels[index] + 2 * PlatformMetrics.tabPillLabelPadding)
+            tabs[index].segment = CGRect(x: centre - width / 2, y: bar.minY + PlatformMetrics.tabPillTop, width: width, height: PlatformMetrics.tabPillSize.height)
         }
         return (tabs, bar, selected)
+    }
+
+    /// Equal shares of `total`, raised to each slot's minimum; the slots at their minimum leave
+    /// the rest to the others.
+    static func slotWidths(total: CGFloat, minima: [CGFloat]) -> [CGFloat] {
+        guard !minima.isEmpty else { return [] }
+        var fixed = Set<Int>()
+        while true {
+            let free = minima.indices.filter { !fixed.contains($0) }
+            guard !free.isEmpty else { break }
+            let share = (total - fixed.reduce(0) { $0 + minima[$1] }) / CGFloat(free.count)
+            let raised = free.filter { minima[$0] > share }
+            if raised.isEmpty { return minima.indices.map { fixed.contains($0) ? minima[$0] : share } }
+            fixed.formUnion(raised)
+        }
+        return minima
     }
 
     /// The `tabItem` node between `node` and this tab view, if the modifier wraps the leaf.
@@ -249,7 +285,11 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
                             proposal: ProposedViewSize(size), by: self)
             }
             if index == plan.selected {
-                let area = CGRect(x: 0, y: 0, width: frame.width, height: max(0, frame.height - PlatformMetrics.tabBarContentBottomInset))
+                let top = statusBandInset
+                // Above the capsule's region, measured from the window's bottom (under a home
+                // indicator's safe area the tab view's frame already ends higher).
+                let bottom = frame.height + runtime.safeAreaInsets.bottom - PlatformMetrics.tabBarContentBottomInset
+                let area = CGRect(x: 0, y: top, width: frame.width, height: max(0, bottom - top))
                 let contentSize = tab.node.sizeThatFits(ProposedViewSize(area.size))
                 tab.node.place(at: CGPoint(x: area.midX - contentSize.width / 2, y: area.midY - contentSize.height / 2), anchor: .topLeading,
                                proposal: ProposedViewSize(area.size), by: self)
@@ -471,11 +511,12 @@ package final class PagedTabViewNode: LayoutNode<_PagedTabViewPrimitive>, _Inter
     override package func layoutContents(proposal: ProposedViewSize) {
         pages = collectPages()
         selectedIndex = pages.firstIndex { view.selection.isSelected($0.tag) } ?? 0
-        let size = frame.size
+        let top = environment.platformProfile.isIOS ? max(0, runtime.windowStatusBand - runtime.safeAreaInsets.top) : 0
+        let size = CGSize(width: frame.width, height: max(0, frame.height - top))
         for (index, page) in pages.enumerated() {
             let pageSize = page.node.sizeThatFits(ProposedViewSize(size))
             let x = CGFloat(index - selectedIndex) * size.width
-            page.node.place(at: CGPoint(x: x + (size.width - pageSize.width) / 2, y: (size.height - pageSize.height) / 2), anchor: .topLeading,
+            page.node.place(at: CGPoint(x: x + (size.width - pageSize.width) / 2, y: top + (size.height - pageSize.height) / 2), anchor: .topLeading,
                             proposal: ProposedViewSize(size), by: self)
         }
     }

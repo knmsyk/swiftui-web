@@ -263,6 +263,18 @@ public enum IOSPresentationFixtures {
 
     /// Five tabs with badges: a count on the second, a text on the fourth (the bar's slots
     /// narrow; badges sit on the symbols).
+    /// Four tabs: the capsule's width between three (fits its tabs) and five (the window's
+    /// width less its margins).
+    public static let tabsFour = Fixture("ios/tabs/four", size: phone) {
+        TabView(selection: .constant(0)) {
+            Text("Home content").probe("home").tabItem { Label("Home", systemImage: "house") }.tag(0)
+            Text("Search content").tabItem { Label("Search", systemImage: "magnifyingglass") }.tag(1)
+            Text("Library content").tabItem { Label("Library", systemImage: "books.vertical") }.tag(2)
+            Text("Settings content").tabItem { Label("Settings", systemImage: "gear") }.tag(3)
+        }
+        .probe("tabs")
+    }.platform(.iOS).capturesWindow()
+
     public static let tabsBadges = Fixture("ios/tabs/badges", size: phone) {
         TabView(selection: .constant(0)) {
             Tab("Home", systemImage: "house", value: 0) { Text("Home content").probe("home") }
@@ -322,7 +334,7 @@ public enum IOSPresentationFixtures {
     }.platform(.iOS)
 
     public static var all: [Fixture] {
-        var fixtures = [sheet, sheetNav, sheetNavTitled, sheetMedium, alert, alertStacked, fullScreenCover, dialog, tabs, tabsSecond, tabsBadges, tabsPage, datePicker, listSelection, multipleSelection]
+        var fixtures = [sheet, sheetNav, sheetNavTitled, sheetMedium, alert, alertStacked, fullScreenCover, dialog, tabs, tabsSecond, tabsFour, tabsBadges, tabsPage, datePicker, listSelection, multipleSelection]
         #if canImport(UIKit)
         fixtures.append(sheetRepresentable)
         #endif

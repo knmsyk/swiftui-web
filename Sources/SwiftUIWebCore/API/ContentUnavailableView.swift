@@ -47,6 +47,7 @@ struct _UnavailableColumn<Label: View, Description: View, Actions: View>: View {
             label.labelStyle(_UnavailableLabelStyle(showsIcon: showsIcon))
             if Description.self != EmptyView.self {
                 description.font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    .padding(.horizontal, PlatformMetrics.unavailableDescriptionInset)
                     .padding(.top, PlatformMetrics.unavailableDescriptionGap).padding(.bottom, PlatformMetrics.unavailableDescriptionBottom)
             }
             if hasActions {
@@ -70,7 +71,10 @@ struct _UnavailableLabelStyle: LabelStyle {
             if showsIcon {
                 configuration.icon.font(.system(size: PlatformMetrics.unavailableIconSize)).foregroundStyle(.secondary)
             }
-            configuration.title.font(.title3).fontWeight(.bold).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            // iOS draws the title in the primary colour (ios/unavailable/basic); macOS dims it.
+            configuration.title.font(.title3).fontWeight(.bold)
+                .foregroundStyle(PlatformMetrics.unavailableTitleIsPrimary ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                .multilineTextAlignment(.center)
         }
     }
 }

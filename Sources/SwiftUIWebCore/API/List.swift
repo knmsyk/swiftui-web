@@ -30,6 +30,7 @@ public struct List<SelectionValue: Hashable, Content: View>: View {
 
     @Environment(\.listStyle) private var style
     @Environment(\._inSidebarColumn) private var inSidebarColumn
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.platformProfile) private var platform
     @Environment(\._underNavigationBar) private var underNavigationBar
     @Environment(\._scrollContentBackground) private var contentBackground
@@ -39,8 +40,14 @@ public struct List<SelectionValue: Hashable, Content: View>: View {
     /// list is transparent over the panel. On iOS every style but plain is inset grouped.
     private var profile: _ListProfile {
         if platform.isIOS {
+            if inSidebarColumn, sizeClass == .regular, style is DefaultListStyle || style is SidebarListStyle { return .iOSSidebar }
             var profile = _ListProfile.iOS(style._profile.name)
             if underNavigationBar { profile.topInset = 0 }   // the bar's large title carries the gap (ios/nav/basic)
+            // A regular-width column (an iPad's detail) keeps the cards 20 in and their rows 20 further (ipad/splitview/large-title).
+            if sizeClass == .regular, profile.name == "insetGrouped" {
+                profile.margin = PlatformMetricsTable.iOS.listGroupedRegularMargin
+                profile.contentInset = PlatformMetricsTable.iOS.listGroupedRegularMargin
+            }
             return profile
         }
         var profile = style is DefaultListStyle && inSidebarColumn ? SidebarListStyle()._profile : style._profile
@@ -65,7 +72,7 @@ public struct List<SelectionValue: Hashable, Content: View>: View {
             _ListContent(content: content, selection: selection, profile: profile, pinsFirstHeader: pinnedHeader != nil)
                 .background(rowsOnly ? profile.background : Color.clear)
         }
-        .background(rowsOnly ? Color.clear : profile.background)
+        .background(_ListGround(color: rowsOnly ? Color.clear : profile.background, hidesWhenEmpty: platform.isIOS && profile.cards && PlatformMetrics.listEmptyShowsWindow))
         .overlay(alignment: .top) { _ListPinnedHeader(header: pinnedHeader, profile: profile) }
         .border(profile.borderColor ?? Color.clear, width: profile.borderColor == nil ? 0 : PlatformMetrics.listBorderWidth)
     }
@@ -217,6 +224,23 @@ public struct _ListProfile: Equatable, Sendable {
     /// Every other row filled (`.inset(alternatesRowBackgrounds:)`, `alternatingRowBackgrounds`).
     package var alternatesRowBackgrounds = false
     package var linkChevron = false
+    /// iOS sidebar: the selected row is a full-height pill in this colour with white content
+    /// (ipad/splitview/basic).
+    package var selectionPill: RGBA? = nil
+    /// The gap after a label row's icon slot, where it differs from the platform's list rows.
+    package var labelIconSpacing: CGFloat? = nil
+
+    /// An iPad's sidebar column (ipad/splitview/basic): no cards, 52 pt rows with content 32 pt
+    /// in, 44 pt header blocks 10 pt below the previous section, a transparent ground.
+    @MainActor package static var iOSSidebar: _ListProfile {
+        let m = PlatformMetricsTable.iOS
+        return _ListProfile(name: "sidebar", margin: m.listSidebarMargin, topInset: 0, minimumRowHeight: m.listGroupedRowHeight, rowFont: nil,
+                            rowForeground: nil, background: .clear, borderColor: nil, showsSeparators: false, separatorTrailing: 0,
+                            rowBackgroundExtendsToEdges: false, rowPadding: m.listGroupedRowPadding, contentInset: m.listSidebarContentInset,
+                            cards: false, cardCornerRadius: 0, headerTop: m.listSidebarHeaderTop, firstHeaderTop: m.listSidebarHeaderPadding,
+                            headerBottom: m.listSidebarHeaderPadding, headerFont: .body, footerFont: .footnote, linkChevron: false,
+                            selectionPill: m.listSidebarSelectionFill, labelIconSpacing: m.listSidebarLabelIconSpacing)
+    }
 
     /// The iOS look of a style: inset grouped cards for every style but plain.
     @MainActor package static func iOS(_ name: String) -> _ListProfile {
