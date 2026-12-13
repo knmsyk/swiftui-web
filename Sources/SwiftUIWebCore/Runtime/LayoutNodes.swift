@@ -560,6 +560,13 @@ package final class DividerNode: LeafNode<Divider> {
     }
 
     override package func paintSelf(into list: inout DisplayList, context: PaintContext) {
+        if !environment._inMenu, environment.platformProfile.isIOS {
+            // iOS draws the separator colour: (60, 60, 67) at 0.29, dark (84, 84, 88) at 0.6
+            // (a 17e capture: the hairline reads 195 over a 250 ground).
+            let color = environment.colorScheme == .dark ? RGBA(r: 84, g: 84, b: 88, a: 0.6) : RGBA(r: 60, g: 60, b: 67, a: 0.29)
+            list.append(.fillRect(absoluteBounds(context), color))
+            return
+        }
         guard environment._inMenu else { return }
         let bounds = absoluteBounds(context)
         let line = CGRect(x: bounds.minX + PlatformMetrics.menuSeparatorInset, y: context.round(bounds.midY - PlatformMetrics.dividerThickness / 2),
