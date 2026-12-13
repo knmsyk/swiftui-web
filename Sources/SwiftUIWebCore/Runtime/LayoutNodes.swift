@@ -549,7 +549,8 @@ package final class DividerNode: LeafNode<Divider> {
             // A menu separator: a full-width line with the menu's spacing above and below.
             return CGSize(width: proposal.width ?? 0, height: PlatformMetrics.menuSeparatorHeight)
         }
-        let thickness = PlatformMetrics.dividerThickness
+        // iOS draws a one-pixel hairline (ios/layout/basics `divider`: 0.33 at 3x, 0.5 at 2x).
+        let thickness = environment.platformProfile.isIOS ? 1 / max(1, environment.displayScale) : PlatformMetrics.dividerThickness
         switch stackOrientation {
         case .horizontal:
             return CGSize(width: thickness, height: proposal.height ?? CGSize.unspecifiedIdeal.height)
