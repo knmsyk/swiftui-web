@@ -408,6 +408,12 @@ open class WKWebView: UIView, _UIHostElementProviding {
     private var navigation: WKNavigation?
     private let placeholder = UILabel()
 
+    /// Whether a loaded page's address and the "does not show itself" note are drawn under the
+    /// page's frame (seen where a framed site paints nothing). A headless screenshot has no frame
+    /// over it, so a host that renders stills turns it off and the page shows blank, as an iOS
+    /// web view does before the page arrives.
+    nonisolated(unsafe) public static var showsFramePlaceholder = true
+
     public init(frame: CGRect, configuration: WKWebViewConfiguration) {
         self.configuration = configuration
         super.init(frame: frame)
@@ -495,7 +501,7 @@ open class WKWebView: UIView, _UIHostElementProviding {
             // Under the frame: seen only where the page paints nothing, which is what a site
             // that refuses to be framed (Hacker News's login) leaves. The host's Open link over
             // the frame's corner takes it to a tab of its own.
-            self.placeholder.text = target.map { "\($0.absoluteString)\n\nThis site does not show itself inside another site. Open \u{2197} shows it in a new tab." } ?? ""
+            self.placeholder.text = !Self.showsFramePlaceholder ? "" : target.map { "\($0.absoluteString)\n\nThis site does not show itself inside another site. Open \u{2197} shows it in a new tab." } ?? ""
             self.setNeedsLayout()
             self.hostElementDidChange()
             self.navigationDelegate?.webView(self, didStartProvisionalNavigation: navigation)
