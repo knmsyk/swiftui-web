@@ -70,12 +70,12 @@ extension PlatformMetricsTable {
         t.textFieldBorderWidth = 0.5
         t.textFieldBorderAlpha = 0.2
         t.textFieldBorderInside = true
-        t.textFieldTextOffset = 0.25                                    // the row label's baseline: 23.5 down, not 23.25
+        t.textFieldTextOffset = 1.0 / 6                                 // ios/textfield/basic `rowLabel`: the text 7 pt down a 34 pt field (iOS 27)
         t.textCaretWidth = 2                                            // unverified: UIKit's insertion point
         t.textCaretUsesAccent = true
         t.textSelectionColor = RGBA(r: 0, g: 122, b: 255, a: 0.2)       // unverified: the tint at 20 %
-        t.textFieldPlainExtraHeight = 1.5
-        t.textFieldPlainEmptyExtraHeight = 1.5                          // ios/dark/controls `emptyField`: 26 with only the placeholder, like with text
+        t.textFieldPlainExtraHeight = 5.0 / 3
+        t.textFieldPlainEmptyExtraHeight = 5.0 / 3                      // ios/dark/controls `emptyField`: 22 with only the placeholder (iOS 27), like with text
         t.textFieldPlainTextOffset = -0.75
         t.textFieldPlaceholder = RGBA(r: 189, g: 189, b: 190)
         t.textFieldPlaceholderDark = RGBA(r: 235, g: 235, b: 245, a: 0.3)   // placeholderText; ios/dark/controls reads white at 25 %
