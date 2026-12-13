@@ -289,6 +289,15 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                 if tintEdges.contains(.bottom) { element.separatorTint = tint }
             }
             y = element.frame.maxY
+            if iOSLayout {
+                // UIKit lays the cells out unrounded and then puts each on the pixel grid, a half
+                // pixel rounding up (ios/list/editing: sections 110 and 109.67 apart at 3x).
+                let scale = max(1, environment.displayScale)
+                let snapped = (element.frame.minY * scale + 0.5 + 1e-6).rounded(.down) / scale
+                let delta = snapped - element.frame.minY
+                element.frame.origin.y += delta
+                element.contentFrame.origin.y += delta
+            }
             elements[index] = element
         }
         // macOS keeps the top inset below the last row too (list/pinning: scrolled to the end, the
