@@ -879,6 +879,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var navigationBarGlassRimAlpha = 0.06                      // its hairline rim
     package var glassRimSideAlpha = 0.0                                // a glass rim at its vertical ends (0: even)
     package var disabledBarItemLabelOpacity = 0.3                      // a disabled bar item's label
+    package var disabledEditButtonLabelOpacity = 0.3                   // a disabled EditButton's label
     // A navigation stack inside a sheet (ios/sheet/nav): its bar, title and items sit 5.5 lower
     // than at the window's top (the row under an inline untitled bar at 104.5 from the card's
     // top, under the large title at 122; 99 and 116.5 at the window's top).

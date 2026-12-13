@@ -717,6 +717,7 @@ extension PlatformMetrics {
     package static var navigationBarImageScale: Image.Scale { current.navigationBarImageScale }
     package static var navigationBarGlassRimAlpha: Double { current.navigationBarGlassRimAlpha }
     package static var disabledBarItemLabelOpacity: Double { current.disabledBarItemLabelOpacity }
+    package static var disabledEditButtonLabelOpacity: Double { current.disabledEditButtonLabelOpacity }
     package static var sheetNavigationBarTopInset: CGFloat { current.sheetNavigationBarTopInset }
     package static var navigationBackButtonInset: CGFloat { current.navigationBackButtonInset }
     package static var navigationBackButtonDiameter: CGFloat { current.navigationBackButtonDiameter }

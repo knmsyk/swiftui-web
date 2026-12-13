@@ -571,7 +571,7 @@ struct _IOSBarPill: ViewModifier {
             // A disabled item dims its label like other controls and fades the whole pill
             // (iOS 27: the label about 11% black over white).
             .foregroundStyle(prominent ? AnyShapeStyle(Color.white)
-                             : !isEnabled ? AnyShapeStyle(Color.primary.opacity(PlatformMetrics.disabledBarItemLabelOpacity))
+                             : !isEnabled ? AnyShapeStyle(Color.primary.opacity(isSystemEditButton ? PlatformMetrics.disabledEditButtonLabelOpacity : PlatformMetrics.disabledBarItemLabelOpacity))
                              // An explicit `tint` colours the item (iOS 27 captures of a tinted app); otherwise the label colour.
                              : tint.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.primary))
             .padding(.horizontal, iconOnly ? PlatformMetrics.navigationBarIconPadding : PlatformMetrics.navigationBarItemPadding)
@@ -582,6 +582,7 @@ struct _IOSBarPill: ViewModifier {
     }
 
     @Environment(\._iOSBarSharedGlass) private var sharedGlass
+    @Environment(\._isSystemEditButton) private var isSystemEditButton
 
     @ViewBuilder private func glass(_ content: some View) -> some View {
         if sharedGlass { content } else { content.background(_IOSBarGlass(prominent: prominent, isPressed: isPressed)) }

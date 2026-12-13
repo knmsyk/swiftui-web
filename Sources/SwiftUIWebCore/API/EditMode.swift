@@ -41,5 +41,17 @@ public struct EditButton: View {
         Button(StringCatalogs.systemWord(editing ? "Done" : "Edit")) {
             editMode?.wrappedValue = editing ? .inactive : .active
         }
+        .environment(\._isSystemEditButton, true)
+    }
+}
+
+package struct SystemEditButtonKey: EnvironmentKey {
+    package static let defaultValue = false
+}
+extension EnvironmentValues {
+    /// Inside an `EditButton`: iOS 27 dims a disabled one lighter than other bar buttons.
+    package var _isSystemEditButton: Bool {
+        get { self[SystemEditButtonKey.self] }
+        set { self[SystemEditButtonKey.self] = newValue }
     }
 }

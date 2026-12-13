@@ -239,6 +239,7 @@ extension PlatformMetricsTable {
         t.listEmptyShowsWindow = true                                  // ios/search/empty-list: white behind an empty grouped list
         t.navigationBarGlassRimAlpha = 0.1
         t.disabledBarItemLabelOpacity = 0.32
+        t.disabledEditButtonLabelOpacity = 0.24                        // iOS 27 (ios/nav/bar-items): a disabled EditButton is lighter (179 over 243)
         t.searchFieldFill = RGBA(r: 252, g: 253, b: 255, a: 0.67)      // (248) over the grouped ground
         t.datePills = true
         t.datePillHeight = 103.0 / 3                                   // iOS 27: 34⅓ (38.5 on iOS 26)
