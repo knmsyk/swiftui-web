@@ -826,6 +826,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var listLinkChevronAlpha = 0.3
     package var navigationBarLargeHeight: CGFloat = 117
     package var navigationBarInlineHeight: CGFloat = 64
+    package var navigationBarWindowTop: CGFloat? = nil                 // where a window's bar band starts below its top (nil: 20, the heights' own status band)
     package var navigationLargeTitleTop: CGFloat = 65.5
     package var navigationTitleInset: CGFloat = 20
     package var navigationLargeTitleCollapse: CGFloat = 53             // the large title's own height: scrolled past it, the bar is the inline one (ios/nav/scroll)

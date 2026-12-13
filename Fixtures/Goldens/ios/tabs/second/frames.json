@@ -2,10 +2,10 @@
   "fixture" : "ios\/tabs\/second",
   "frames" : {
     "search" : {
-      "height" : 24.5,
+      "height" : 20.333333333333314,
       "width" : 116,
       "x" : 129.5,
-      "y" : 279.75
+      "y" : 305.33333333333331
     },
     "tabs" : {
       "height" : 667,

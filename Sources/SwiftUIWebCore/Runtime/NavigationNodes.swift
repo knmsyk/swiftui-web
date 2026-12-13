@@ -76,6 +76,14 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         }.flatMap(\.items)
     }
 
+    /// In the window, where `navigationBarWindowTop` says the bar's own band starts (a device's
+    /// status band): the bar heights include a 20 pt one (the iPhone SE's), and the stack already
+    /// sits below the host's top safe-area inset.
+    private var windowBarTopInset: CGFloat {
+        guard let top = PlatformMetrics.navigationBarWindowTop else { return 0 }
+        return top - 20 - runtime.safeAreaInsets.top
+    }
+
     /// Inside a sheet (ios/sheet/nav) the bar sits `sheetNavigationBarTopInset` lower.
     private var barTopInset: CGFloat {
         guard environment.platformProfile.isIOS else { return 0 }
@@ -84,10 +92,10 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
             if let presentation = node as? PresentationNode {
                 return presentation.kind == .sheet && !presentation.options.fullScreen ? PlatformMetrics.sheetNavigationBarTopInset : 0
             }
-            if node is NavigationStackNode { return 0 }
+            if node is NavigationStackNode { return windowBarTopInset }
             current = node.parent
         }
-        return 0
+        return windowBarTopInset
     }
 
     package init(_ context: _NodeContext<_NavigationStackHost>) {

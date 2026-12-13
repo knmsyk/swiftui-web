@@ -79,6 +79,8 @@ for s in styles:
     if overrides:
         items = ", ".join(f"{w}: ({fmt(h)}, {fmt(b)})" for w, (h, b) in sorted(overrides.items()))
         lines.append(f"        .{s}: [{items}],")
+if lines[-1].endswith("= ["):
+    lines.append("        :")  # none measured: an empty dictionary literal
 lines += ["    ]", "",
           "    /// Measured point-size fonts (`Font.system(size:)`), keyed by size.",
           f"    public static let {prefix}PointSizeMetrics: [(size: CGFloat, metrics: SystemFontMetrics)] = ["]

@@ -2,28 +2,28 @@
   "fixture" : "ios\/textfield\/vertical",
   "frames" : {
     "plain" : {
-      "height" : 52,
+      "height" : 44,
       "width" : 300,
       "x" : 37.5,
       "y" : 0
     },
     "reserved" : {
-      "height" : 84.287109375,
+      "height" : 72.287109375,
       "width" : 300,
       "x" : 37.5,
-      "y" : 182
+      "y" : 162
     },
     "rounded" : {
-      "height" : 60,
+      "height" : 52,
       "width" : 300,
       "x" : 37.5,
-      "y" : 64
+      "y" : 56
     },
     "short" : {
-      "height" : 34,
+      "height" : 30,
       "width" : 300,
       "x" : 37.5,
-      "y" : 136
+      "y" : 120
     },
     "stack" : {
       "height" : 667,

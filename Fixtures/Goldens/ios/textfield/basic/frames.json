@@ -2,37 +2,37 @@
   "fixture" : "ios\/textfield\/basic",
   "frames" : {
     "plain" : {
-      "height" : 26,
+      "height" : 22,
       "width" : 320,
       "x" : 0,
-      "y" : 15
+      "y" : 17
     },
     "rounded" : {
       "height" : 34,
       "width" : 320,
       "x" : 0,
-      "y" : 53
+      "y" : 51
     },
     "roundedEmpty" : {
       "height" : 34,
       "width" : 320,
       "x" : 0,
-      "y" : 99
+      "y" : 97
     },
     "row" : {
       "height" : 34,
       "width" : 320,
       "x" : 0,
-      "y" : 191
+      "y" : 189
     },
     "rowField" : {
       "height" : 34,
       "width" : 267,
       "x" : 53,
-      "y" : 191
+      "y" : 189
     },
     "rowLabel" : {
-      "height" : 24.5,
+      "height" : 20.333333333333343,
       "width" : 45,
       "x" : 0,
       "y" : 196
@@ -41,13 +41,13 @@
       "height" : 34,
       "width" : 320,
       "x" : 0,
-      "y" : 145
+      "y" : 143
     },
     "stack" : {
-      "height" : 210,
+      "height" : 206,
       "width" : 320,
       "x" : 0,
-      "y" : 15
+      "y" : 17
     }
   },
   "size" : {

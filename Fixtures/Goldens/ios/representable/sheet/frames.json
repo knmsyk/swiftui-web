@@ -2,10 +2,10 @@
   "fixture" : "ios\/representable\/sheet",
   "frames" : {
     "button" : {
-      "height" : 24.5,
+      "height" : 20.333333333333314,
       "width" : 89,
       "x" : 143,
-      "y" : 321.25
+      "y" : 323.33333333333331
     },
     "stack" : {
       "height" : 667,
@@ -22,10 +22,10 @@
     {
       "frames" : {
         "button" : {
-          "height" : 24.5,
+          "height" : 20.333333333333314,
           "width" : 89,
           "x" : 143,
-          "y" : 321.25
+          "y" : 323.33333333333331
         },
         "stack" : {
           "height" : 667,

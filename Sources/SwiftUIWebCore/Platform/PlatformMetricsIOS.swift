@@ -8,15 +8,16 @@ extension PlatformMetricsTable {
         // Buttons (ios/button/basic): body labels, 12 pt sideways and 7 pt vertical padding in a capsule.
         t.buttonHorizontalPadding = 12
         t.buttonVerticalPadding = 7
-        t.buttonHeight = 38.5
+        t.buttonHeight = 103.0 / 3                                      // iOS 27: the 20⅓ pt body line + 2 × 7 (38.5 on iOS 26)
         t.buttonFill = Color(storage: .system(.controlInk), opacityMultiplier: 41.0 / 255)
         // Control sizes and the disabled look (ios/button/looks): mini and small are 31 pt capsules
         // of a subheadline label 10 in; large and extra large 54.5 pt capsules of a body label
         // 20 in; a disabled prominent button wears the bordered fill with its label at 17 %,
         // a disabled plain one its label at 50 %.
-        t.buttonMiniHeight = 31
-        t.buttonSmallHeight = 31
-        t.buttonLargeHeight = 54.5
+        // iOS 27: the line is shorter, the padding the same (31 and 54.5 on iOS 26).
+        t.buttonMiniHeight = 28
+        t.buttonSmallHeight = 28
+        t.buttonLargeHeight = 151.0 / 3
         t.buttonMiniFontSize = 15
         t.buttonSmallFontSize = 15
         t.buttonLargeFontSize = 17
@@ -34,9 +35,10 @@ extension PlatformMetricsTable {
         t.dividerThickness = 0.5                                        // ios/layout/basics `divider`: a hairline
         // Toggle (ios/toggle/basic): iOS 26's switch fills its 66 × 30 frame at the row's trailing
         // edge, a 38 × 25 white pill knob 2.5 in (0.5 from the on end), green (52, 199, 89) when on.
-        t.switchFrameSize = CGSize(width: 66, height: 30)
-        t.switchSize = CGSize(width: 66, height: 30)
-        t.switchKnobSize = CGSize(width: 38, height: 25)
+        // iOS 27 (iPhone 17e): a 61 × 28 switch, its knob 23 tall (the green pill's pixels; knob width estimated).
+        t.switchFrameSize = CGSize(width: 61, height: 28)
+        t.switchSize = CGSize(width: 61, height: 28)
+        t.switchKnobSize = CGSize(width: 35, height: 23)
         t.switchKnobInset = 2.5
         t.switchLabelSpacing = 8
         // Slider (ios/slider/basic): 31 pt rows, the accent fill; painted with the iOS round knob.
@@ -78,7 +80,7 @@ extension PlatformMetricsTable {
         t.secureBulletInset = 1.5
         t.secureBulletBaselineOffset = 6.75
         // Picker (ios/picker/basic): the menu is a borderless value + chevrons; the segmented control fills its width.
-        t.popUpHeight = 40.5
+        t.popUpHeight = 103.0 / 3                                       // iOS 27: line + 2 × 7 (40.5 on iOS 26)
         t.popUpTextInset = 13.5
         t.popUpChevronGap = 4
         t.popUpChevronWidth = 9
@@ -97,6 +99,7 @@ extension PlatformMetricsTable {
         t.segmentedTextTop = 7
         // Lists and forms: inset grouped cards on a grey ground, 56 pt rows (ios/list/basic, ios/form/basic).
         t.listRowMinimumHeight = 56
+        t.listGroupedRowHeight = 52                                     // iOS 27 (iPhone 17e): 52 pt rows
         // Label rows (ios/label/list): the icon at the large image scale, centred in a 24 pt slot
         // (overflowing it), 16 to the title.
         t.listLabelIconWidth = 24
@@ -120,8 +123,9 @@ extension PlatformMetricsTable {
         t.spinnerMinAlpha = 30.0 / 255
         t.listSeparatorAlpha = 25.0 / 255
         // Navigation bars (ios/nav/basic, ios/nav/inline): 116.5 with the large title, 64 inline.
-        t.navigationBarLargeHeight = 116.5
+        t.navigationBarLargeHeight = 116                               // iOS 27 (17e): 153 with the status band; 116.5 on iOS 26
         t.navigationBarInlineHeight = 64
+        t.navigationBarWindowTop = 57                                   // iOS 27, iPhone 17e: the bar's band 57 down (47 safe area + 10), 20 on the SE
         t.navigationLargeTitleCollapse = 52.5                           // ios/nav/scroll: the bars' difference
         t.navigationTitleInset = 16                                     // the large title starts 16 in (ios/nav/basic pixels)
         t.sheetNavigationBarTopInset = 5.5                              // ios/sheet/nav (iOS 27)

@@ -2,10 +2,10 @@
   "fixture" : "ios\/representable\/safearea",
   "frames" : {
     "box" : {
-      "height" : 236,
+      "height" : 199,
       "width" : 320,
       "x" : 0,
-      "y" : 64
+      "y" : 101
     },
     "nav" : {
       "height" : 300,
