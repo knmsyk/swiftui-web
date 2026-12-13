@@ -508,6 +508,9 @@ struct _IOSBarItemsView: View {
             Spacer(minLength: PlatformMetrics.navigationBarItemSpacing)
             pills(.trailing)
         }
+        // Items centre on the pill row whatever their own height: an item that asks for a
+        // taller frame (a 44 pt hit target) overflows it evenly and its pill stays in line.
+        .frame(height: PlatformMetrics.navigationBarItemHeight)
         .padding(.horizontal, PlatformMetrics.navigationBarItemInset)
         .padding(.top, PlatformMetrics.navigationBarItemTop)
         .frame(maxHeight: .infinity, alignment: .top)
