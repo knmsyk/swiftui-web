@@ -132,9 +132,11 @@ package final class CheckboxNode: LeafNode<_CheckboxControl> {
 package final class SwitchNode: LeafNode<_SwitchControl> {
     override package func computeSizeThatFits(_ proposal: ProposedViewSize) -> CGSize {
         if environment.platformProfile.isIOS {
-            // In a list row the toggle is its label's line (ios/form/basic: 24.5) and the switch
-            // overflows it, centred; elsewhere the 66 × 30 frame.
-            if environment._inListRow { return CGSize(width: PlatformMetrics.switchFrameSize.width, height: environment._lineHeight) }
+            // In a list row a labelled toggle is its label's line (ios/form/basic) and the switch
+            // overflows it, centred; a switch without its label keeps the switch's height, which
+            // makes its row taller (iOS 27, ios/list/control-rows: 28, a 58 pt row); elsewhere
+            // the frame.
+            if environment._inListRow, !environment.labelsHidden { return CGSize(width: PlatformMetrics.switchFrameSize.width, height: environment._lineHeight) }
             return PlatformMetrics.switchFrameSize
         }
         return macSizes.track

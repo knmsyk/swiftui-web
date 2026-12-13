@@ -23,7 +23,23 @@ public enum SystemSymbolMetricsTable {
     /// The values for `name`: the built-in table first (the OS 26 one when `legacy`), then a
     /// loaded full catalog (OS 27 sizes; a scene's, `Runtime.extendedSymbolMetrics`).
     public static func values(named name: String, legacy: Bool = false, extended: [String: [Double]] = [:]) -> [Double]? {
-        (legacy ? legacySizes[name] : nil) ?? sizes[name] ?? extended[name]
+        if legacy, let values = legacySizes[name] { return values }
+        guard let values = sizes[name] ?? extended[name] else { return nil }
+        return legacy ? legacyAdjusted(values) : values
+    }
+
+    /// An OS 27 measurement as the OS 26 generation lays it out: across the 240 built-in symbols
+    /// the 26 table is the same width and 1 pt shorter (half a point less descent) at 10 pt and
+    /// from 15 pt up, the same at 11 to 13 pt and the 13 pt variants (iOS 27 lays symbols out
+    /// like 26: ios/unavailable/icons).
+    static func legacyAdjusted(_ values: [Double]) -> [Double] {
+        let shorter: Set<Int> = [0, 4, 5, 6, 7]
+        var out = values
+        for variant in shorter where 3 * variant + 2 < out.count {
+            out[3 * variant + 1] -= 1
+            out[3 * variant + 2] -= 0.5
+        }
+        return out
     }
 
     /// Parses the full-catalog text (one symbol per line: name, then the values).

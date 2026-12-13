@@ -4728,6 +4728,12 @@
       "lastBaseline" : 16.333333333333329,
       "width" : 10
     },
+    "style:body||6:00" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 35.666666666666664
+    },
     "style:body||12.5" : {
       "firstBaseline" : 16.333333333333332,
       "height" : 20.333333333333332,
@@ -4818,6 +4824,12 @@
       "lastBaseline" : 16.333333333333329,
       "width" : 29.666666666666664
     },
+    "style:body||Add" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 30.666666666666664
+    },
     "style:body||Add an item or search for one to see it here." : {
       "firstBaseline" : 16.333333333333332,
       "height" : 20.333333333333332,
@@ -4859,6 +4871,12 @@
       "height" : 20.333333333333332,
       "lastBaseline" : 16.333333333333329,
       "width" : 90.333333333333329
+    },
+    "style:body||Automatic" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 77.333333333333329
     },
     "style:body||B" : {
       "firstBaseline" : 16.333333333333332,
@@ -5129,6 +5147,12 @@
       "height" : 20.333333333333332,
       "lastBaseline" : 16.333333333333329,
       "width" : 36.333333333333329
+    },
+    "style:body||Files" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 35
     },
     "style:body||Find fruit" : {
       "firstBaseline" : 16.333333333333332,
@@ -5663,6 +5687,12 @@
       "height" : 20.333333333333332,
       "lastBaseline" : 16.333333333333329,
       "width" : 41.666666666666664
+    },
+    "style:body||Smith" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 44
     },
     "style:body||Some content under the title." : {
       "firstBaseline" : 16.333333333333332,
@@ -6906,6 +6936,18 @@
       "lastBaseline" : 16.333333333333329,
       "width" : 159.33333333333331
     },
+    "style:body||名前" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 32
+    },
+    "style:body||山田" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 32
+    },
     "style:body||年年年年年年年年年年" : {
       "firstBaseline" : 16.333333333333332,
       "height" : 20.333333333333332,
@@ -6923,6 +6965,18 @@
       "height" : 20.333333333333332,
       "lastBaseline" : 16.333333333333329,
       "width" : 159.33333333333331
+    },
+    "style:body||日本語の行" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 79.666666666666657
+    },
+    "style:body||書類の設定" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 79.666666666666657
     },
     "style:body||月月月月月月月月月月" : {
       "firstBaseline" : 16.333333333333332,
@@ -7098,6 +7152,12 @@
       "lastBaseline" : 16.333333333333329,
       "width" : 0
     },
+    "style:body|0.0|6:00" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 86.333333333333329,
+      "lastBaseline" : 82.333333333333314,
+      "width" : 0
+    },
     "style:body|0.0|12.5" : {
       "firstBaseline" : 16.333333333333332,
       "height" : 86.333333333333329,
@@ -7188,6 +7248,12 @@
       "lastBaseline" : 60.333333333333314,
       "width" : 0
     },
+    "style:body|0.0|Add" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 64.333333333333329,
+      "lastBaseline" : 60.333333333333314,
+      "width" : 0
+    },
     "style:body|0.0|Add an item or search for one to see it here." : {
       "firstBaseline" : 16.333333333333332,
       "height" : 768.33333333333326,
@@ -7228,6 +7294,12 @@
       "firstBaseline" : 16.333333333333332,
       "height" : 240.33333333333331,
       "lastBaseline" : 236.66666666666666,
+      "width" : 0
+    },
+    "style:body|0.0|Automatic" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 196.33333333333331,
+      "lastBaseline" : 192.66666666666666,
       "width" : 0
     },
     "style:body|0.0|B" : {
@@ -7495,6 +7567,12 @@
       "width" : 0
     },
     "style:body|0.0|Field" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 108.33333333333333,
+      "lastBaseline" : 104.33333333333331,
+      "width" : 0
+    },
+    "style:body|0.0|Files" : {
       "firstBaseline" : 16.333333333333332,
       "height" : 108.33333333333333,
       "lastBaseline" : 104.33333333333331,
@@ -8029,6 +8107,12 @@
       "width" : 0
     },
     "style:body|0.0|Small" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 108.33333333333333,
+      "lastBaseline" : 104.33333333333331,
+      "width" : 0
+    },
+    "style:body|0.0|Smith" : {
       "firstBaseline" : 16.333333333333332,
       "height" : 108.33333333333333,
       "lastBaseline" : 104.33333333333331,
@@ -9276,6 +9360,18 @@
       "lastBaseline" : 214.66666666666666,
       "width" : 0
     },
+    "style:body|0.0|名前" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 42.333333333333329,
+      "lastBaseline" : 38.333333333333329,
+      "width" : 0
+    },
+    "style:body|0.0|山田" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 42.333333333333329,
+      "lastBaseline" : 38.333333333333329,
+      "width" : 0
+    },
     "style:body|0.0|年年年年年年年年年年" : {
       "firstBaseline" : 16.333333333333332,
       "height" : 218.33333333333331,
@@ -9292,6 +9388,18 @@
       "firstBaseline" : 16.333333333333332,
       "height" : 218.33333333333331,
       "lastBaseline" : 214.66666666666666,
+      "width" : 0
+    },
+    "style:body|0.0|日本語の行" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 108.33333333333333,
+      "lastBaseline" : 104.33333333333331,
+      "width" : 0
+    },
+    "style:body|0.0|書類の設定" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 108.33333333333333,
+      "lastBaseline" : 104.33333333333331,
       "width" : 0
     },
     "style:body|0.0|月月月月月月月月月月" : {
@@ -9330,11 +9438,23 @@
       "lastBaseline" : 16.333333333333329,
       "width" : 68.333333333333329
     },
+    "style:body|248.0|Two lines of Japanese text: 長い説明の文章がここで折り返されて二行になります。" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 64.333333333333329,
+      "lastBaseline" : 60.333333333333314,
+      "width" : 241.66666666666666
+    },
     "style:body|250.0|Add an item or search for one to see it here." : {
       "firstBaseline" : 16.333333333333332,
       "height" : 42.333333333333329,
       "lastBaseline" : 38.333333333333329,
       "width" : 248.33333333333331
+    },
+    "style:body|250.0|Two lines of Japanese text: 長い説明の文章がここで折り返されて二行になります。" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 64.333333333333329,
+      "lastBaseline" : 60.333333333333314,
+      "width" : 241.66666666666666
     },
     "style:body|252.0|Add an item or search for one to see it here." : {
       "firstBaseline" : 16.333333333333332,
@@ -9342,11 +9462,23 @@
       "lastBaseline" : 38.333333333333329,
       "width" : 248.33333333333331
     },
+    "style:body|252.0|Two lines of Japanese text: 長い説明の文章がここで折り返されて二行になります。" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 64.333333333333329,
+      "lastBaseline" : 60.333333333333314,
+      "width" : 241.66666666666666
+    },
     "style:body|254.0|Add an item or search for one to see it here." : {
       "firstBaseline" : 16.333333333333332,
       "height" : 42.333333333333329,
       "lastBaseline" : 38.333333333333329,
       "width" : 248.33333333333331
+    },
+    "style:body|254.0|Two lines of Japanese text: 長い説明の文章がここで折り返されて二行になります。" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 64.333333333333329,
+      "lastBaseline" : 60.333333333333314,
+      "width" : 241.66666666666666
     },
     "style:body|256.0|Add an item or search for one to see it here." : {
       "firstBaseline" : 16.333333333333332,
@@ -9378,11 +9510,23 @@
       "lastBaseline" : 16.333333333333329,
       "width" : 52
     },
+    "style:body|256.0|Two lines of Japanese text: 長い説明の文章がここで折り返されて二行になります。" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 64.333333333333329,
+      "lastBaseline" : 60.333333333333314,
+      "width" : 254.66666666666666
+    },
     "style:body|258.0|Add an item or search for one to see it here." : {
       "firstBaseline" : 16.333333333333332,
       "height" : 42.333333333333329,
       "lastBaseline" : 38.333333333333329,
       "width" : 248.33333333333331
+    },
+    "style:body|258.0|Two lines of Japanese text: 長い説明の文章がここで折り返されて二行になります。" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 64.333333333333329,
+      "lastBaseline" : 60.333333333333314,
+      "width" : 257.66666666666663
     },
     "style:body|260.0|Add an item or search for one to see it here." : {
       "firstBaseline" : 16.333333333333332,
@@ -9396,11 +9540,23 @@
       "lastBaseline" : 60.333333333333314,
       "width" : 255.66666666666666
     },
+    "style:body|260.0|Two lines of Japanese text: 長い説明の文章がここで折り返されて二行になります。" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 64.333333333333329,
+      "lastBaseline" : 60.333333333333314,
+      "width" : 257.66666666666663
+    },
     "style:body|262.0|Add an item or search for one to see it here." : {
       "firstBaseline" : 16.333333333333332,
       "height" : 42.333333333333329,
       "lastBaseline" : 38.333333333333329,
       "width" : 248.33333333333331
+    },
+    "style:body|262.0|Two lines of Japanese text: 長い説明の文章がここで折り返されて二行になります。" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 64.333333333333329,
+      "lastBaseline" : 60.333333333333314,
+      "width" : 257.66666666666663
     },
     "style:body|279.0|Nested" : {
       "firstBaseline" : 16.333333333333332,
@@ -14622,6 +14778,12 @@
       "lastBaseline" : 16.333333333333329,
       "width" : 66.333333333333329
     },
+    "style:headline||Controls" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 68
+    },
     "style:headline||Count" : {
       "firstBaseline" : 16.333333333333332,
       "height" : 20.333333333333332,
@@ -14718,6 +14880,12 @@
       "lastBaseline" : 16.333333333333329,
       "width" : 100.33333333333333
     },
+    "style:headline||Rows" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.333333333333329,
+      "width" : 42.666666666666664
+    },
     "style:headline||Save" : {
       "firstBaseline" : 16.333333333333332,
       "height" : 20.333333333333332,
@@ -14788,6 +14956,12 @@
       "firstBaseline" : 16.333333333333332,
       "height" : 152.33333333333331,
       "lastBaseline" : 148.66666666666669,
+      "width" : 0
+    },
+    "style:headline|0.0|Controls" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 174.33333333333331,
+      "lastBaseline" : 170.66666666666666,
       "width" : 0
     },
     "style:headline|0.0|Count" : {
@@ -14884,6 +15058,12 @@
       "firstBaseline" : 16.333333333333332,
       "height" : 262.33333333333331,
       "lastBaseline" : 258.33333333333326,
+      "width" : 0
+    },
+    "style:headline|0.0|Rows" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 86.333333333333329,
+      "lastBaseline" : 82.333333333333314,
       "width" : 0
     },
     "style:headline|0.0|Save" : {
@@ -15048,6 +15228,12 @@
       "lastBaseline" : 32.333333333333329,
       "width" : 71.333333333333329
     },
+    "style:largeTitle:w700||Controls" : {
+      "firstBaseline" : 32.333333333333329,
+      "height" : 40.666666666666664,
+      "lastBaseline" : 32.333333333333329,
+      "width" : 135.66666666666666
+    },
     "style:largeTitle:w700||Detail" : {
       "firstBaseline" : 32.333333333333329,
       "height" : 40.666666666666664,
@@ -15084,6 +15270,12 @@
       "lastBaseline" : 32.333333333333329,
       "width" : 169.66666666666666
     },
+    "style:largeTitle:w700||Rows" : {
+      "firstBaseline" : 32.333333333333329,
+      "height" : 40.666666666666664,
+      "lastBaseline" : 32.333333333333329,
+      "width" : 87
+    },
     "style:largeTitle:w700||Settings" : {
       "firstBaseline" : 32.333333333333329,
       "height" : 40.666666666666664,
@@ -15094,6 +15286,12 @@
       "firstBaseline" : 32.333333333333329,
       "height" : 163.66666666666666,
       "lastBaseline" : 155.33333333333331,
+      "width" : 0
+    },
+    "style:largeTitle:w700|0.0|Controls" : {
+      "firstBaseline" : 32.333333333333329,
+      "height" : 327.66666666666663,
+      "lastBaseline" : 319.33333333333337,
       "width" : 0
     },
     "style:largeTitle:w700|0.0|Detail" : {
@@ -15130,6 +15328,12 @@
       "firstBaseline" : 32.333333333333329,
       "height" : 368.66666666666663,
       "lastBaseline" : 360.33333333333331,
+      "width" : 0
+    },
+    "style:largeTitle:w700|0.0|Rows" : {
+      "firstBaseline" : 32.333333333333329,
+      "height" : 163.66666666666666,
+      "lastBaseline" : 155.33333333333331,
       "width" : 0
     },
     "style:largeTitle:w700|0.0|Settings" : {

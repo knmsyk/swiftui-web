@@ -129,7 +129,7 @@ enum Goldens {
 
     /// Fixtures whose probes are allowed three points: the symbol table extrapolates iOS's
     /// larger styles within 1.5 pt (Docs/elements/iOS.md), and a label row grows to its icon.
-    static let approximatePrefixes = ["ios/symbol/", "ios/label/"]
+    static let approximatePrefixes = ["ios/symbol/", "ios/label/", "ios/unavailable/icons"]
 
     /// Fixtures whose lazy stack lays out only the rows in view on Apple's side: ours may carry
     /// more probes than the golden.
