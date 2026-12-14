@@ -1008,6 +1008,13 @@ package final class TextNode: LeafNode<Text>, _HoverTracking, _PointerStyled, _I
         var options = environment.textLayoutOptions
         if let kerning = view.modifiers.kerning { options.kerning = kerning }
         if let tracking = view.modifiers.tracking { options.tracking = tracking }
+        // `Font.leading(.loose)` / `.tight` move every further line by 2 pt (iOS 27: body loose
+        // lines are 24 pt apart, the first line where a standard one sits).
+        switch (view.modifiers.font ?? environment.font)?.modifiers.leading {
+        case .loose?: options.linePitchAdjustment += PlatformMetrics.fontLeadingAdjustment
+        case .tight?: options.linePitchAdjustment -= PlatformMetrics.fontLeadingAdjustment
+        default: break
+        }
         return options
     }
 

@@ -856,6 +856,8 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var listLinkChevronStroke: CGFloat = 2
     package var navigationBarLargeHeight: CGFloat = 117
     package var navigationBarInlineHeight: CGFloat = 64
+    /// The pitch change of `Font.leading(.loose)` (added) and `.tight` (taken away).
+    package var fontLeadingAdjustment: CGFloat = 2
     package var navigationLargeTitleTop: CGFloat = 65.5
     package var navigationTitleInset: CGFloat = 20
     package var navigationLargeTitleCollapse: CGFloat = 53             // the large title's own height: scrolled past it, the bar is the inline one (ios/nav/scroll)
