@@ -571,6 +571,7 @@ extension PlatformMetrics {
     package static var unavailableActionsGap: CGFloat { current.unavailableActionsGap }
     package static var unavailableBottomPadding: CGFloat { current.unavailableBottomPadding }
     package static var unavailableActionsBottomPadding: CGFloat { current.unavailableActionsBottomPadding }
+    package static var unavailableLabelOnlyBottomPadding: CGFloat? { current.unavailableLabelOnlyBottomPadding }
     package static var unavailableListTopPadding: CGFloat? { current.unavailableListTopPadding }
     package static var unavailableListBottomPadding: CGFloat? { current.unavailableListBottomPadding }
     package static var unavailableListActionsBottomPadding: CGFloat? { current.unavailableListActionsBottomPadding }

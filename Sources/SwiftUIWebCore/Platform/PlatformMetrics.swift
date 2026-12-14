@@ -684,6 +684,8 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var unavailableActionsGap: CGFloat = 6
     package var unavailableBottomPadding: CGFloat = 26
     package var unavailableActionsBottomPadding: CGFloat = 20
+    /// Beneath a label with neither description nor actions, where it differs (nil: as with a description).
+    package var unavailableLabelOnlyBottomPadding: CGFloat?
     /// The column's padding in a list row, where it differs (nil: as elsewhere).
     package var unavailableListTopPadding: CGFloat?
     package var unavailableListBottomPadding: CGFloat?

@@ -42,8 +42,18 @@ struct _UnavailableColumn<Label: View, Description: View, Actions: View>: View {
     let showsIcon: Bool
     @Environment(\._inListRow) private var inListRow
 
+    /// Whether there is a description: not `EmptyView`, nor a `Text?` left nil.
+    private var hasDescription: Bool {
+        guard Description.self != EmptyView.self else { return false }
+        let mirror = Mirror(reflecting: description)
+        return !(mirror.displayStyle == .optional && mirror.children.isEmpty)
+    }
+
     /// In a list row iOS pads the column less (ios/unavailable/in-list, ios/unavailable/basic `inList`).
     private func bottomPadding(hasActions: Bool) -> CGFloat {
+        if !inListRow, !hasActions, !hasDescription, let labelOnly = PlatformMetrics.unavailableLabelOnlyBottomPadding {
+            return labelOnly
+        }
         if inListRow, let list = hasActions ? PlatformMetrics.unavailableListActionsBottomPadding : PlatformMetrics.unavailableListBottomPadding {
             return list
         }
