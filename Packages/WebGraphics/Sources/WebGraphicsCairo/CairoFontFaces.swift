@@ -88,14 +88,21 @@ public enum CairoFontFaces {
     /// (0: none). Apple's iOS 27 text system sets about an eighth of an em there.
     public static var cjkLatinSpacing: CGFloat = 0
 
+    /// The space set between a CJK run and a run of digits next to it, in ems (0: none).
+    /// Apple's iOS 27 text system sets a little less there than next to letters ("30 日間").
+    public static var cjkDigitSpacing: CGFloat = 0
+
     /// The space between `run` and the run after it.
     static func spacing(after run: String, before next: String, size: CGFloat) -> CGFloat {
-        guard cjkLatinSpacing != 0, let last = run.unicodeScalars.last, let first = next.unicodeScalars.first else { return 0 }
-        // Letters only: digits sit against Japanese with no space ("30日").
-        func alphanumeric(_ scalar: Unicode.Scalar) -> Bool { scalar.properties.isAlphabetic }
-        // Only between letters: no space next to CJK punctuation ("、Wi-Fi").
-        let between = (isCJK(last) && alphanumeric(last) && !isCJK(first) && alphanumeric(first)) || (!isCJK(last) && alphanumeric(last) && isCJK(first) && alphanumeric(first))
-        return between ? cjkLatinSpacing * size : 0
+        guard cjkLatinSpacing != 0 || cjkDigitSpacing != 0, let last = run.unicodeScalars.last, let first = next.unicodeScalars.first else { return 0 }
+        func letter(_ scalar: Unicode.Scalar) -> Bool { scalar.properties.isAlphabetic }
+        func digit(_ scalar: Unicode.Scalar) -> Bool { ("0"..."9").contains(scalar) }
+        // Only between CJK letters and Latin letters or digits: no space next to CJK
+        // punctuation ("、Wi-Fi").
+        let (cjk, other) = isCJK(last) ? (last, first) : (first, last)
+        guard isCJK(cjk), !isCJK(other), letter(cjk) else { return 0 }
+        if digit(other) { return cjkDigitSpacing * size }
+        return letter(other) ? cjkLatinSpacing * size : 0
     }
 
     /// Apple's Japanese setting, where set: CJK characters drawn at this fraction of the point
