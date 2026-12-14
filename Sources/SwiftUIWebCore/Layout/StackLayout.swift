@@ -418,7 +418,11 @@ package enum _StackAxisLayout {
 @MainActor
 enum _StackEdgeSpacing {
     static func spacing(axis: Axis, subviews: LayoutSubviews) -> ViewSpacing {
-        var spacing = ViewSpacing.zero
+        // Only what the subviews declare: a zero default-category entry would meet a plain
+        // neighbour's 8 and override a text child's own distance (a caption in an HStack sits
+        // 7.53 above an empty scroll view, as on its own).
+        guard !subviews.isEmpty else { return .zero }
+        var spacing = ViewSpacing(minima: [:])
         let cross: Edge.Set = axis == .vertical ? .horizontal : .vertical
         for subview in subviews { spacing.formUnion(subview.spacing, edges: cross) }
         if let first = subviews.first { spacing.formUnion(first.spacing, edges: axis == .vertical ? .top : .leading) }
