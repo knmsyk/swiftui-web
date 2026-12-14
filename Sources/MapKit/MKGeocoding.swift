@@ -107,6 +107,10 @@ public class _MKGeocodingRequestBase: NSObject, @unchecked Sendable {
     public private(set) var isLoading = false
     public private(set) var isCancelled = false
 
+    /// When set, loads stay in flight until cancelled instead of failing at once: a host that
+    /// draws a still of the moment a view appears, when a networked lookup has not answered yet.
+    nonisolated(unsafe) public static var _loadsStayPending = false
+
     /// Ends the request: a load in flight never answers, and later loads fail.
     public func cancel() { isCancelled = true; isLoading = false }
 
@@ -117,6 +121,9 @@ public class _MKGeocodingRequestBase: NSObject, @unchecked Sendable {
             guard !isCancelled, !isLoading else { throw MKError(.unknown) }
             isLoading = true
             await Task.yield()
+            if Self._loadsStayPending {
+                while !isCancelled { try? await Task.sleep(for: .seconds(3600)) }
+            }
             isLoading = false
             throw MKError(isCancelled ? .unknown : .serverFailure)
         }
@@ -130,6 +137,7 @@ public class _MKGeocodingRequestBase: NSObject, @unchecked Sendable {
             return
         }
         isLoading = true
+        if Self._loadsStayPending { return }
         let request = _Carried(self)
         Task { @MainActor in
             let request = request.value

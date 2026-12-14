@@ -689,28 +689,31 @@ struct _Tile: View {
     }
 }
 
-/// A marker balloon (28 pt, the tint or Apple's marker red) with its title below, or an
-/// annotation's own content anchored at the coordinate.
+/// A marker: a 30.5 pt disc of the tint (or Apple's marker red) with a short tail whose tip
+/// is on the coordinate, a white glyph (a pin by default), and the title 4 below in semibold
+/// 11 pt with a halo of the map's ground; or an annotation's own content anchored at the
+/// coordinate. (iOS 27 Simulator capture, dark appearance: disc 30.5, tip 19 below its centre.)
 struct _MapItemView: View {
     let item: _MapItem
+    @Environment(\.colorScheme) private var colorScheme
     var body: some View {
         if let content = item.content {
             content
         } else {
-            // A zero-size anchor at the coordinate holding the balloon and title at their own
-            // sizes, top-aligned, moved up by the balloon's height so its tip is on the point.
-            VStack(spacing: 2) {
-                _Balloon(tint: item.tint ?? Color(red: 1, green: 0.23, blue: 0.19), glyph: item.systemImage)
-                    .frame(width: 28, height: 36)
+            let dark = colorScheme == .dark
+            VStack(spacing: 4) {
+                _Balloon(tint: item.tint ?? Color(red: 1, green: 0.23, blue: 0.19), glyph: item.systemImage, dark: dark)
+                    .frame(width: 30.5, height: 34.5)
                 if let title = item.title {
-                    Text(title).font(.system(size: 11, weight: .medium)).foregroundStyle(Color(red: 0.2, green: 0.2, blue: 0.2))
-                        .padding(.horizontal, 4).padding(.vertical, 1)
-                        .background(Color.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 4))
+                    let halo = dark ? Color.black.opacity(0.6) : Color.white.opacity(0.9)
+                    Text(title).font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(dark ? Color(white: 0.92) : Color(white: 0.15))
+                        .shadow(color: halo, radius: 1).shadow(color: halo, radius: 2)
                 }
             }
             .fixedSize()
             .frame(width: 0, height: 0, alignment: .top)
-            .offset(y: -36)
+            .offset(y: -34.5)
         }
     }
 }
@@ -718,20 +721,24 @@ struct _MapItemView: View {
 struct _Balloon: View {
     let tint: Color
     let glyph: String?
+    var dark = false
     var body: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             Path { path in
-                path.addArc(center: CGPoint(x: 14, y: 14), radius: 14, startAngle: .degrees(150), endAngle: .degrees(30), clockwise: false)
-                path.addLine(to: CGPoint(x: 14, y: 36))
+                path.move(to: CGPoint(x: 10.25, y: 28))
+                path.addLine(to: CGPoint(x: 15.25, y: 34.5))
+                path.addLine(to: CGPoint(x: 20.25, y: 28))
                 path.closeSubpath()
             }
-            .fill(tint)
-            if let glyph {
-                Image(systemName: glyph).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white).offset(y: -4)
-            } else {
-                Circle().fill(.white).frame(width: 8, height: 8).offset(y: -4)
-            }
+            .fill(dark ? Color(red: 0.1, green: 0.11, blue: 0.2) : Color.white)
+            Circle().fill(dark ? Color(red: 0.1, green: 0.11, blue: 0.2) : Color.white).frame(width: 30.5, height: 30.5)
+            Circle()
+                .fill(LinearGradient(colors: [tint.opacity(0.85), tint], startPoint: .top, endPoint: .bottom))
+                .frame(width: 26.5, height: 26.5).padding(.top, 2)
+            Image(systemName: glyph ?? "mappin").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+                .frame(width: 30.5, height: 30.5)
         }
+        .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
     }
 }
 
