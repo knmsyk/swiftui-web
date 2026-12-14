@@ -163,7 +163,10 @@ package final class ScrollNode<Content: View>: LayoutNode<ScrollView<Content>>, 
 
     package var axes: Axis.Set { view.axes }
     package var isScrollEnabled: Bool { environment.isScrollEnabled }
-    override package var extendsIntoSafeArea: Bool { true }
+    /// A vertical scroll view's frame reaches under the top and bottom unsafe bands (the content
+    /// inset instead); a horizontal one only along its axis, so it keeps the vertical safe area
+    /// (a one-line horizontal strip centres in the safe area, as on iOS).
+    override package var extendsIntoSafeArea: Bool { axes.contains(.vertical) }
 
     /// Safe-area insets from an enclosing `safeAreaInset`/`safeAreaPadding` or the host: the
     /// scroll view keeps its frame and insets the content (read at layout, kept for scrolling).
