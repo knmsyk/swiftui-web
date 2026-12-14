@@ -80,7 +80,7 @@ package final class _FocusStateBox<Value: Hashable> {
         node?.invalidate()
         guard let runtime = node?.runtime else { return }
         if let target = targets.first(where: { $0.value == newValue })?.node.node as? any _FocusTargetProviding {
-            runtime.focus(semanticsIdentifier: target.focusTargetIdentifier)
+            target.focusTarget()
         } else if isUnfocusedValue(newValue) {
             runtime.focus(semanticsIdentifier: nil)
         }
@@ -121,6 +121,9 @@ package final class _FocusStateBox<Value: Hashable> {
 @MainActor
 package protocol _FocusTargetProviding: AnyObject {
     var focusTargetIdentifier: Int? { get }
+    /// Moves focus to the target; a text field takes the text-field path even before the
+    /// runtime lists it as interactive (focus set while the view is still being built).
+    func focusTarget()
 }
 
 /// `focused(_:)`/`focused(_:equals:)`: registers the modified view with the focus state.

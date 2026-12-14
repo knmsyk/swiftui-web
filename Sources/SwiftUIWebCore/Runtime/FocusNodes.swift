@@ -10,7 +10,7 @@ package final class FocusedNode<Content: View, Value: Hashable>: UnaryLayoutModi
         register()
         runtime.registerFocusBox(modifier.box)
         // Focus already on this value (set before the view existed) takes effect now.
-        if let box = modifier.box, box.value == modifier.value, let id = focusTargetIdentifier { runtime.focus(semanticsIdentifier: id) }
+        if let box = modifier.box, box.value == modifier.value, focusTargetIdentifier != nil { focusTarget() }
     }
 
     override package func update(view: ModifiedContent<Content, _FocusedModifier<Value>>, environment: EnvironmentValues, force: Bool) {
@@ -32,6 +32,14 @@ package final class FocusedNode<Content: View, Value: Hashable>: UnaryLayoutModi
         if let field = descendants(where: { $0 is TextFieldNode }).first as? TextFieldNode { return field.identifier }
         if let interactive = descendants(where: { $0.isInteractiveNode }).first as? any _Interactive { return interactive.semantics.identifier }
         return descendants(where: { ($0 as? any _SemanticsProviding)?.staticSemantics != nil }).first?.semanticsIdentifier
+    }
+
+    package func focusTarget() {
+        if let field = descendants(where: { $0 is TextFieldNode }).first as? TextFieldNode {
+            runtime.focusTextField(field.identifier)
+        } else {
+            runtime.focus(semanticsIdentifier: focusTargetIdentifier)
+        }
     }
 }
 
