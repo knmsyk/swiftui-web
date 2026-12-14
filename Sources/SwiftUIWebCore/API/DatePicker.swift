@@ -74,7 +74,9 @@ public struct DatePicker<Label: View>: View {
         }
         // A grouped form row (or any iOS list row) spans its width: the label leading, the field trailing.
         return _FormLabeledRow(label: labelsHidden ? nil : AnyView(_ControlLabel(label: label)), content: content,
-                               mode: formStyle == .grouped || (platform.isIOS && inListRow) ? .groupedFull : .centered)
+                               // iOS: the compact picker spans the width wherever it is (its label leading,
+                               // its pills trailing; ios/datepicker/baseline-row: 352 of 390 beside a tag).
+                               mode: formStyle == .grouped || (platform.isIOS && (inListRow || style._kind == .compact || style._kind == .automatic)) ? .groupedFull : .centered)
     }
 }
 

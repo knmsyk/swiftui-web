@@ -104,7 +104,11 @@ package final class FormLabeledRowNode: LayoutNode<_FormLabeledRow> {
         let plan = plan(proposal)
         var dims = ViewDimensions(size: plan.size)
         dims.explicit[HorizontalAlignment._formControlColumn.key] = view.mode == .grouped || view.mode == .groupedFull || view.mode == .groupedBaseline ? 0 : plan.contentOrigin.x
-        if let baseline = labelTarget?.dimensions(in: .unspecified)[explicit: VerticalAlignment.firstTextBaseline] ?? labelTarget.map({ _ in plan.labelSize.height }) {
+        if view.mode == .groupedFull, environment.platformProfile.isIOS, labelTarget != nil, plan.labelSize.width == 0 {
+            // iOS: a picker with an empty label (`DatePicker("", …)`) has its first baseline at its
+            // top (ios/datepicker/baseline-row: a footnote tag's baseline on the pills' top edge).
+            dims.explicit[VerticalAlignment.firstTextBaseline.key] = 0
+        } else if let baseline = labelTarget?.dimensions(in: .unspecified)[explicit: VerticalAlignment.firstTextBaseline] ?? labelTarget.map({ _ in plan.labelSize.height }) {
             dims.explicit[VerticalAlignment.firstTextBaseline.key] = plan.labelOrigin.y + baseline
         }
         return dims
