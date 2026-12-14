@@ -672,12 +672,26 @@ public final class Runtime {
         // the safe area (a hosting view's implicit root stack); one root view is centred alone.
         let stacked = environmentIsIOS ? root.layoutChildren.filter { !$0.extendsIntoSafeArea } : []
         if stacked.count > 1 {
-            let share = ProposedViewSize(width: safe.width, height: safe.height / CGFloat(stacked.count))
-            let heights = stacked.map { $0.sizeThatFits(share).height }
+            // As a stack distributes: the least flexible first, each offered an equal share of
+            // what is left (a fixed 10 pt line leaves the rest to a flexible neighbour).
+            let flexibility = stacked.map { node -> CGFloat in
+                node.sizeThatFits(ProposedViewSize(width: safe.width, height: .infinity)).height
+                    - node.sizeThatFits(ProposedViewSize(width: safe.width, height: 0)).height
+            }
+            var heights = [CGFloat](repeating: 0, count: stacked.count)
+            var proposals = [ProposedViewSize](repeating: .zero, count: stacked.count)
+            var remaining = safe.height
+            let order = stacked.indices.sorted { flexibility[$0] < flexibility[$1] }
+            for (done, index) in order.enumerated() {
+                let share = ProposedViewSize(width: safe.width, height: max(0, remaining) / CGFloat(order.count - done))
+                proposals[index] = share
+                heights[index] = stacked[index].sizeThatFits(share).height
+                remaining -= heights[index]
+            }
             var y = safe.midY - heights.reduce(0, +) / 2
-            for (node, height) in zip(stacked, heights) {
-                node.place(at: CGPoint(x: safe.midX, y: y), anchor: .top, proposal: share, by: root)
-                y += height
+            for index in stacked.indices {
+                stacked[index].place(at: CGPoint(x: safe.midX, y: y), anchor: .top, proposal: proposals[index], by: root)
+                y += heights[index]
             }
         }
         for node in root.layoutChildren where stacked.count <= 1 || node.extendsIntoSafeArea {
