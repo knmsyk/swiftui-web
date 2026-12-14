@@ -211,7 +211,11 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         // A presented search hides the bar (ios/search/active) unless the search keeps it; the
         // content still lays out as under its bar (`settleBarModes`: the list keeps no top inset).
         if hiddenBySearch, let search = search(over: nodes), search.isPresented, !search.searchSource.keepsBar { return nil }
-        let titleProvider = top.descendants(where: { $0 is any _NavigationTitleProviding }).first as? any _NavigationTitleProviding
+        // Nested titles: the innermost wins (a screen's own empty title over the one its tab
+        // wrapper sets around it).
+        let titleNodes = top.descendants(where: { $0 is any _NavigationTitleProviding })
+        let innermost = titleNodes.first { node in !node.descendants(where: { $0 is any _NavigationTitleProviding }).contains { $0 !== node } }
+        let titleProvider = (innermost ?? titleNodes.first) as? any _NavigationTitleProviding
         let title = titleProvider?._navigationTitle
         let menu = (top.descendants(where: { $0 is any _ToolbarTitleMenuProviding }).first as? any _ToolbarTitleMenuProviding)?._titleMenu
         let mode = (top.descendants(where: { $0 is any _NavigationTitleDisplayModeProviding }).first as? any _NavigationTitleDisplayModeProviding)?._titleDisplayMode ?? .automatic
