@@ -340,18 +340,22 @@ struct _IOSBorderlessButtonBody: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.controlSize) private var controlSize
     @Environment(\._foregroundIsExplicit) private var foregroundIsExplicit
+    @Environment(\.font) private var environmentFont
 
     var body: some View {
+        // A font set on the button or above it wins over the control size's (iOS: a borderless
+        // button under `.font(.caption)` draws its title in the caption size).
+        let font = environmentFont ?? _ButtonSizeMetrics(controlSize, metrics: metrics, isIOS: true).font
         // A foreground style set on the button or above it wins over the tint (an enabled
         // button's label then draws in it); a disabled one still dims.
         let tint = _iosButtonTint(configuration.role, enabled: isEnabled, metrics: metrics).opacity(configuration.isPressed ? 0.5 : 1)
         if foregroundIsExplicit && isEnabled {
             configuration.label
-                .font(_ButtonSizeMetrics(controlSize, metrics: metrics, isIOS: true).font)
+                .font(font)
                 .opacity(configuration.isPressed ? 0.5 : 1)
         } else {
             configuration.label
-                .font(_ButtonSizeMetrics(controlSize, metrics: metrics, isIOS: true).font)
+                .font(font)
                 .foregroundColor(tint)
         }
     }
