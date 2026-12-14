@@ -168,6 +168,10 @@ public struct HStackLayout: Sendable {
 
 extension HStackLayout: Layout {
 
+    public func spacing(subviews: Subviews, cache: inout Void) -> ViewSpacing {
+        onMain { _StackEdgeSpacing.spacing(axis: .horizontal, subviews: subviews) }
+    }
+
     public static var layoutProperties: LayoutProperties {
         var properties = LayoutProperties()
         properties.stackOrientation = .horizontal
@@ -206,6 +210,10 @@ public struct VStackLayout: Sendable {
 }
 
 extension VStackLayout: Layout {
+
+    public func spacing(subviews: Subviews, cache: inout Void) -> ViewSpacing {
+        onMain { _StackEdgeSpacing.spacing(axis: .vertical, subviews: subviews) }
+    }
 
     public static var layoutProperties: LayoutProperties {
         var properties = LayoutProperties()
@@ -400,5 +408,21 @@ package enum _StackAxisLayout {
         if guide == first { return cursor + plan.dimensions[0][guide] }
         for index in 0..<(subviews.count - 1) { cursor += plan.sizes[index][axis] + plan.gaps[index] }
         return cursor + plan.dimensions[subviews.count - 1][guide]
+    }
+}
+
+/// A stack's spacing preferences: along the stacking axis only the first subview's leading
+/// (top) edge and the last one's trailing (bottom) edge count; across it, every subview's
+/// (iOS 27, ios/layout/padded-spacing `lazyHeader`: a padded title above a rule leaves the
+/// stack with the rule's bottom spacing, not the title's).
+@MainActor
+enum _StackEdgeSpacing {
+    static func spacing(axis: Axis, subviews: LayoutSubviews) -> ViewSpacing {
+        var spacing = ViewSpacing.zero
+        let cross: Edge.Set = axis == .vertical ? .horizontal : .vertical
+        for subview in subviews { spacing.formUnion(subview.spacing, edges: cross) }
+        if let first = subviews.first { spacing.formUnion(first.spacing, edges: axis == .vertical ? .top : .leading) }
+        if let last = subviews.last { spacing.formUnion(last.spacing, edges: axis == .vertical ? .bottom : .trailing) }
+        return spacing
     }
 }
