@@ -330,6 +330,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var tabBarCrowdedLabelPadding: CGFloat = 9.5      // iOS 27: a crowded bar's long label keeps this much each side
     package var tabPillLabelPadding: CGFloat = 20            // iOS 27: the pill reaches this far past a long label
     package var tabBarCapsuleBottomInset: CGFloat = 21
+    package var tabBarApartGap: CGFloat = 12                      // between the capsule and a set-apart tab's circle (unverified: the capsule is at its natural width)
     package var tabBarCapsuleHeight: CGFloat = 62
     /// The capsule's tint over its blurred ground: white at 31 % (251 over white;
     /// ios/representable/hostingsafearea-tabs over yellow). The glass's refraction is not drawn.

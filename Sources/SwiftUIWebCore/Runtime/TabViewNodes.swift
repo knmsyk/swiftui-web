@@ -35,6 +35,8 @@ package final class TabItemNode<Content: View>: UnaryLayoutModifierNode<Content,
         return nil
     }
 
+    package var roleTag: UInt8? { modifier.roleTag }
+
     override package var structuralChildren: [ViewNode] { super.structuralChildren + [label] }
 
     override package func unmount() {
@@ -59,10 +61,15 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
         /// The tab's `badge`, and whether the tab is enabled (`disabled` on the tab or its content).
         package let badge: String?
         package let isEnabled: Bool
+        /// A role's tab (`.search`, `.prominent`): on iOS a glass circle of its own at the bar's
+        /// trailing end, its symbol without a title.
+        package var isSetApart = false
         package var shown: ViewNode?
         package var icon: ViewNode?
         package var badgeLabel: ViewNode?
         package var segment: CGRect = .zero
+        /// The circle of a set-apart tab (nil in the capsule).
+        package var circle: CGRect?
     }
 
     private var bottomBar: Bool { PlatformMetrics.tabBarAtBottom }
@@ -102,7 +109,9 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
             let titled = entry.node.descendants(where: { $0 is any _TabItemTitled }).first as? any _TabItemTitled ?? Self.tabItem(above: entry.node)
             let badge = (Self.modifier(above: entry.node) { $0 as? any _TabBadgeProviding })?.badgeText
                 ?? (entry.node.descendants(where: { $0 is any _TabBadgeProviding }).first as? any _TabBadgeProviding)?.badgeText
-            result.append(Tab(node: entry.node, tag: tag, title: titled?.title ?? "", symbol: titled?.symbolName, badge: badge, isEnabled: entry.node.environment.isEnabled))
+            var tab = Tab(node: entry.node, tag: tag, title: titled?.title ?? "", symbol: titled?.symbolName, badge: badge, isEnabled: entry.node.environment.isEnabled)
+            tab.isSetApart = titled?.roleTag != nil
+            result.append(tab)
         }
         while titles.count > result.count { titles.removeLast().unmount() }
         while icons.count > result.count { icons.removeLast().unmount() }
@@ -154,26 +163,40 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
         let selected = tabs.firstIndex { view.selection.isSelected($0.tag) } ?? (tabs.isEmpty ? nil : 0)
         // The capsule sits on the window's bottom edge, under the home indicator's safe area.
         let bottom = size.height + runtime.safeAreaInsets.bottom
-        let natural = CGFloat(tabs.count) * PlatformMetrics.tabBarSlotWidth + 2 * PlatformMetrics.tabBarSlotPadding
-        let widest = max(0, size.width - 2 * PlatformMetrics.tabBarCapsuleMinSideInset)
+        let height = PlatformMetrics.tabBarCapsuleHeight
+        let top = bottom - PlatformMetrics.tabBarCapsuleBottomInset - height
+        // A role's tabs leave the capsule for circles of their own at the trailing end, and the
+        // capsule moves to the leading inset (iOS 27 Simulator capture: two tabs in a 189 pt
+        // capsule 20.5 in, a prominent tab's 62 pt circle 20.5 from the trailing edge).
+        let apart = tabs.indices.filter { tabs[$0].isSetApart }
+        let main = tabs.indices.filter { !tabs[$0].isSetApart }
+        var trailing = size.width - PlatformMetrics.tabBarCapsuleMinSideInset
+        for index in apart.reversed() {
+            let circle = CGRect(x: trailing - height, y: top, width: height, height: height)
+            tabs[index].circle = circle
+            tabs[index].segment = circle.insetBy(dx: PlatformMetrics.tabPillTop, dy: PlatformMetrics.tabPillTop)
+            trailing = circle.minX - PlatformMetrics.tabBarApartGap
+        }
+        let natural = CGFloat(main.count) * PlatformMetrics.tabBarSlotWidth + 2 * PlatformMetrics.tabBarSlotPadding
+        let widest = max(0, (apart.isEmpty ? size.width - PlatformMetrics.tabBarCapsuleMinSideInset : trailing) - PlatformMetrics.tabBarCapsuleMinSideInset)
         let width = min(natural, widest)
         let padding = natural > widest ? PlatformMetrics.tabBarCrowdedPadding : PlatformMetrics.tabBarSlotPadding
-        let bar = CGRect(x: (size.width - width) / 2, y: bottom - PlatformMetrics.tabBarCapsuleBottomInset - PlatformMetrics.tabBarCapsuleHeight,
-                         width: width, height: PlatformMetrics.tabBarCapsuleHeight)
+        let bar = CGRect(x: apart.isEmpty ? (size.width - width) / 2 : PlatformMetrics.tabBarCapsuleMinSideInset, y: top,
+                         width: width, height: height)
         // The slots share the bar equally, except that a crowded bar widens a slot whose label
         // needs more (iOS 27: a long label takes its width plus `tabBarCrowdedLabelPadding` on
         // each side, the other slots split what is left).
-        let labels = tabs.map { $0.shown?.sizeThatFits(.unspecified).width ?? 0 }
+        let labels = main.map { tabs[$0].shown?.sizeThatFits(.unspecified).width ?? 0 }
         let slots = Self.slotWidths(total: max(0, bar.width - 2 * padding),
                                     minima: labels.map { natural > widest ? $0 + 2 * PlatformMetrics.tabBarCrowdedLabelPadding : 0 })
         var x = bar.minX + padding
-        for index in tabs.indices {
-            let slot = slots[index]
+        for (position, index) in main.enumerated() {
+            let slot = slots[position]
             let centre = x + slot / 2
             x += slot
             // The pill is at most its own width, at least the label with its padding.
             let width = max(min(PlatformMetrics.tabPillSize.width, slot + PlatformMetrics.tabPillSlotExtra),
-                            labels[index] + 2 * PlatformMetrics.tabPillLabelPadding)
+                            labels[position] + 2 * PlatformMetrics.tabPillLabelPadding)
             tabs[index].segment = CGRect(x: centre - width / 2, y: bar.minY + PlatformMetrics.tabPillTop, width: width, height: PlatformMetrics.tabPillSize.height)
         }
         return (tabs, bar, selected)
@@ -269,10 +292,11 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
             let pill = tab.segment
             if let icon = tab.icon {
                 let size = icon.sizeThatFits(.unspecified)
-                icon.place(at: CGPoint(x: pill.midX - size.width / 2, y: pill.minY + PlatformMetrics.tabIconCenter - size.height / 2), anchor: .topLeading,
+                let centreY = tab.circle.map { $0.midY } ?? pill.minY + PlatformMetrics.tabIconCenter
+                icon.place(at: CGPoint(x: pill.midX - size.width / 2, y: centreY - size.height / 2), anchor: .topLeading,
                            proposal: ProposedViewSize(size), by: self)
             }
-            if let shown = tab.shown {
+            if let shown = tab.shown, tab.circle == nil {
                 let dimensions = shown.dimensions(in: .unspecified)
                 let baseline = dimensions[VerticalAlignment.firstTextBaseline]
                 shown.place(at: CGPoint(x: pill.midX - dimensions.width / 2, y: pill.minY + PlatformMetrics.tabLabelBaseline - baseline), anchor: .topLeading,
@@ -370,8 +394,26 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
             let content = tabs[selectedIndex].node
             content.paint(into: &list, context: context.child(at: content.presentedFrame))
         }
-        let barRect = context.absoluteRect(bar)
-        let radius = bar.height / 2
+        for glass in [bar] + tabs.compactMap(\.circle) { paintGlass(glass, into: &list, context: context) }
+        if let selectedIndex, selectedIndex < tabs.count {
+            let pill = context.absoluteRect(tabs[selectedIndex].segment)
+            list.append(.fillRRect(pill, cornerRadius: pill.height / 2, black(PlatformMetrics.tabPillAlpha)))
+        }
+        for tab in tabs {
+            if let icon = tab.icon { icon.paint(into: &list, context: context.child(at: icon.presentedFrame)) }
+            if let shown = tab.shown, tab.circle == nil { shown.paint(into: &list, context: context.child(at: shown.presentedFrame)) }
+            if let badge = tab.badgeLabel, let icon = tab.icon {
+                let capsule = context.absoluteRect(badgeCapsule(for: badge.frame.size, icon: icon.frame))
+                list.append(.fillRRect(capsule, cornerRadius: capsule.height / 2, PlatformMetrics.tabBadgeFill))
+                badge.paint(into: &list, context: context.child(at: badge.presentedFrame))
+            }
+        }
+    }
+
+    /// One glass shape of the bar: the capsule or a set-apart tab's circle.
+    private func paintGlass(_ shape: CGRect, into list: inout DisplayList, context: PaintContext) {
+        let barRect = context.absoluteRect(shape)
+        let radius = shape.height / 2
         // The shadow: a few rings below the capsule, fading out over 20 pt (approximate: the real
         // one is blurred; iOS 27 is fainter, ios/tabs/four: one to three levels under white).
         for (spread, alpha) in [(2.0, 0.035), (6.0, 0.025), (11.0, 0.018), (17.0, 0.012)] {
@@ -395,19 +437,6 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
             let gradient = DisplayGradient(kind: .linear(start: CGPoint(x: rim.midX, y: rim.minY), end: CGPoint(x: rim.midX, y: rim.maxY)),
                                            stops: [.init(location: 0, color: edge), .init(location: 0.5, color: side), .init(location: 1, color: edge)])
             list.append(.strokeGradient(Path(roundedRect: rim, cornerRadius: rim.height / 2), style: StrokeStyle(lineWidth: 0.5), gradient))
-        }
-        if let selectedIndex, selectedIndex < tabs.count {
-            let pill = context.absoluteRect(tabs[selectedIndex].segment)
-            list.append(.fillRRect(pill, cornerRadius: pill.height / 2, black(PlatformMetrics.tabPillAlpha)))
-        }
-        for tab in tabs {
-            if let icon = tab.icon { icon.paint(into: &list, context: context.child(at: icon.presentedFrame)) }
-            if let shown = tab.shown { shown.paint(into: &list, context: context.child(at: shown.presentedFrame)) }
-            if let badge = tab.badgeLabel, let icon = tab.icon {
-                let capsule = context.absoluteRect(badgeCapsule(for: badge.frame.size, icon: icon.frame))
-                list.append(.fillRRect(capsule, cornerRadius: capsule.height / 2, PlatformMetrics.tabBadgeFill))
-                badge.paint(into: &list, context: context.child(at: badge.presentedFrame))
-            }
         }
     }
 
@@ -454,6 +483,8 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
 package protocol _TabItemTitled: AnyObject {
     var title: String { get }
     var symbolName: String? { get }
+    /// The tab's role tag (`TabRole.tag`), nil without a role.
+    var roleTag: UInt8? { get }
 }
 
 extension TabItemNode: _TabItemTitled {}

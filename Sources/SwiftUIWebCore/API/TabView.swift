@@ -77,6 +77,8 @@ public struct Tab<Value: Hashable, Content: View, Label: View>: TabContent {
     nonisolated(unsafe) package let value: Value?
     nonisolated(unsafe) package let content: Content
     nonisolated(unsafe) package let label: Label
+    /// The role's tag, if any (`.search`, `.prominent`): the iOS bar sets such a tab apart.
+    package var roleTag: UInt8? = nil
 
     /// Creates a tab with a custom label (a role sets it apart: `.search` is the last tab, as
     /// on iOS, where it already is in the builder's order).
@@ -84,13 +86,14 @@ public struct Tab<Value: Hashable, Content: View, Label: View>: TabContent {
         self.value = value
         self.content = content()
         self.label = label()
+        roleTag = role?.tag
     }
 
     public var body: some View {
         if let value {
-            leaf.tabItem { label }.tag(value)
+            leaf.modifier(_TabItemModifier(label: AnyView(label), roleTag: roleTag)).tag(value)
         } else {
-            leaf.tabItem { label }
+            leaf.modifier(_TabItemModifier(label: AnyView(label), roleTag: roleTag))
         }
     }
 
@@ -186,6 +189,7 @@ extension Tab where Value == Never {
         value = nil
         self.content = content()
         self.label = label()
+        roleTag = role?.tag
     }
 }
 
@@ -464,6 +468,7 @@ extension _TabViewPrimitive: View {
 /// `tabItem`: the label of a tab (its text titles the tab bar's segment).
 public struct _TabItemModifier {
     package let label: AnyView
+    package var roleTag: UInt8? = nil
 }
 
 extension _TabItemModifier: ViewModifier {

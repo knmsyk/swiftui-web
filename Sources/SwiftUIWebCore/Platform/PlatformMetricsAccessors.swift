@@ -263,6 +263,7 @@ extension PlatformMetrics {
     package static var tabBarCrowdedLabelPadding: CGFloat { current.tabBarCrowdedLabelPadding }
     package static var tabPillLabelPadding: CGFloat { current.tabPillLabelPadding }
     package static var tabBarCapsuleBottomInset: CGFloat { current.tabBarCapsuleBottomInset }
+    package static var tabBarApartGap: CGFloat { current.tabBarApartGap }
     package static var tabBarCapsuleHeight: CGFloat { current.tabBarCapsuleHeight }
     package static var tabBarCapsuleFill: RGBA { current.tabBarCapsuleFill }
     package static var tabBarGlassSigma: CGFloat { current.tabBarGlassSigma }
