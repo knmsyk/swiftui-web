@@ -257,6 +257,15 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
         }
     }
 
+    /// iOS: the band the floating bar covers below the selected tab's content is unsafe area,
+    /// so a background ignoring the safe area reaches the window's bottom under the bar.
+    override package func providedSafeAreaInsets(for child: ViewNode) -> EdgeInsets {
+        guard bottomBar, environment.platformProfile.isIOS, let selectedIndex, selectedIndex < tabs.count, tabs[selectedIndex].node === child else {
+            return EdgeInsets()
+        }
+        return EdgeInsets(top: 0, leading: 0, bottom: max(0, PlatformMetrics.tabBarContentBottomInset - runtime.safeAreaInsets.bottom), trailing: 0)
+    }
+
     /// The red capsule behind a badge's text (ios/tabs/badges): its left edge `tabBadgeLeading`
     /// right of the symbol's centre, its top `tabBadgeRise` above the symbol, at least
     /// `tabBadgeMinimumWidth` wide.
