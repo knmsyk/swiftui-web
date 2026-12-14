@@ -216,6 +216,10 @@ extension PlatformMetricsTable {
         t.unavailableDescriptionInset = 32                             // the description wraps 32 in from each side (289 of 390)
         t.searchFieldHeight = 146.0 / 3                                // iOS 27: 48.67 tall (17e captures; 48.5 on the 2x grid), 9.75 below the band's top
         t.searchFieldTop = 9.75
+        // Presented without a keyboard (ios/search/active step 1), the capsule keeps its place: 28 in
+        // and 9.75 down, narrowed by the 48 pt cancel circle 12 to its right.
+        t.searchPresentedFieldInset = 28
+        t.searchPresentedFieldTop = 9.75
         // iOS 27 (iPhone 17e captures): a black magnifier, the prompt in the secondary label
         // colour (151 over white) and a faint hairline rim.
         t.searchMagnifierIsPrimary = true
