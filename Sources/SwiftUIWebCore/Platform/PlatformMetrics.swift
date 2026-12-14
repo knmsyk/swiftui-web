@@ -684,6 +684,10 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var unavailableActionsGap: CGFloat = 6
     package var unavailableBottomPadding: CGFloat = 26
     package var unavailableActionsBottomPadding: CGFloat = 20
+    /// The column's padding in a list row, where it differs (nil: as elsewhere).
+    package var unavailableListTopPadding: CGFloat?
+    package var unavailableListBottomPadding: CGFloat?
+    package var unavailableListActionsBottomPadding: CGFloat?
 
     // Lazy grids (macOS 26.2: fixture lazy/grids, Docs/elements/Lazy.md)
     package var gridItemSpacing: CGFloat = 8

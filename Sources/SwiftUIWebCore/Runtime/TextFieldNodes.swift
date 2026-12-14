@@ -170,7 +170,8 @@ package final class TextFieldNode: LeafNode<_TextFieldCore>, _Interactive {
                                    environment._isDark ? RGBA(r: 128, g: 128, b: 128, a: PlatformMetrics.textFieldBorderAlpha) : environment._ink(PlatformMetrics.textFieldBorderAlpha)))
             list.append(.fillRRect(bounds, cornerRadius: PlatformMetrics.textFieldCornerRadius,
                                    environment._controlBackground.multiplyingAlpha(by: enabled || environment._isDark ? 1 : PlatformMetrics.textFieldDisabledFillAlpha)))
-            if runtime.focusedTextFieldIdentifier == identifier {
+            // macOS rings the focused field; iOS draws no focus ring (the caret shows focus).
+            if runtime.focusedTextFieldIdentifier == identifier, !environment.platformProfile.isIOS {
                 let ring = bounds.insetBy(dx: -PlatformMetrics.focusRingWidth / 2, dy: -PlatformMetrics.focusRingWidth / 2)
                 list.append(.strokePath(Path(roundedRect: ring, cornerRadius: PlatformMetrics.textFieldCornerRadius + PlatformMetrics.focusRingWidth / 2, style: .circular),
                                         style: StrokeStyle(lineWidth: PlatformMetrics.focusRingWidth),

@@ -438,19 +438,23 @@ package final class PaddingNode<Content: View>: UnaryLayoutModifierNode<Content,
     override package func childOrigin(_ child: ViewDimensions, in size: CGSize) -> CGPoint {
         CGPoint(x: insets.leading, y: insets.top)
     }
-    /// The content's spacing, each edge's minima less the padding on that edge (a title padded
-    /// 4 below keeps 4 less of its text spacing to what follows).
+    /// The content's spacing, except that a padded edge keeps only the plain default there (iOS
+    /// 27, ios/layout/padded-spacing: a title padded 4 sits 8 above a rule and 8 below an empty
+    /// scroll view, not its text spacing).
     override package func spacing(of target: ViewNode) -> ViewSpacing {
         var spacing = target.layoutSpacing
         let insets = insets
-        for (key, value) in spacing.minima {
-            let inset: CGFloat = switch key.edge {
+        let plain = ViewSpacing()
+        for edge in Edge.allCases {
+            let inset: CGFloat = switch edge {
             case .top: insets.top
             case .bottom: insets.bottom
             case .leading: insets.leading
             case .trailing: insets.trailing
             }
-            if inset != 0 { spacing.minima[key] = max(0, value - inset) }
+            guard inset != 0 else { continue }
+            for key in spacing.minima.keys where key.edge == edge { spacing.minima[key] = nil }
+            for (key, value) in plain.minima where key.edge == edge { spacing.minima[key] = value }
         }
         return spacing
     }

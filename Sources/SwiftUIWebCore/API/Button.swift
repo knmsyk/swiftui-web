@@ -288,8 +288,15 @@ struct _PlatformButtonBody: View {
     @Environment(\.platformProfile) private var profile
     @Environment(\.isEnabled) private var isEnabled
 
+    @Environment(\._iOSBarItem) private var iOSBarItem
+
     var body: some View {
-        if profile.isIOS {
+        if profile.isIOS, iOSBarItem, kind == .bordered || kind == .prominent {
+            // In an iOS bar a bordered button is the bar's glass pill, a prominent one the tinted
+            // pill (iOS 27: a `.borderedProminent` confirmation item is the full 44 pt semibold pill).
+            configuration.label.modifier(_IOSBarPill(prominent: kind == .prominent, isPressed: configuration.isPressed,
+                                                     iconOnly: configuration._labelIsIcon))
+        } else if profile.isIOS {
             switch kind {
             case .automatic, .borderless: _IOSBorderlessButtonBody(configuration: configuration, metrics: profile.metrics)
             case .bordered: _IOSBorderedButtonBody(configuration: configuration, metrics: profile.metrics, prominent: false)

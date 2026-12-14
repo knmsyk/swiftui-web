@@ -213,6 +213,11 @@ extension PlatformMetricsTable {
         t.unavailableIconGap = 20
         t.unavailableDescriptionGap = 3
         t.unavailableDescriptionBottom = 24                            // the column sits 6 higher than with 12
+        // In a list row (ios/unavailable/in-list, basic `inList`): 16⅙ above, 16⅙ below actions,
+        // 19⅙ below a title alone.
+        t.unavailableListTopPadding = 97.0 / 6
+        t.unavailableListActionsBottomPadding = 97.0 / 6
+        t.unavailableListBottomPadding = 115.0 / 6
         t.unavailableDescriptionInset = 32                             // the description wraps 32 in from each side (289 of 390)
         t.searchFieldHeight = 146.0 / 3                                // iOS 27: 48.67 tall (17e captures; 48.5 on the 2x grid), 9.75 below the band's top
         t.searchFieldTop = 9.75

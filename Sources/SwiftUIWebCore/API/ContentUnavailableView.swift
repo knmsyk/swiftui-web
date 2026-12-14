@@ -40,6 +40,15 @@ struct _UnavailableColumn<Label: View, Description: View, Actions: View>: View {
     let description: Description
     let actions: Actions
     let showsIcon: Bool
+    @Environment(\._inListRow) private var inListRow
+
+    /// In a list row iOS pads the column less (ios/unavailable/in-list, ios/unavailable/basic `inList`).
+    private func bottomPadding(hasActions: Bool) -> CGFloat {
+        if inListRow, let list = hasActions ? PlatformMetrics.unavailableListActionsBottomPadding : PlatformMetrics.unavailableListBottomPadding {
+            return list
+        }
+        return hasActions ? PlatformMetrics.unavailableActionsBottomPadding : PlatformMetrics.unavailableBottomPadding
+    }
 
     var body: some View {
         let hasActions = Actions.self != EmptyView.self
@@ -54,8 +63,8 @@ struct _UnavailableColumn<Label: View, Description: View, Actions: View>: View {
                 HStack { actions }.padding(.top, PlatformMetrics.unavailableActionsGap)
             }
         }
-        .padding(.top, PlatformMetrics.unavailableTopPadding)
-        .padding(.bottom, hasActions ? PlatformMetrics.unavailableActionsBottomPadding : PlatformMetrics.unavailableBottomPadding)
+        .padding(.top, inListRow ? PlatformMetrics.unavailableListTopPadding ?? PlatformMetrics.unavailableTopPadding : PlatformMetrics.unavailableTopPadding)
+        .padding(.bottom, bottomPadding(hasActions: hasActions))
         .fixedSize(horizontal: false, vertical: true)   // keeps its lines in a short cell (iOS `search` wraps to two)
     }
 }
