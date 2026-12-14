@@ -516,7 +516,13 @@ struct _IOSBarItemsView: View {
 
     private func pills(_ group: ToolbarItemPlacement.Group) -> some View {
         ForEach(Array(runs(group).enumerated()), id: \.offset) { entry in
-            if entry.element.count == 1 {
+            if entry.element.count == 1, entry.element[0].isGroup, !entry.element[0].placement.isProminentOnIOS {
+                // A `ToolbarItemGroup`'s plain items share one capsule too (iOS 27: a search
+                // button and a "…" menu in one group sit in a single glass pill).
+                HStack(spacing: PlatformMetrics.navigationBarSharedItemSpacing) { item(entry.element[0], sharedGlass: true) }
+                    .padding(.horizontal, PlatformMetrics.navigationBarSharedInset)
+                    .background(_IOSBarGlass(prominent: false, isPressed: false))
+            } else if entry.element.count == 1 {
                 item(entry.element[0])
             } else {
                 HStack(spacing: PlatformMetrics.navigationBarSharedItemSpacing) {
