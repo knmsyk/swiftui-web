@@ -144,6 +144,13 @@ package final class ImageNode: LeafNode<Image>, _FrameSubscriber, _ImageNodeMark
         return resource?.pointSize(scheme: environment.colorScheme, idiom: environment.assetIdiom) ?? .zero
     }
 
+    /// A symbol spaces like text in its font vertically (a caption-font row of symbols and dates
+    /// sits a caption's 7.53 above an empty scroll view); other images like any view.
+    override package var layoutSpacing: ViewSpacing {
+        guard symbol != nil else { return ViewSpacing() }
+        return ViewSpacing.text(runtime.textEngine.metrics(for: environment._resolvedFont))
+    }
+
     override package func computeSizeThatFits(_ proposal: ProposedViewSize) -> CGSize {
         let size = pointSize
         guard view.resizing != nil else { return size }
