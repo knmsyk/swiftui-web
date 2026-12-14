@@ -671,6 +671,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     // ContentUnavailableView (macOS 26.2: fixture unavailable/basic, Docs/elements/ContentUnavailableView.md)
     package var unavailableSpacing: CGFloat = 12
     package var unavailableTitleIsPrimary = false
+    package var unavailableIconIsSecondary = false              // iOS 27: the symbol in the secondary colour, not tertiary
     package var unavailableTopPadding: CGFloat = 20
     /// macOS 27 / iOS (unavailable/corners, probed 2026-10-11): the symbol's size (36 pt: the
     /// tray is 50 × 37.5 against Apple's 50.5 × 36.5) and its gap to the title; the description

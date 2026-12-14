@@ -79,7 +79,7 @@ struct _UnavailableColumn<Label: View, Description: View, Actions: View>: View {
     }
 }
 
-/// The unavailable view's label: the icon (a symbol at 36 pt, the secondary colour, iOS 27: 60,60,67 at 0.6 in ios/unavailable/basic) above the
+/// The unavailable view's label: the icon (a symbol at 36 pt, tertiary; iOS 27 secondary: 60,60,67 at 0.6 in ios/unavailable/basic) above the
 /// title (title3 bold, secondary), 24 apart, both centred; without the icon when the column
 /// does not fit (`ViewThatFits` above).
 struct _UnavailableLabelStyle: LabelStyle {
@@ -88,11 +88,12 @@ struct _UnavailableLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         VStack(spacing: PlatformMetrics.unavailableIconGap) {
             if showsIcon {
-                configuration.icon.font(.system(size: PlatformMetrics.unavailableIconSize)).foregroundStyle(.secondary)
+                configuration.icon.font(.system(size: PlatformMetrics.unavailableIconSize))
+                    .foregroundStyle(PlatformMetrics.unavailableIconIsSecondary ? HierarchicalShapeStyle.secondary : HierarchicalShapeStyle.tertiary)
             }
             // iOS draws the title in the primary colour (ios/unavailable/basic); macOS dims it.
             configuration.title.font(.title3).fontWeight(.bold)
-                .foregroundStyle(PlatformMetrics.unavailableTitleIsPrimary ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                .foregroundStyle(PlatformMetrics.unavailableTitleIsPrimary ? HierarchicalShapeStyle.primary : HierarchicalShapeStyle.secondary)
                 .multilineTextAlignment(.center)
         }
     }
