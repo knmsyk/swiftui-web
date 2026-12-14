@@ -211,6 +211,11 @@ package final class TextFieldNode: LeafNode<_TextFieldCore>, _Interactive {
                         }
                         y += lineHeight
                     }
+                } else if !focused, environment.platformProfile.isIOS, textWidth(text) > rect.width + 0.5 {
+                    // iOS: a field not being edited ends a value too long for it with an ellipsis.
+                    var shown = Substring(text)
+                    while !shown.isEmpty, textWidth(String(shown) + "…") > rect.width + 0.5 { shown = shown.dropLast() }
+                    list.append(.drawText(String(shown) + "…", DisplayFont(font), origin: baseline, color))
                 } else {
                     list.append(.drawText(text, DisplayFont(font), origin: baseline, color))
                 }
