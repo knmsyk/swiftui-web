@@ -220,6 +220,7 @@ extension PlatformMetricsTable {
         // and 9.75 down, narrowed by the 48 pt cancel circle 12 to its right.
         t.searchPresentedFieldInset = 28
         t.searchPresentedFieldTop = 9.75
+        t.searchCancelGlyphSize = 22
         // iOS 27 (iPhone 17e captures): a black magnifier, the prompt in the secondary label
         // colour (151 over white) and a faint hairline rim.
         t.searchMagnifierIsPrimary = true

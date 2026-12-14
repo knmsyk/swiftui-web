@@ -396,9 +396,12 @@ struct _IOSSearchBarView: View {
                             .background(Circle().fill(Color(PlatformMetrics.searchFieldFill))
                                 .shadow(color: Color.black.opacity(PlatformMetrics.searchFieldShadowAlpha),
                                         radius: PlatformMetrics.searchFieldShadowRadius, y: PlatformMetrics.searchFieldShadowOffset))
+                            .overlay(_IOSGlassRim(alpha: PlatformMetrics.searchFieldRimAlpha))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Cancel")
+                    // In line with the capsule (ios/search/active step 1: both 9.75 down).
+                    .padding(.top, PlatformMetrics.searchPresentedFieldTop)
                 }
             }
             .padding(.horizontal, presented ? PlatformMetrics.searchPresentedFieldInset : PlatformMetrics.searchFieldInset)
