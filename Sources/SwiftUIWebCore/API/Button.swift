@@ -17,6 +17,8 @@ package final class _ActionBox: @unchecked Sendable {
     /// A value link's value (`NavigationLink(value:)`): in a list with a selection it is the
     /// row's selection tag.
     package private(set) var linkValue: AnyHashable?
+    /// A link that cannot navigate (iOS: outside any navigation stack), drawn dimmed.
+    package var isDisabled = false
     package init(_ run: @escaping @MainActor () -> Void) { self.run = run }
     package init(linkValue: AnyHashable?, _ run: @escaping @MainActor () -> Void) {
         self.run = run

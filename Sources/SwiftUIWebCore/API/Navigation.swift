@@ -250,8 +250,13 @@ public struct NavigationLink<Label: View, Destination: View>: View {
         if inListRow && platform.isIOS {
             // iOS: the label fills the row, which shows a chevron at its trailing edge; the label's
             // content ends before the chevron (a trailing value sits 13 pt left of it).
+            // Outside any navigation stack the link cannot push: iOS draws the row at half
+            // opacity, chevron included.
+            let _ = action.isDisabled = context == nil
             label.padding(.trailing, PlatformMetrics.listLinkChevronReserve)
-                .frame(maxWidth: .infinity, alignment: .leading).layoutValue(key: NavigationLinkActivationKey.self, value: action)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .opacity(context == nil ? PlatformMetrics.disabledNavigationLinkOpacity : 1)
+                .layoutValue(key: NavigationLinkActivationKey.self, value: action)
         } else if inListRow {
             // A list row: the row itself is the press target (`ListContentNode`).
             label.layoutValue(key: NavigationLinkActivationKey.self, value: action)
