@@ -220,8 +220,8 @@ class Catalog:
                 size = pdf_size(path)
                 if size is None:
                     warn(f"{name}: cannot read the size of {filename}"); continue
-                if shutil.which("sips") is None:
-                    warn(f"{name}: {filename} needs sips to rasterise (not found)"); continue
+                if shutil.which("sips") is None and shutil.which("pdftocairo") is None:
+                    warn(f"{name}: {filename} needs sips or pdftocairo to rasterise (neither found)"); continue
                 for scale in (1, 2, 3):
                     pixels = (int(round(size[0] * scale)), int(round(size[1] * scale)))
                     rendered = self.rasterize(path, pixels, scale)
@@ -337,8 +337,17 @@ class Catalog:
         relative = path.relative_to(self.root.parent).with_name(f"{path.stem}{'' if scale == 1 else f'@{scale}x'}.png")
         destination = (self.out / relative) if self.out else (self.root.parent / relative)
         destination.parent.mkdir(parents=True, exist_ok=True)
-        result = subprocess.run(["sips", "-s", "format", "png", "-z", str(pixels[1]), str(pixels[0]), str(path), "--out", str(destination)],
-                                capture_output=True)
+        if shutil.which("sips"):
+            result = subprocess.run(["sips", "-s", "format", "png", "-z", str(pixels[1]), str(pixels[0]), str(path), "--out", str(destination)],
+                                    capture_output=True)
+        elif shutil.which("pdftocairo"):
+            # Elsewhere (Linux), poppler's pdftocairo draws the first page at the same pixel size,
+            # keeping its transparency.
+            result = subprocess.run(["pdftocairo", "-png", "-singlefile", "-transp", "-f", "1", "-l", "1",
+                                     "-scale-to-x", str(pixels[0]), "-scale-to-y", str(pixels[1]), str(path),
+                                     str(destination.with_suffix(""))], capture_output=True)
+        else:
+            return None
         if result.returncode != 0 or not destination.exists(): return None
         return relative.as_posix()
 

@@ -248,6 +248,7 @@ extension PlatformMetricsTable {
         t.searchFieldFill = RGBA(r: 252, g: 253, b: 255, a: 0.67)      // (248) over the grouped ground
         t.datePills = true
         t.datePillHeight = 103.0 / 3                                   // iOS 27: 34⅓ (38.5 on iOS 26)
+        t.datePillCornerRadius = 103.0 / 6                             // iOS 27: a capsule (ios/datepicker/compact)
         t.dateTimePillHeight = 36                                      // iOS 27: 36 (40 on iOS 26)
         t.listSelectionInset = 0
         t.listSelectionCornerRadius = 0

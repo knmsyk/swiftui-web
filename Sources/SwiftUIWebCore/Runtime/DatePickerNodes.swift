@@ -315,7 +315,7 @@ package final class DateFieldNode: LeafNode<_DateFieldHost>, _Interactive, _KeyH
             let color = Color.primary.resolve(in: environment)
             for (text, rect) in pillRects {
                 let pill = context.absoluteRect(rect)
-                if enabled { list.append(.fillRRect(pill, cornerRadius: PlatformMetrics.datePillCornerRadius, black(PlatformMetrics.datePillAlpha))) }
+                if enabled { list.append(.fillRRect(pill, cornerRadius: min(PlatformMetrics.datePillCornerRadius, pill.height / 2), black(PlatformMetrics.datePillAlpha))) }
                 let origin = CGPoint(x: pill.minX + PlatformMetrics.datePillPadding, y: pill.minY + (pill.height - lineHeight) / 2)
                 _drawText(text, font: font, lineTop: origin, color: color, into: &list)
             }
