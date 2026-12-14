@@ -307,10 +307,12 @@ package final class DateFieldNode: LeafNode<_DateFieldHost>, _Interactive, _KeyH
         let dark = environment.colorScheme == .dark
         let black = { (alpha: Double) in self.environment._ink(alpha) }
         if pills {
-            // iOS: a tinted pill per value with the text centred; disabled, the texts alone.
+            // iOS: a tinted pill per value with the text centred; disabled, the texts alone. The
+            // pill is UIKit's: its text is the label colour whatever SwiftUI foreground style is
+            // set around it (an iOS 27 capture under `.foregroundColor(.secondary)`).
             let font = pillFont
             let lineHeight = environment.platformProfile.systemFontMetrics(for: font).lineHeight
-            let color = (environment.foregroundColor ?? .primary).resolve(in: environment)
+            let color = Color.primary.resolve(in: environment)
             for (text, rect) in pillRects {
                 let pill = context.absoluteRect(rect)
                 if enabled { list.append(.fillRRect(pill, cornerRadius: PlatformMetrics.datePillCornerRadius, black(PlatformMetrics.datePillAlpha))) }
