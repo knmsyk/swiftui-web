@@ -100,7 +100,7 @@ public struct Material: ShapeStyle, Hashable, Sendable {
         case .regular, .bar: return 0.82
         case .thick: return 0.9
         case .ultraThick: return 0.96
-        case .scrollEdge: return 0.8
+        case .scrollEdge: return 0.6
         }
     }
     package var blurRadius: CGFloat {
@@ -110,7 +110,7 @@ public struct Material: ShapeStyle, Hashable, Sendable {
         case .regular, .bar: return 20
         case .thick: return 24
         case .ultraThick: return 28
-        case .scrollEdge: return 30
+        case .scrollEdge: return 12
         }
     }
 

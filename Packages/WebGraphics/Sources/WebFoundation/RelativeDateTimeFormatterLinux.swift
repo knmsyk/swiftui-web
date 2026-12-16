@@ -33,7 +33,19 @@ open class RelativeDateTimeFormatter: Formatter, @unchecked Sendable {
         case .listItem: style.capitalizationContext = .listItem
         default: break
         }
-        // The anchored style speaks of its anchor as seen from the date it formats.
+        // The anchored style speaks of its anchor as seen from the date it formats. Apple's
+        // formatter takes the largest unit that is not zero and truncates it (119 seconds is
+        // "1 minute ago", 90 minutes "1 hour ago", 13 days "last week") where the style rounds,
+        // so the reference date moves to the last whole unit before formatting.
+        let calendar = self.calendar ?? .current
+        let components: [Calendar.Component] = [.year, .month, .weekOfMonth, .day, .hour, .minute, .second]
+        let earlier = min(date, referenceDate), later = max(date, referenceDate)
+        let difference = calendar.dateComponents(Set(components), from: earlier, to: later)
+        for unit in components {
+            guard let value = difference.value(for: unit), value != 0 else { continue }
+            let whole = calendar.date(byAdding: unit, value: referenceDate < date ? -value : value, to: date) ?? referenceDate
+            return style.format(whole)
+        }
         return style.format(referenceDate)
     }
 

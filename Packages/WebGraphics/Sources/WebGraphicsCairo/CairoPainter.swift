@@ -110,14 +110,22 @@ public final class CairoPainter {
             case .endGroup:
                 guard let group = groups.popLast() else { continue }
                 end(group, context)
-            case .backdropBlur(let path, let bounds, _, _):
-                // No backdrop access here: a translucent white over the path stands in for the blur.
+            case .backdropBlur(let path, let bounds, let radius, let saturation):
+                // What is already drawn under the path, blurred (a Gaussian of sigma `radius`, as the
+                // browser painter does); a translucent white stands in where the target has no pixels.
                 cairo_save(context)
                 addPath(context, path)
                 cairo_clip(context)
-                cairo_set_source_rgba(context, 1, 1, 1, 0.6)
-                addRect(context, bounds)
-                cairo_fill(context)
+                if let blurred = Self.blurredBackdrop(context, bounds: bounds, radius: radius, saturation: saturation) {
+                    cairo_identity_matrix(context)
+                    cairo_set_source_surface(context, blurred.surface, blurred.origin.x, blurred.origin.y)
+                    cairo_paint(context)
+                    cairo_surface_destroy(blurred.surface)
+                } else {
+                    cairo_set_source_rgba(context, 1, 1, 1, 0.6)
+                    addRect(context, bounds)
+                    cairo_fill(context)
+                }
                 cairo_restore(context)
             case .concat(let transform):
                 var matrix = cairo_matrix_t(xx: Double(transform.a), yx: Double(transform.b), xy: Double(transform.c), yy: Double(transform.d), x0: Double(transform.tx), y0: Double(transform.ty))
@@ -227,6 +235,85 @@ public final class CairoPainter {
             if let mask { cairo_mask(context, mask); cairo_pattern_destroy(mask) } else { cairo_paint(context) }
             cairo_pattern_destroy(content)
         }
+    }
+
+    /// The pixels of the context's current target under `bounds` (widened by the blur's reach),
+    /// blurred and saturated, with their device position; nil when the target is not an image.
+    private static func blurredBackdrop(_ context: OpaquePointer, bounds: CGRect, radius: CGFloat, saturation: Double) -> (surface: OpaquePointer, origin: (x: Double, y: Double))? {
+        guard let target = cairo_get_group_target(context), cairo_surface_get_type(target) == CAIRO_SURFACE_TYPE_IMAGE,
+              cairo_image_surface_get_format(target) == CAIRO_FORMAT_ARGB32 else { return nil }
+        cairo_surface_flush(target)
+        let width = Int(cairo_image_surface_get_width(target)), height = Int(cairo_image_surface_get_height(target))
+        var offsetX = 0.0, offsetY = 0.0
+        cairo_surface_get_device_offset(target, &offsetX, &offsetY)
+        var matrix = cairo_matrix_t()
+        cairo_get_matrix(context, &matrix)
+        let scale = (matrix.yy * matrix.yy + matrix.yx * matrix.yx).squareRoot()
+        let sigma = Double(radius) * scale
+        // The bounds' corners in the target's pixels.
+        var xs: [Double] = [], ys: [Double] = []
+        for (x, y) in [(bounds.minX, bounds.minY), (bounds.maxX, bounds.minY), (bounds.minX, bounds.maxY), (bounds.maxX, bounds.maxY)] {
+            var dx = Double(x), dy = Double(y)
+            cairo_user_to_device(context, &dx, &dy)
+            xs.append(dx + offsetX); ys.append(dy + offsetY)
+        }
+        let reach = Int((3 * sigma).rounded(.up))
+        let x0 = max(0, Int(xs.min()!.rounded(.down)) - reach), y0 = max(0, Int(ys.min()!.rounded(.down)) - reach)
+        let x1 = min(width, Int(xs.max()!.rounded(.up)) + reach), y1 = min(height, Int(ys.max()!.rounded(.up)) + reach)
+        let w = x1 - x0, h = y1 - y0
+        guard w > 0, h > 0, let data = cairo_image_surface_get_data(target),
+              let out = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, Int32(w), Int32(h)), let outData = cairo_image_surface_get_data(out) else { return nil }
+        let stride = Int(cairo_image_surface_get_stride(target)), outStride = Int(cairo_image_surface_get_stride(out))
+        // Four premultiplied channels, blurred apart (three box passes each way).
+        var channels = [[Double]](repeating: [Double](repeating: 0, count: w * h), count: 4)
+        for y in 0..<h {
+            let row = data + (y0 + y) * stride + x0 * 4
+            for x in 0..<w { for c in 0..<4 { channels[c][y * w + x] = Double(row[x * 4 + c]) } }
+        }
+        if sigma >= 0.5 {
+            let box = max(1, Int((sigma * 3 * (2 * Double.pi).squareRoot() / 4 + 0.5).rounded(.down)))
+            var scratch = [Double](repeating: 0, count: max(w, h))
+            func pass(_ values: inout [Double], count: Int, step: Int, start: Int) {
+                let half = box / 2
+                var sum = 0.0
+                for i in 0..<count { scratch[i] = values[start + i * step] }
+                // The edges hold their last pixel, as the browser's clamped sampling does.
+                for i in -half...half { sum += scratch[min(max(i, 0), count - 1)] }
+                for i in 0..<count {
+                    values[start + i * step] = sum / Double(2 * half + 1)
+                    sum -= scratch[min(max(i - half, 0), count - 1)]
+                    sum += scratch[min(i + half + 1, count - 1)]
+                }
+            }
+            for c in 0..<4 {
+                for _ in 0..<3 {
+                    for y in 0..<h { pass(&channels[c], count: w, step: 1, start: y * w) }
+                    for x in 0..<w { pass(&channels[c], count: h, step: w, start: x) }
+                }
+            }
+        }
+        // Little-endian ARGB32: blue, green, red, alpha in memory.
+        let (lr, lg, lb) = (0.2126, 0.7152, 0.0722)
+        for y in 0..<h {
+            let row = outData + y * outStride
+            for x in 0..<w {
+                let i = y * w + x
+                var b = channels[0][i], g = channels[1][i], r = channels[2][i]
+                let a = channels[3][i]
+                if saturation != 1 {
+                    let s = saturation
+                    let nr = (lr + (1 - lr) * s) * r + (lg - lg * s) * g + (lb - lb * s) * b
+                    let ng = (lr - lr * s) * r + (lg + (1 - lg) * s) * g + (lb - lb * s) * b
+                    let nb = (lr - lr * s) * r + (lg - lg * s) * g + (lb + (1 - lb) * s) * b
+                    (r, g, b) = (nr, ng, nb)
+                }
+                func byte(_ v: Double) -> UInt8 { UInt8(max(0, min(a, v)).rounded()) }
+                row[x * 4] = byte(b); row[x * 4 + 1] = byte(g); row[x * 4 + 2] = byte(r)
+                row[x * 4 + 3] = UInt8(max(0, min(255, a)).rounded())
+            }
+        }
+        cairo_surface_mark_dirty(out)
+        return (out, (Double(x0) - offsetX, Double(y0) - offsetY))
     }
 
     /// The shadow's coverage: `pattern` drawn at `offset` into an alpha surface the size of the

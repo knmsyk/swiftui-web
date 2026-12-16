@@ -177,6 +177,9 @@ package struct _LabelIconLayout: Equatable {
     package var scale: Image.Scale?
     /// The icon overflows the row rather than growing it (iOS 27: a row is its title's line).
     package var iconOverflows: Bool
+    /// A label deeper in a row (under a vertical stack): its icon keeps its own size and style,
+    /// and the slot and spacing scale with the label's font against body.
+    package var nested = false
 
     package init(iconWidth: CGFloat, spacing: CGFloat, tint: Color, scale: Image.Scale? = nil, iconOverflows: Bool = false) {
         self.iconWidth = iconWidth
@@ -202,12 +205,25 @@ extension EnvironmentValues {
 package struct _TitleAndIconLabel: View {
     package let configuration: LabelStyleConfiguration
     @Environment(\._labelIconLayout) private var iconLayout
+    @Environment(\.font) private var font
+    @Environment(\.platformProfile) private var profile
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     package init(configuration: LabelStyleConfiguration) { self.configuration = configuration }
 
     package var body: some View {
         let icon = configuration.icon
-        if let iconLayout {
+        if let iconLayout, iconLayout.nested {
+            // iOS 27: a subheadline label in a row's stack sets its title where the row's slot
+            // and spacing, scaled to 15/17, put it; the icon stays the text's size.
+            let size = (font ?? .body).resolve(profile: profile, dynamicTypeSize: dynamicTypeSize).size
+            let body = Font.body.resolve(profile: profile, dynamicTypeSize: dynamicTypeSize).size
+            let factor = body > 0 ? size / body : 1
+            HStack(alignment: ._iconCenter, spacing: iconLayout.spacing * factor) {
+                icon.frame(width: iconLayout.iconWidth * factor)
+                _IconAlignedTitle(content: configuration.title)
+            }
+        } else if let iconLayout {
             HStack(alignment: ._iconCenter, spacing: iconLayout.spacing) {
                 if let scale = iconLayout.scale {
                     icon.imageScale(scale).foregroundStyle(iconLayout.tint).frame(width: iconLayout.iconWidth)

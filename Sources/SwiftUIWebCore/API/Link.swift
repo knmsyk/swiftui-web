@@ -11,6 +11,7 @@ public struct Link<Label: View>: View {
     package let destination: URL
     package let label: Label
     @Environment(\.openURL) private var openURL
+    @Environment(\._foregroundIsExplicit) private var foregroundIsExplicit
 
     /// Creates a control, consisting of a URL and a label, used to navigate to the given URL.
     public init(destination: URL, @ViewBuilder label: () -> Label) {
@@ -25,8 +26,14 @@ public struct Link<Label: View>: View {
         // plain style dims a disabled link to 50 % (`buttonPlainDisabledAlpha`).
         // Hovered, the pointer is the pointing hand (`pointerStyle(.link)`: the browser's and
         // AppKit's hand cursor); the text keeps its look (sw-sharelink, 2026-10-11).
+        // A foreground style set around the link wins over the link colour
+        // (`Link { … }.foregroundStyle(.primary)` in a list row reads as a plain row).
         return Button(action: { openURL(destination) }) {
-            label.foregroundColor(Color(storage: .system(.link)))._pixelAligned()
+            if foregroundIsExplicit {
+                label._pixelAligned()
+            } else {
+                label.foregroundColor(Color(storage: .system(.link)))._pixelAligned()
+            }
         }
         .buttonStyle(.plain)
         .pointerStyle(.link)

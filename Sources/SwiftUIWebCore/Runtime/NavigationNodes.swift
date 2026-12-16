@@ -1087,7 +1087,30 @@ package final class NavigationBackButtonNode: LeafNode<_NavigationBackButton>, _
         let diameter = PlatformMetrics.navigationBackButtonDiameter
         let circle = context.absoluteRect(CGRect(x: barOrigin.x - context.origin.x + inset, y: barOrigin.y - context.origin.y + inset, width: diameter, height: diameter))
         let fill = environment.colorScheme == .dark ? PlatformMetrics.navigationBackFillDark : PlatformMetrics.navigationBackFill
+        // The glass of a bar item (`_IOSBarGlass`): a soft shadow under the circle and a hairline
+        // rim, darker at its sides (iOS 27: the back circle reads as the trailing items' glass).
+        if environment.colorScheme != .dark {
+            // Only outside the circle: its glass is translucent and must not darken.
+            for (spread, alpha) in [(1.0, 0.03), (3.0, 0.02), (5.0, 0.012)] {
+                var ring = Path(ellipseIn: circle.insetBy(dx: -spread / 2, dy: -spread / 2).offsetBy(dx: 0, dy: 2))
+                ring.addEllipse(in: circle)
+                list.append(.fillPath(ring, RGBA(r: 0, g: 0, b: 0, a: alpha * opacity), eoFill: true))
+            }
+        }
         list.append(.fillRRect(circle, cornerRadius: diameter / 2, fill.multiplyingAlpha(by: opacity)))
+        let rim = PlatformMetrics.navigationBarGlassRimAlpha
+        if rim > 0 {
+            let ring = circle.insetBy(dx: 0.25, dy: 0.25)
+            list.append(.strokePath(Path(ellipseIn: ring), style: StrokeStyle(lineWidth: 0.5), environment._ink(rim * opacity)))
+            let side = max(rim, PlatformMetrics.glassRimSideAlpha) - rim
+            if side > 0 {
+                for start in [Angle.degrees(-40), Angle.degrees(140)] {
+                    var arc = Path()
+                    arc.addArc(center: CGPoint(x: ring.midX, y: ring.midY), radius: ring.width / 2, startAngle: start, endAngle: start + .degrees(80), clockwise: false)
+                    list.append(.strokePath(arc, style: StrokeStyle(lineWidth: 0.5), environment._ink(side * opacity)))
+                }
+            }
+        }
         if isPressed { list.append(.fillRRect(circle, cornerRadius: diameter / 2, environment._ink(PlatformMetrics.navigationBackPressedAlpha * opacity))) }
         let size = PlatformMetrics.navigationBackChevronSize
         let centre = CGPoint(x: circle.midX + PlatformMetrics.navigationBackChevronOffset.x, y: circle.midY + PlatformMetrics.navigationBackChevronOffset.y)

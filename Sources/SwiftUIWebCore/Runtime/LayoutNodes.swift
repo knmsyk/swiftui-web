@@ -42,14 +42,17 @@ package final class LayoutContainerNode<V: View, L: Layout, Content: View>: Layo
                                                environment: Self.childEnvironment(context.environment)))
     }
 
-    /// A list row's labels take the list's icon slot only where the label is the row itself
-    /// (or sits in a horizontal run of it); a label inside a vertical stack in the row keeps the
-    /// plain layout (iOS 27 Simulator: a `Label` under a `VStack` in an inset grouped row has
-    /// its icon at the text's size and the label's own spacing).
+    /// A list row's labels take the list's icon slot where the label is the row itself (or sits
+    /// in a horizontal run of it); a label inside a vertical stack in the row keeps its icon at
+    /// the text's size and colour but its title where the slot puts it, scaled to its font
+    /// (iOS 27 Simulator: a subheadline `Label` under a `VStack` in an inset grouped row).
     private static func childEnvironment(_ environment: EnvironmentValues) -> EnvironmentValues {
-        guard environment._labelIconLayout != nil, L.self == VStackLayout.self else { return environment }
+        guard var layout = environment._labelIconLayout, !layout.nested, L.self == VStackLayout.self else { return environment }
         var environment = environment
-        environment._labelIconLayout = nil
+        layout.nested = true
+        layout.scale = nil
+        layout.iconOverflows = false
+        environment._labelIconLayout = layout
         return environment
     }
 

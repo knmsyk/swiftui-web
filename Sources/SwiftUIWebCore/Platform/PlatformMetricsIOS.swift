@@ -250,6 +250,7 @@ extension PlatformMetricsTable {
         t.navigationBarSharedInset = 2
         t.listEmptyShowsWindow = true                                  // ios/search/empty-list: white behind an empty grouped list
         t.navigationBarGlassRimAlpha = 0.1
+        t.navigationBackFill = RGBA(r: 255, g: 255, b: 255, a: 0.38)  // iOS 27 (17e): the back circle lifts the grouped ground 242 → 247
         t.disabledBarItemLabelOpacity = 0.32
         t.disabledEditButtonLabelOpacity = 0.24                        // iOS 27 (ios/nav/bar-items): a disabled EditButton is lighter (179 over 243)
         t.searchFieldFill = RGBA(r: 252, g: 253, b: 255, a: 0.67)      // (248) over the grouped ground

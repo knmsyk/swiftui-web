@@ -116,7 +116,8 @@ struct _ChartBody: View {
         let plot = configuration.plotStyle.map { $0(ChartPlotContent(content: AnyView(canvas))) } ?? AnyView(canvas)
         let needsProxy = configuration.overlay != nil || configuration.background != nil
         let legendPosition = configuration.legend.position
-        let legendSpacing = configuration.legend.spacing ?? 8
+        // iOS 27 sets the legend's row 2 below the x labels' block (a bar chart with dates).
+        let legendSpacing = configuration.legend.spacing ?? (platform.name == "iOS" ? 2 : 8)
         VStack(alignment: .leading, spacing: legendSpacing) {
             if legendVisible && legendPosition == .top { legend(model) }
             HStack(alignment: .center, spacing: legendSpacing) {

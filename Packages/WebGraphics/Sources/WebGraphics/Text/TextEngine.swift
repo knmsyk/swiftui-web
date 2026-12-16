@@ -42,6 +42,9 @@ public struct TextLayoutOptions: Hashable, Sendable {
     /// Japanese breaks only between words (a Japanese locale on Apple platforms); otherwise
     /// between any two Japanese or Chinese characters.
     public var japaneseWordBreaks = false
+    /// Whether Japanese text wrapping to two lines evens them out at a word when the second is
+    /// under half the first (centered text on Apple platforms; leading text keeps its wrap).
+    public var balancesJapaneseTwoLines = false
     /// Added to the font's line pitch between consecutive lines (an iOS list footer sets its
     /// footnote 2 pt tighter than the style's own pitch).
     public var linePitchAdjustment: CGFloat = 0

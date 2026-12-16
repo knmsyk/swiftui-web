@@ -44,11 +44,18 @@ enum JapaneseWordBreaker {
         let phrases = scored(chars, phrases)
         var result = words.filter { i in
             !(isHiragana(chars[i - 1]) && isHiragana(chars[i])) || phrases.contains(i) || startsAuxiliaryVerb(chars, at: i)
+                || endsParticle(chars, words, at: i)
         }
         // A kanji numeral is a word of its own: iOS 27 ends a line on 二 and starts the last
         // one at 行 in …折り返されて二 | 行になります。 (ios/list/rows-ja).
         for i in 1..<chars.count where isKanjiNumeral(chars[i - 1]) && !isKanjiNumeral(chars[i]) { result.insert(i) }
         return result
+    }
+
+    /// A one-kana case particle the word model sets apart on both sides ends a word, also
+    /// before more kana (iOS 27 ends a line on such a particle before a kana verb).
+    private static func endsParticle(_ chars: [Character], _ words: Set<Int>, at i: Int) -> Bool {
+        i >= 2 && "がをにでへと".contains(chars[i - 1]) && words.contains(i - 1)
     }
 
     private static func isKanjiNumeral(_ c: Character) -> Bool { "〇一二三四五六七八九十百千万億".contains(c) }

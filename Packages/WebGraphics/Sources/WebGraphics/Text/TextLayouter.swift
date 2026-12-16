@@ -123,6 +123,7 @@ public struct TextLayouter {
     }
 
     private static let noBreakBefore: Set<Character> = Set("、。，．・：；？！ー―‐〜～」』）】〉》〕］｝〙〗’”ゝゞヽヾ々〻ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ.,:;?!)]}%")
+    private static let closingPunctuation: Set<Character> = Set("、。，．」』）】〉》〕］｝")
     private static let noBreakAfter: Set<Character> = Set("「『（【〈《〔［｛〘〖‘“([{")
 
     private func layoutBase(_ runs: [StyledRun], options: TextLayoutOptions, width maxWidth: CGFloat?) -> TextLayout {
@@ -177,8 +178,21 @@ public struct TextLayouter {
             }
             return result
         }
+        /// The width of a segment followed on its line by `next`: Japanese closing punctuation at
+        /// a style run's end keeps the width it has inside the text rather than being trimmed
+        /// as at a line's end (iOS 27: a comma before a bold run of kana stays a full em).
+        func measureSegment(_ text: String, _ run: Int, next: Character?) -> CGFloat {
+            guard let next, inlineWidths[run] == nil, let last = text.last, Self.closingPunctuation.contains(last) else { return measureRun(text, run) }
+            return measure(text + String(next), fonts[run]) - measure(String(next), fonts[run])
+        }
         func raw(_ lo: Int, _ hi: Int) -> CGFloat {
-            segments(lo, hi).reduce(0) { $0 + measureRun($1.text, $1.run) }
+            var width: CGFloat = 0
+            var at = lo
+            for segment in segments(lo, hi) {
+                at += segment.text.count
+                width += measureSegment(segment.text, segment.run, next: at < hi ? chars[at] : nil)
+            }
+            return width
         }
         /// End of the drawn part of [lo, hi): trailing spaces and newlines are not drawn.
         func inkEnd(_ lo: Int, _ hi: Int) -> Int {
@@ -196,8 +210,10 @@ public struct TextLayouter {
             if let limit { reported = min(reported, limit) }
             var fragments: [TextLayout.Fragment] = []
             var x: CGFloat = 0
+            var at = lo
             for segment in segments(lo, ink) {
-                let w = measureRun(segment.text, segment.run)
+                at += segment.text.count
+                let w = measureSegment(segment.text, segment.run, next: at < ink ? chars[at] : nil)
                 fragments.append(.init(text: segment.text, run: segment.run, x: x, width: w))
                 x += w
             }
@@ -363,8 +379,43 @@ public struct TextLayouter {
                     if index - start == 1, !pieces[start].truncated, !piece.truncated {
                         let first = pieces[start], second = piece
                         let ink1 = inkEnd(first.lo, first.hi), ink2 = inkEnd(second.lo, second.hi)
-                        let secondIsOneWord = !chars[second.lo..<ink2].contains(" ")
-                        if secondIsOneWord, let lastSpace = chars[first.lo..<ink1].lastIndex(of: " ") {
+                        // A run without spaces is one word only outside Japanese and Chinese text.
+                        let secondIsOneWord = !chars[second.lo..<ink2].contains(" ") && !chars[second.lo..<ink2].contains(where: Self.isIdeographic)
+                        if let wordStarts {
+                            // Japanese: centered, a second line under half the first takes words from it
+                            // at the split that makes the two most even (measured iOS 27: a centered
+                            // description of 7 against 15 characters is split 8 / 12 at a word); leading
+                            // text keeps its wrap (7 against 15 characters stays).
+                            let width1 = raw(first.lo, ink1), width2 = raw(second.lo, ink2)
+                            func breakable(_ split: Int) -> Bool {
+                                Self.breaksBetween(chars[split - 1], chars[split]) || isSpace(chars[split - 1])
+                            }
+                            if !options.balancesJapaneseTwoLines {
+                                // Leading text: a second line of one word takes the first line's last
+                                // word with it, as with spaced words (iOS 27: a verb's する moves down
+                                // to a last line of one two-kanji word).
+                                let secondIsOneJapaneseWord = !(second.lo + 1 ..< ink2).contains { wordStarts.contains($0) && breakable($0) }
+                                if secondIsOneJapaneseWord, let split = wordStarts.filter({ $0 > first.lo && $0 < ink1 && breakable($0) }).max() {
+                                    let newWidth1 = raw(first.lo, inkEnd(first.lo, split)), newWidth2 = raw(split, ink2)
+                                    if half(newWidth2) <= maxWidth, abs(newWidth1 - newWidth2) < abs(width1 - width2) {
+                                        pieces[start] = plainPiece(first.lo, split, limit: maxWidth)
+                                        pieces[index] = plainPiece(split, second.hi, limit: maxWidth)
+                                    }
+                                }
+                            } else if width2 * 2 < width1 {
+                                var best: (split: Int, difference: CGFloat)? = nil
+                                for split in wordStarts.sorted() where split > first.lo && split < first.hi && breakable(split) {
+                                    let newWidth1 = raw(first.lo, inkEnd(first.lo, split)), newWidth2 = raw(split, ink2)
+                                    guard half(newWidth2) <= maxWidth else { continue }
+                                    let difference = abs(newWidth1 - newWidth2)
+                                    if difference < (best?.difference ?? abs(width1 - width2)) { best = (split, difference) }
+                                }
+                                if let best {
+                                    pieces[start] = plainPiece(first.lo, best.split, limit: maxWidth)
+                                    pieces[index] = plainPiece(best.split, second.hi, limit: maxWidth)
+                                }
+                            }
+                        } else if secondIsOneWord, let lastSpace = chars[first.lo..<ink1].lastIndex(of: " ") {
                             let split = lastSpace + 1
                             let width1 = raw(first.lo, ink1), width2 = raw(second.lo, ink2)
                             let newWidth1 = raw(first.lo, inkEnd(first.lo, split)), newWidth2 = raw(split, ink2)
