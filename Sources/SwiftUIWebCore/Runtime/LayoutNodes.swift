@@ -39,7 +39,18 @@ package final class LayoutContainerNode<V: View, L: Layout, Content: View>: Layo
         super.init(view: context.view, parent: context.parent, runtime: context.runtime,
                    environment: context.environment)
         child = Content._makeNode(_NodeContext(view: context.view[keyPath: content], parent: self,
-                                               environment: context.environment))
+                                               environment: Self.childEnvironment(context.environment)))
+    }
+
+    /// A list row's labels take the list's icon slot only where the label is the row itself
+    /// (or sits in a horizontal run of it); a label inside a vertical stack in the row keeps the
+    /// plain layout (iOS 27 Simulator: a `Label` under a `VStack` in an inset grouped row has
+    /// its icon at the text's size and the label's own spacing).
+    private static func childEnvironment(_ environment: EnvironmentValues) -> EnvironmentValues {
+        guard environment._labelIconLayout != nil, L.self == VStackLayout.self else { return environment }
+        var environment = environment
+        environment._labelIconLayout = nil
+        return environment
     }
 
     /// The layout to size and place with: the view's, its animatable data interpolated while a
@@ -73,12 +84,14 @@ package final class LayoutContainerNode<V: View, L: Layout, Content: View>: Layo
         // The cache lives on: `updateCache` runs on the next pass (SwiftUI remakes it only for a
         // new layout value type).
         cacheNeedsUpdate = true
-        child.update(view: view[keyPath: contentPath], environment: environment, force: force)
+        child.update(view: view[keyPath: contentPath], environment: Self.childEnvironment(environment), force: force)
     }
     private var cacheNeedsUpdate = false
 
     package var subviews: LayoutSubviews {
-        let orientation = L.layoutProperties.stackOrientation
+        // An `AnyLayout` stacks along its current layout's axis (a `Spacer` in it then grows
+        // only along that axis, as in the stack it erases).
+        let orientation = (view[keyPath: layoutPath] as? AnyLayout).map { type(of: $0.base).layoutProperties.stackOrientation } ?? L.layoutProperties.stackOrientation
         let nodes = child.layoutChildren
         for node in nodes { node.stackOrientation = orientation }
         return LayoutSubviews(nodes.enumerated().map { LayoutSubview(node: $1, container: self, index: $0) })

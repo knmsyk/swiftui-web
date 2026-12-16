@@ -156,10 +156,15 @@ extension View {
     nonisolated public func tabBarMinimizeBehavior(_ behavior: TabBarMinimizeBehavior) -> some View { self }
 
     /// Shows `content` along the vertical edge as a bar in the safe area, insetting this view's
-    /// safe area by its height.
+    /// safe area by its height. On iOS the bar carries the scroll edge effect: what scrolls
+    /// under it is blurred and washed out to the screen's edge (iOS 27 Simulator: a grey ground
+    /// under a bottom bar reads 253).
     nonisolated public func safeAreaBar<V: View>(edge: VerticalEdge, alignment: HorizontalAlignment = .center, spacing: CGFloat? = nil,
                                                  @ViewBuilder content: () -> V) -> some View {
-        safeAreaInset(edge: edge, alignment: alignment, spacing: spacing, content: content)
+        let bar = content()
+        return safeAreaInset(edge: edge, alignment: alignment, spacing: spacing) {
+            bar.background { _ScrollEdgeEffect().ignoresSafeArea(edges: edge == .top ? .top : .bottom) }
+        }
     }
 
     /// Shows `content` along the horizontal edge as a bar in the safe area, insetting this
@@ -218,5 +223,15 @@ extension View {
         onGeometryChange(for: Bool.self, of: { proxy in proxy._visibleFraction >= max(threshold, 0.000_001) }) { old, new in
             if old != new || new { action(new) }
         }
+    }
+}
+
+/// The scroll edge effect behind an iOS `safeAreaBar`: the content under the bar blurred and
+/// washed out; nothing elsewhere.
+struct _ScrollEdgeEffect: View {
+    @Environment(\.platformProfile) private var platform
+
+    var body: some View {
+        if platform.isIOS { Rectangle().fill(Material(thickness: .scrollEdge)) }
     }
 }

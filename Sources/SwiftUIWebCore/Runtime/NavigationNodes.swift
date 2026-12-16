@@ -893,10 +893,11 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
     private func paintScreen(_ nodes: [ViewNode], bar: Bar?, shift: CGFloat, barOpacity: Double,
                              into list: inout DisplayList, context: PaintContext) {
         var bounds = absoluteBounds(context)
-        // A stack that ends at the home indicator's safe area paints its ground under it too
-        // (iOS: a grouped list's grey reaches the screen's bottom edge).
-        let overhang = environment.platformProfile.isIOS ? runtime.safeAreaInsets.bottom : 0
-        if overhang > 0, abs(bounds.maxY + overhang - runtime.layoutSize.height) < 0.5 { bounds.size.height += overhang }
+        // A stack that ends at the safe area's bottom paints its ground through the unsafe band
+        // below it, the home indicator's and a tab bar's (iOS: a grouped list's grey reaches the
+        // screen's bottom edge, under the tab bar too).
+        let overhang = environment.platformProfile.isIOS ? max(safeAreaExtension.bottom, abs(bounds.maxY + runtime.safeAreaInsets.bottom - runtime.layoutSize.height) < 0.5 ? runtime.safeAreaInsets.bottom : 0) : 0
+        if overhang > 0 { bounds.size.height += overhang }
         if shift != 0 {
             list.append(.save)
             list.append(.concat(CGAffineTransform(translationX: shift, y: 0)))
@@ -1080,7 +1081,7 @@ package final class NavigationBackButtonNode: LeafNode<_NavigationBackButton>, _
     }
 
     /// The circle and chevron at the bar whose origin is `barOrigin` (absolute). The chevron is
-    /// the accent colour, as on iOS: Catalyst's inactive window draws it grey (Docs/elements/iOS.md).
+    /// the label colour, whatever the app's accent, as on iOS 27 (Docs/elements/iOS.md).
     package func paintLook(into list: inout DisplayList, at barOrigin: CGPoint, opacity: Double = 1, context: PaintContext) {
         let inset = PlatformMetrics.navigationBackButtonInset
         let diameter = PlatformMetrics.navigationBackButtonDiameter
@@ -1094,7 +1095,7 @@ package final class NavigationBackButtonNode: LeafNode<_NavigationBackButton>, _
         chevron.move(to: CGPoint(x: centre.x + size.width / 2, y: centre.y - size.height / 2))
         chevron.addLine(to: CGPoint(x: centre.x - size.width / 2, y: centre.y))
         chevron.addLine(to: CGPoint(x: centre.x + size.width / 2, y: centre.y + size.height / 2))
-        let tint = (environment.isEnabled ? Color.accentColor.resolve(in: environment) : environment._ink(PlatformMetrics.disabledLabelOpacity)).multiplyingAlpha(by: opacity)
+        let tint = (environment.isEnabled ? environment._ink(1) : environment._ink(PlatformMetrics.disabledLabelOpacity)).multiplyingAlpha(by: opacity)
         list.append(.strokePath(chevron, style: StrokeStyle(lineWidth: PlatformMetrics.navigationBackChevronStroke, lineCap: .round, lineJoin: .round), tint))
     }
 }

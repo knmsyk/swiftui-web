@@ -167,8 +167,22 @@ package func _formatDate(_ date: Date, unit: Calendar.Component?) -> String {
         let twelve = hour % 12 == 0 ? 12 : hour % 12
         let suffix = hour < 12 ? "AM" : "PM"
         return minute == 0 ? "\(twelve) \(suffix)" : "\(twelve):\(minute < 10 ? "0" : "")\(minute)"
+    case .weekOfYear, .weekOfMonth: return _formatMonthDay(date)
     default: return String(components.day ?? 0)
     }
+}
+
+/// A month and day in the user's locale ("Nov 22", "11月22日").
+package func _formatMonthDay(_ date: Date) -> String {
+    #if os(WASI) && !canImport(ObjectiveC)
+    let components = Calendar.current.dateComponents([.month, .day], from: date)
+    return "\(_monthNames[max(0, min(11, (components.month ?? 1) - 1))]) \(components.day ?? 1)"
+    #else
+    let formatter = DateFormatter()
+    formatter.locale = Locale.current
+    formatter.setLocalizedDateFormatFromTemplate("MMMd")
+    return formatter.string(from: date)
+    #endif
 }
 
 let _monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]

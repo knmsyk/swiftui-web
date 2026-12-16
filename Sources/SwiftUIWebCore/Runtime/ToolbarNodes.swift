@@ -102,15 +102,18 @@ package final class ToolbarVisibilityNode<Content: View>: UnaryLayoutModifierNod
     override package init(_ context: _NodeContext<ModifiedContent<Content, _ToolbarVisibilityModifier>>) {
         super.init(context)
         runtime.setToolbarVisibility(self, modifier.visibility)
+        runtime.setTabBarVisibility(self, modifier.tabBar)
     }
 
     override package func update(view: ModifiedContent<Content, _ToolbarVisibilityModifier>, environment: EnvironmentValues, force: Bool) {
         super.update(view: view, environment: environment, force: force)
         runtime.setToolbarVisibility(self, view.modifier.visibility)
+        runtime.setTabBarVisibility(self, view.modifier.tabBar)
     }
 
     override package func unmount() {
         runtime.setToolbarVisibility(self, nil)
+        runtime.setTabBarVisibility(self, nil)
         super.unmount()
     }
 }
@@ -322,6 +325,13 @@ extension Runtime {
         toolbarVisibility.removeAll { $0.node === node || $0.node == nil }
         if let visibility { toolbarVisibility.append(ToolbarVisibilitySource(node: node, visibility: visibility)) }
         requestLayout()
+    }
+
+    package func setTabBarVisibility(_ node: ViewNode, _ visibility: Visibility?) {
+        let had = tabBarVisibility.contains { $0.node === node }
+        tabBarVisibility.removeAll { $0.node === node || $0.node == nil }
+        if let visibility, visibility != .automatic { tabBarVisibility.append(ToolbarVisibilitySource(node: node, visibility: visibility)) }
+        if had || visibility.map({ $0 != .automatic }) == true { requestLayout() }
     }
 
     /// The items every mounted `toolbar` contributes, in tree order, the customisable ones the

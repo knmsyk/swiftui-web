@@ -82,6 +82,22 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
     package private(set) var tabs: [Tab] = []
     package private(set) var bar: CGRect = .zero
     private var selectedIndex: Int?
+    /// Whether a view in the selected tab hides the bar (`toolbar(.hidden, for: .tabBar)`): the
+    /// content then reaches the window's bottom safe area and the bar is not drawn.
+    private var barHidden = false
+
+    private func hidesBar(in tab: ViewNode) -> Bool {
+        let sources = runtime.tabBarVisibility.filter { source in
+            guard let node = source.node, node.isMounted else { return false }
+            var ancestor: ViewNode? = node
+            while let current = ancestor, current !== self {
+                if current === tab { return true }
+                ancestor = current.parent
+            }
+            return false
+        }
+        return sources.last?.visibility == .hidden
+    }
 
     package init(_ context: _NodeContext<_TabViewPrimitive>) {
         nextTabIdentifier += 1
@@ -288,6 +304,7 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
         tabs = plan.tabs
         bar = plan.bar
         selectedIndex = plan.selected
+        barHidden = plan.selected.map { hidesBar(in: tabs[$0].node) } ?? false
         for (index, tab) in tabs.enumerated() {
             let pill = tab.segment
             if let icon = tab.icon {
@@ -313,7 +330,7 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
                 let top = statusBandInset
                 // Above the capsule's region, measured from the window's bottom (under a home
                 // indicator's safe area the tab view's frame already ends higher).
-                let bottom = frame.height + runtime.safeAreaInsets.bottom - PlatformMetrics.tabBarContentBottomInset
+                let bottom = barHidden ? frame.height : frame.height + runtime.safeAreaInsets.bottom - PlatformMetrics.tabBarContentBottomInset
                 let area = CGRect(x: 0, y: top, width: frame.width, height: max(0, bottom - top))
                 let contentSize = tab.node.sizeThatFits(ProposedViewSize(area.size))
                 tab.node.place(at: CGPoint(x: area.midX - contentSize.width / 2, y: area.midY - contentSize.height / 2), anchor: .topLeading,
@@ -325,7 +342,7 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
     /// iOS: the band the floating bar covers below the selected tab's content is unsafe area,
     /// so a background ignoring the safe area reaches the window's bottom under the bar.
     override package func providedSafeAreaInsets(for child: ViewNode) -> EdgeInsets {
-        guard bottomBar, environment.platformProfile.isIOS, let selectedIndex, selectedIndex < tabs.count, tabs[selectedIndex].node === child else {
+        guard bottomBar, !barHidden, environment.platformProfile.isIOS, let selectedIndex, selectedIndex < tabs.count, tabs[selectedIndex].node === child else {
             return EdgeInsets()
         }
         return EdgeInsets(top: 0, leading: 0, bottom: max(0, PlatformMetrics.tabBarContentBottomInset - runtime.safeAreaInsets.bottom), trailing: 0)
@@ -394,6 +411,7 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
             let content = tabs[selectedIndex].node
             content.paint(into: &list, context: context.child(at: content.presentedFrame))
         }
+        if barHidden { return }
         for glass in [bar] + tabs.compactMap(\.circle) { paintGlass(glass, into: &list, context: context) }
         if let selectedIndex, selectedIndex < tabs.count {
             let pill = context.absoluteRect(tabs[selectedIndex].segment)
@@ -446,7 +464,7 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
     package func pressEnded(inside: Bool) {}
 
     package func pressEnded(inside: Bool, at point: CGPoint) {
-        guard inside, enabled, let tab = tabs.first(where: { $0.segment.contains(point) }), tab.isEnabled else { return }
+        guard inside, enabled, !(bottomBar && barHidden), let tab = tabs.first(where: { $0.segment.contains(point) }), tab.isEnabled else { return }
         view.selection.select(tab.tag)
         runtime.setNeedsDisplay()
     }

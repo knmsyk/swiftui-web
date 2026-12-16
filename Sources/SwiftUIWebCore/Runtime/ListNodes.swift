@@ -83,6 +83,18 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
 
     private var profile: _ListProfile { view.profile }
 
+    /// Where a row's separator starts: on iOS the leading edge of the row's first text, so an
+    /// icon or a mark before it stays clear of the line (iOS 27 Simulator: a row of a symbol
+    /// and a label, or a radio circle and its option, rules from the text); elsewhere the
+    /// content's leading edge.
+    private func separatorLeading(_ element: Element) -> CGFloat {
+        let x = element.contentFrame.minX
+        guard environment.platformProfile.isIOS, element.kind == .row,
+              let text = element.node.descendants(where: { $0 is TextNode }).first else { return x }
+        let leading = text.frameInRoot.minX - frameInRoot.minX
+        return leading > x && leading < element.contentFrame.maxX ? leading : x
+    }
+
     // MARK: Elements
 
     /// Walks the content: sections contribute header, rows and footer; `ForEach` rows carry their
@@ -393,14 +405,15 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                                       environment._groupedCard))
             }
         }
-        // Separators first: below each element that has one, from its content's leading edge to
+        // Separators first: below each element that has one, from its content's leading edge (on
+        // iOS its first text's, past an icon before it) to
         // the style's trailing margin; none next to a selected row, and a row background covers
         // its own (list/modifiers).
         for (index, element) in elements.enumerated() where element.separator {
             if selected[index] || (index + 1 < elements.count && selected[index + 1]) { continue }
             let color = element.separatorTint?.resolve(in: environment)
                 ?? environment._ink(PlatformMetrics.listSeparatorAlpha)
-            let x = element.contentFrame.minX
+            let x = separatorLeading(element)
             let line = CGRect(x: x, y: element.frame.maxY - PlatformMetrics.listSeparatorThickness,
                               width: max(0, frame.width - profile.separatorTrailing - x), height: PlatformMetrics.listSeparatorThickness)
             list.append(.fillRect(context.absoluteRect(line), color))

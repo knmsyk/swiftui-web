@@ -76,7 +76,7 @@ public struct HierarchicalShapeStyle: ShapeStyle, Hashable, Sendable {
 /// over black and white: ultra-thin 0.55 / thin 0.7 / regular 0.82 / thick 0.9 / ultra-thick
 /// 0.96; the bar is the regular material).
 public struct Material: ShapeStyle, Hashable, Sendable {
-    package enum Thickness: Hashable, Sendable { case ultraThin, thin, regular, thick, ultraThick, bar }
+    package enum Thickness: Hashable, Sendable { case ultraThin, thin, regular, thick, ultraThick, bar, scrollEdge }
     package let thickness: Thickness
     package init(thickness: Thickness) { self.thickness = thickness }
 
@@ -100,6 +100,7 @@ public struct Material: ShapeStyle, Hashable, Sendable {
         case .regular, .bar: return 0.82
         case .thick: return 0.9
         case .ultraThick: return 0.96
+        case .scrollEdge: return 0.8
         }
     }
     package var blurRadius: CGFloat {
@@ -109,12 +110,16 @@ public struct Material: ShapeStyle, Hashable, Sendable {
         case .regular, .bar: return 20
         case .thick: return 24
         case .ultraThick: return 28
+        case .scrollEdge: return 30
         }
     }
 
     /// The tint over the blur, for the appearance.
     package func tint(in environment: EnvironmentValues) -> RGBA {
-        environment.colorScheme == .dark ? RGBA(red: 0.12, green: 0.12, blue: 0.12, alpha: tintAlpha) : RGBA(red: 1, green: 1, blue: 1, alpha: tintAlpha)
+        if environment.colorScheme == .dark { return RGBA(red: 0.12, green: 0.12, blue: 0.12, alpha: tintAlpha) }
+        // iOS's light materials are a faint grey (`bar` over white measures 247 of 255).
+        let light = environment.platformProfile.isIOS && thickness != .scrollEdge ? 0.96 : 1
+        return RGBA(red: light, green: light, blue: light, alpha: tintAlpha)
     }
 
     /// Paints the material under `path`: the backdrop blurred within it, then the tint.

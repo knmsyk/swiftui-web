@@ -397,6 +397,7 @@ struct _IOSBorderedButtonBody: View {
     let prominent: Bool
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.controlSize) private var controlSize
+    @Environment(\._tint) private var explicitTint
 
     var body: some View {
         let tint = _iosButtonTint(configuration.role, enabled: isEnabled, metrics: metrics)
@@ -405,7 +406,7 @@ struct _IOSBorderedButtonBody: View {
         let label: Color = prominent ? (isEnabled ? Color.white : Color.primary.opacity(metrics.buttonProminentDisabledLabelAlpha)) : tint
         let fill: Color = prominent
             ? (isEnabled ? tint : (metrics.buttonProminentDisabledUsesPlainFill ? metrics.buttonFill : Color.primary.opacity(0.12)))
-            : metrics.buttonFill
+            : (isEnabled ? explicitTint.map { $0.opacity(0.18) } : nil) ?? metrics.buttonFill   // a `tint` washes the bordered fill (iOS 27 Simulator: red reads 255, 219, 220 on white)
         configuration.label
             .font(size.font)
             .foregroundColor(label)

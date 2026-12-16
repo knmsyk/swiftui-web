@@ -346,10 +346,11 @@ package final class ScrollNode<Content: View>: LayoutNode<ScrollView<Content>>, 
     }
 
     /// Where the content's top-left sits: the safe-area inset, scrolled by the offset; content
-    /// shorter than the viewport is placed by the alignment anchor (`scroll/anchor-roles`).
+    /// shorter than the viewport is placed by the alignment anchor (`scroll/anchor-roles`), which
+    /// `defaultScrollAnchor(_:)` without a role also sets (iOS centres short content under `.center`).
     private var contentOrigin: CGPoint {
         var origin = CGPoint(x: contentInsets.leading - contentOffset.x, y: contentInsets.top - contentOffset.y + refreshOffset)
-        if let anchor = environment._defaultScrollAnchorForAlignment {
+        if let anchor = environment._defaultScrollAnchorForAlignment ?? environment.defaultScrollAnchor {
             for axis in Axis.allCases where axes.contains(Axis.Set(axis)) {
                 let available = frame.size[axis] - insetsAlong(axis)
                 if contentSize[axis] < available {
@@ -807,10 +808,11 @@ package final class ScrollNode<Content: View>: LayoutNode<ScrollView<Content>>, 
             // reaches up to the window's top (ios/nav/scroll `row1`).
             let overhang = environment._navigationBarOverhang
             if overhang > 0 { bounds = CGRect(x: bounds.minX, y: bounds.minY - overhang, width: bounds.width, height: bounds.height + overhang) }
-            // A scroll view that ends at the home indicator's safe area shows its content under
-            // it, to the screen's bottom edge, as on iOS.
-            let below = environment.platformProfile.isIOS ? runtime.safeAreaInsets.bottom : 0
-            if below > 0, abs(bounds.maxY + below - runtime.layoutSize.height) < 0.5 { bounds.size.height += below }
+            // A scroll view that ends at the safe area's bottom shows its content through the
+            // unsafe band below it, the home indicator's and a tab bar's, to the screen's bottom
+            // edge, as on iOS (rows pass behind the floating tab bar).
+            let below = environment.platformProfile.isIOS ? max(safeAreaExtension.bottom, abs(bounds.maxY + runtime.safeAreaInsets.bottom - runtime.layoutSize.height) < 0.5 ? runtime.safeAreaInsets.bottom : 0) : 0
+            if below > 0 { bounds.size.height += below }
             list.append(.save)
             list.append(.clipRect(bounds))
             // Subtrees entirely outside the viewport (by more than the margin) are not painted.

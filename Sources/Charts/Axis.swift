@@ -122,10 +122,31 @@ public struct AxisValueLabel: AxisMark {
     /// A label with custom content.
     public init<V: View>(centered: Bool? = nil, anchor: UnitPoint? = nil, collisionResolution: AxisValueLabelCollisionResolution = .automatic, @ViewBuilder content: () -> V) {
         var part = _AxisPart(kind: .label); part.anchor = anchor; part.centered = centered ?? false
-        let view = AnyView(content())
+        let built = content()
+        let view = AnyView(built)
         part.content = { _ in view }
+        // The canvas draws labels as text: a label whose content is (or wraps) a `Text` shows
+        // that text; empty conditional content shows nothing.
+        if let text = _axisLabelText(of: built) { part.format = { _ in text } }
         _part = part
     }
+}
+
+/// The text a custom axis label's content shows: the first `Text` in it (through modifiers,
+/// conditionals and type erasure), "" for an empty optional, nil when it holds no text.
+func _axisLabelText(of value: Any, depth: Int = 0) -> String? {
+    if let text = value as? Text { return text.resolvedString }
+    guard depth < 12 else { return nil }
+    let mirror = Mirror(reflecting: value)
+    if mirror.displayStyle == .optional {
+        guard let wrapped = mirror.children.first?.value else { return "" }
+        return _axisLabelText(of: wrapped, depth: depth + 1)
+    }
+    if let erased = value as? AnyView { return _axisLabelText(of: erased.storage, depth: depth + 1) }
+    for child in mirror.children {
+        if let text = _axisLabelText(of: child.value, depth: depth + 1) { return text }
+    }
+    return nil
 }
 
 /// An axis mark with a changed part (`AxisGridLine().foregroundStyle(.gray)`).

@@ -41,6 +41,7 @@ struct _UnavailableColumn<Label: View, Description: View, Actions: View>: View {
     let actions: Actions
     let showsIcon: Bool
     @Environment(\._inListRow) private var inListRow
+    @Environment(\.platformProfile) private var platform
 
     /// Whether there is a description: not `EmptyView`, nor a `Text?` left nil.
     private var hasDescription: Bool {
@@ -70,7 +71,8 @@ struct _UnavailableColumn<Label: View, Description: View, Actions: View>: View {
                     .padding(.top, PlatformMetrics.unavailableDescriptionGap).padding(.bottom, PlatformMetrics.unavailableDescriptionBottom)
             }
             if hasActions {
-                HStack { actions }.padding(.top, PlatformMetrics.unavailableActionsGap)
+                // iOS sets the actions small (iOS 27 Simulator: a prominent button is a 28 pt capsule).
+                HStack { actions }.controlSize(platform.isIOS ? .small : .regular).padding(.top, PlatformMetrics.unavailableActionsGap)
             }
         }
         .padding(.top, inListRow ? PlatformMetrics.unavailableListTopPadding ?? PlatformMetrics.unavailableTopPadding : PlatformMetrics.unavailableTopPadding)

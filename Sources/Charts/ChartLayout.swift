@@ -292,6 +292,11 @@ package struct _ChartModel {
                 return
             }
             let calendar = Calendar.current
+            // Days too narrow for their labels are marked a week apart, from the week's first
+            // day, as Swift Charts does (30 days on a phone are marked weekly).
+            if component == .day, count == 1, length > 0, CGFloat(span / 86400) * 30 > length {
+                component = .weekOfYear
+            }
             var date = Date(timeIntervalSinceReferenceDate: lo)
             if let start = _unitStart(calendar, component, date) { date = start }
             var ticks: [_Tick] = []
@@ -334,6 +339,8 @@ package struct _ChartGeometry {
     package static let labelGap: CGFloat = 4
     package static let labelBelow: CGFloat = 5
     package static let xAxisExtra: CGFloat = 6
+    /// How far an x grid line runs past the label line below the plot.
+    package static let labelTickRun: CGFloat = 4
     package static let insideLabelBlock: CGFloat = 20
 
     /// A record's x coordinate for a value.
@@ -404,6 +411,10 @@ package func _unitStart(_ calendar: Calendar, _ unit: Calendar.Component, _ date
     case .month: wanted = [.year, .month]
     case .hour: wanted = [.year, .month, .day, .hour]
     case .minute: wanted = [.year, .month, .day, .hour, .minute]
+    case .weekOfYear, .weekOfMonth:
+        guard let day = _unitStart(calendar, .day, date) else { return nil }
+        let back = (calendar.component(.weekday, from: day) - calendar.firstWeekday + 7) % 7
+        return calendar.date(byAdding: .day, value: -back, to: day)
     default: wanted = [.year, .month, .day]
     }
     return calendar.date(from: calendar.dateComponents(wanted, from: date))

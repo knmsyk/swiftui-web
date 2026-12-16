@@ -93,7 +93,7 @@ struct _ChartBody: View {
     @Environment(\._chartConfiguration) private var configuration
     @Environment(\.platformProfile) private var platform
 
-    private var labelFont: Font { Font.system(size: platform.name == "iOS" ? 12 : 11) }
+    private var labelFont: Font { Font.system(size: 11) }
     private var model: _ChartModel { _ChartModel(records: records, configuration: configuration) }
 
     private var legendVisible: Bool {
@@ -158,7 +158,7 @@ struct _ChartBody: View {
 
     /// A label's width without the engine: an average glyph of 0.56 em.
     private func estimatedWidth(_ text: String) -> CGFloat {
-        CGFloat(text.count) * (platform.name == "iOS" ? 12 : 11) * 0.56
+        CGFloat(text.count) * 11 * 0.56
     }
 
     @ViewBuilder
@@ -245,7 +245,7 @@ func _symbolPath(_ symbol: _SymbolShape, in rect: CGRect) -> Path {
 /// The line height of an axis label without the engine (the proxy's geometry; the painter
 /// measures the real one).
 func _axisLabelLineHeight(_ platform: PlatformProfile) -> CGFloat {
-    platform.name == "iOS" ? 15 : 14
+    platform.name == "iOS" ? 13 : 14
 }
 
 // MARK: - Painting
@@ -288,7 +288,12 @@ struct _ChartPainter {
         _ChartModel.finish(&model.y, length: plot.height, marks: configuration.yAxis.marks, fixedDomain: configuration.yDomain != nil)
         let yHasLabels = yVisible && (configuration.yAxis.marks?.first.map { $0.parts.contains { $0.kind == .label } || $0.partsForValue != nil } ?? true)
         if yHasLabels && !yInside {
-            let widest = model.y.ticks.map { labelWidth($0.label) }.max() ?? 0
+            let marks = configuration.yAxis.marks?.first
+            let widest = model.y.ticks.enumerated().map { i, tick in
+                let parts = marks?.resolvedParts(for: AxisValue(index: i, count: model.y.ticks.count, value: tick.value))
+                let format = parts?.first { $0.kind == .label }?.format
+                return labelWidth(format?(tick.value) ?? tick.label)
+            }.max() ?? 0
             let column = widest.rounded(.up) + _ChartGeometry.labelGap
             if yLeading { plot.origin.x += column }
             plot.size.width -= column
@@ -374,11 +379,13 @@ struct _ChartPainter {
             } else {
                 positions = model.x.ticks.enumerated().map { ($0.element.fraction * plot.width + plot.minX, gridPart(xParts(for: $0.element, index: $0.offset, count: model.x.ticks.count))) }
             }
+            // The lines run on through the label row below the plot.
+            let bottom = plot.maxY + (geometry.xLabelsVisible ? geometry.labelHeight + _ChartGeometry.labelTickRun : 0)
             for (x, part) in positions {
                 guard let part else { continue }
                 var line = Path()
                 line.move(to: CGPoint(x: x, y: plot.minY))
-                line.addLine(to: CGPoint(x: x, y: plot.maxY))
+                line.addLine(to: CGPoint(x: x, y: bottom))
                 context.stroke(line, with: .color(part.color ?? Self.gridColor), style: gridStroke(dashed: true, custom: part.stroke ?? configuration.xAxis.marks?.first?.stroke))
             }
         }

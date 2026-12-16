@@ -237,11 +237,17 @@ extension _ToolbarRemovingModifier: ViewModifier {
     }
 }
 
-/// Hides or shows the window toolbar (`toolbar(_:for:)`).
+/// Hides or shows the window toolbar and the iOS tab bar (`toolbar(_:for:)`).
 @frozen
 public struct _ToolbarVisibilityModifier: Equatable {
     public var visibility: Visibility
-    public init(visibility: Visibility) { self.visibility = visibility }
+    public var tabBar: Visibility
+    public init(visibility: Visibility, tabBar: Visibility = .automatic) { self.visibility = visibility; self.tabBar = tabBar }
+
+    init(_ visibility: Visibility, for bars: [ToolbarPlacement]) {
+        self.visibility = bars.isEmpty || bars.contains(where: { $0 == .automatic || $0 == .windowToolbar || $0 == .navigationBar }) ? visibility : .automatic
+        tabBar = bars.contains(.tabBar) ? visibility : .automatic
+    }
 }
 
 extension _ToolbarVisibilityModifier: ViewModifier {
@@ -295,14 +301,16 @@ extension View {
         modifier(_ToolbarRemovingModifier(kind: defaultItemKind))
     }
 
-    /// Shows or hides the window toolbar; other bars are accepted without effect.
+    /// Shows or hides the window toolbar, and the iOS tab bar while the view is in the selected
+    /// tab (a pushed screen's `.toolbar(.hidden, for: .tabBar)`); other bars are accepted without
+    /// effect.
     nonisolated public func toolbar(_ visibility: Visibility, for bars: ToolbarPlacement...) -> some View {
-        modifier(_ToolbarVisibilityModifier(visibility: bars.isEmpty || bars.contains(where: { $0 == .automatic || $0 == .windowToolbar || $0 == .navigationBar }) ? visibility : .automatic))
+        modifier(_ToolbarVisibilityModifier(visibility, for: bars))
     }
 
     /// The iOS 18 name for `toolbar(_:for:)`.
     nonisolated public func toolbarVisibility(_ visibility: Visibility, for bars: ToolbarPlacement...) -> some View {
-        modifier(_ToolbarVisibilityModifier(visibility: bars.isEmpty || bars.contains(where: { $0 == .automatic || $0 == .windowToolbar || $0 == .navigationBar }) ? visibility : .automatic))
+        modifier(_ToolbarVisibilityModifier(visibility, for: bars))
     }
 
     /// Fills the bars with the style: the window toolbar's painted chrome, the iOS navigation

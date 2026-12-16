@@ -211,6 +211,8 @@ public final class Runtime {
     /// (a `UIHostingController`'s navigation item).
     public var _toolbarItems: [_ToolbarItemData] { toolbarSources.flatMap(\.items) }
     package var toolbarVisibility: [ToolbarVisibilitySource] = []
+    /// The views asking for the iOS tab bar hidden or shown (`toolbar(_:for: .tabBar)`).
+    package var tabBarVisibility: [ToolbarVisibilitySource] = []
     package var removedToolbarItems: [ToolbarRemovalSource] = []
     package var toolbarBackgrounds: [ToolbarBackgroundSource] = []
     package var toolbarRoles: [ToolbarRoleSource] = []
