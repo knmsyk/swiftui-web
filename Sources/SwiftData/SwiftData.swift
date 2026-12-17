@@ -604,6 +604,8 @@ extension SortDescriptor: Hashable {
 public final class ModelContext: @unchecked Sendable {
     public let container: ModelContainer
     public var autosaveEnabled = true
+    /// The name the context's saves are recorded under in the history (kept; no history is recorded here).
+    public var author: String?
     /// Models the context holds, by identifier, in insertion order.
     private var models: [PersistentIdentifier: any PersistentModel] = [:]
     private var order: [PersistentIdentifier] = []
