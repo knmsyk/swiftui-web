@@ -72,6 +72,22 @@ final class Box<T>: @unchecked Sendable {
         #expect(CKError.errorDomain == "CKErrorDomain")
     }
 
+    @Test func configuredCallsRunTheirBody() async throws {
+        let container = CKContainer(identifier: "iCloud.test")
+        let configuration = CKOperation.Configuration()
+        configuration.qualityOfService = .userInitiated
+        let group = CKOperationGroup()
+        group.name = "Sync"
+        let scope = await container.privateCloudDatabase.configuredWith(configuration: configuration, group: group) { $0.databaseScope }
+        #expect(scope == .private)
+        #expect(await container.configuredWith { $0.containerIdentifier } == "iCloud.test")
+        await #expect(throws: CKError(.notAuthenticated)) {
+            try await container.privateCloudDatabase.configuredWith(configuration: configuration) { database in
+                _ = try await database.modifyRecordZones(saving: [CKRecordZone(zoneName: "Zone")], deleting: [])
+            }
+        }
+    }
+
     @Test func operationsEndWithTheError() {
         let database = CKContainer(identifier: "iCloud.test").privateCloudDatabase
         let query = CKQueryOperation(query: CKQuery(recordType: "Note", predicate: NSPredicate(value: true)))

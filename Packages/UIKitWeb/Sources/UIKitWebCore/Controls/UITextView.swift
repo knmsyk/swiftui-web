@@ -6,11 +6,10 @@
 // lines plus the insets. Attributed runs, links (attributed or detected) in iOS 26's link
 // blue, a selection painted while editing, text wrapping around exclusion paths and the
 // Helvetica 12 default font are measured on uikit/textview/looks.
-#if os(WASI)
-import WebFoundation
-#else
+#if !os(WASI)
 import Foundation
 #endif
+import WebFoundation   // the NSItemProvider stand-in where ObjectiveC is absent (wasm, Linux)
 
 /// The methods a text view's delegate implements.
 @preconcurrency @MainActor
@@ -386,6 +385,15 @@ open class UITextView: UIScrollView, HostTextInput, UITextInput, UITextPasteConf
         }
         guard let string = UIPasteboard.general.string else { return }
         replaceSelection(with: string)
+    }
+
+    /// Pastes the providers' text over the selection, as a paste of the pasteboard's text.
+    override open func paste(itemProviders: [NSItemProvider]) {
+        guard isEditable else { return }
+        #if !canImport(Darwin)
+        let text = itemProviders.compactMap(\._text).joined()
+        if !text.isEmpty { replaceSelection(with: text) }
+        #endif
     }
 
     /// The delegate's default paste: `string` replaces `range` (its runs kept when the view

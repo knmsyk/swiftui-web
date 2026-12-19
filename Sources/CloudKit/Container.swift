@@ -56,6 +56,12 @@ open class CKContainer: @unchecked Sendable {
     /// The current user's record ID: with no account, the request throws.
     open func userRecordID() async throws -> CKRecord.ID { throw CKError._signedOut }
 
+    /// Runs `body` with this container, as Apple's does under a configuration and operation group.
+    public func configuredWith<R>(configuration: CKOperation.Configuration? = nil, group: CKOperationGroup? = nil,
+                                  body: (CKContainer) async throws -> R) async rethrows -> R {
+        try await body(self)
+    }
+
     /// Runs an operation against the container (its database operations run against the
     /// private database).
     open func add(_ operation: CKOperation) {
@@ -87,6 +93,13 @@ open class CKDatabase: @unchecked Sendable {
     init(container: CKContainer, scope: Scope) {
         self.container = container
         databaseScope = scope
+    }
+
+    /// Runs `body` with this database, as Apple's does under a configuration and operation group.
+    /// Nothing reaches a server, so the configuration only stands in for the call's shape.
+    public func configuredWith<R>(configuration: CKOperation.Configuration? = nil, group: CKOperationGroup? = nil,
+                                  body: (CKDatabase) async throws -> R) async rethrows -> R {
+        try await body(self)
     }
 
     /// Runs an operation against this database.

@@ -114,7 +114,7 @@ open class UIScrollView: UIView {
 
     public enum IndicatorStyle: Int, Sendable { case `default` = 0, black, white }
     public enum ContentInsetAdjustmentBehavior: Int, Sendable { case automatic = 0, scrollableAxes, never, always }
-    public enum KeyboardDismissMode: Int, Sendable { case none = 0, onDrag, interactive }
+    public enum KeyboardDismissMode: Int, Sendable { case none = 0, onDrag, interactive, onDragWithAccessory, interactiveWithAccessory }
 
     open var contentSize = CGSize.zero { didSet { clampOffset(); setNeedsDisplay() } }
 
