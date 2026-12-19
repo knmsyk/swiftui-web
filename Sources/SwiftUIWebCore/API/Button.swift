@@ -294,7 +294,7 @@ struct _PlatformButtonBody: View {
         if profile.isIOS, iOSBarItem, kind == .bordered || kind == .prominent {
             // In an iOS bar a bordered button is the bar's glass pill, a prominent one the tinted
             // pill (iOS 27: a `.borderedProminent` confirmation item is the full 44 pt semibold pill).
-            configuration.label.modifier(_IOSBarPill(prominent: kind == .prominent, isPressed: configuration.isPressed,
+            configuration.label.modifier(_IOSBarPill(prominentWhenEnabled: kind == .prominent, isPressed: configuration.isPressed,
                                                      iconOnly: configuration._labelIsIcon))
         } else if profile.isIOS {
             switch kind {

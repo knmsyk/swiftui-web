@@ -19,6 +19,8 @@ open class CKOperation: Operation, @unchecked Sendable {
     }
 
     open var configuration = Configuration()
+    /// The group the operation belongs to.
+    open var group: CKOperationGroup?
     /// A unique identifier of the operation.
     public let operationID: ID = UUID().uuidString
 
@@ -28,6 +30,21 @@ open class CKOperation: Operation, @unchecked Sendable {
 
     /// Runs the operation's result and completion blocks with `error`.
     func _finish(with error: CKError) {}
+}
+
+/// Operations an app groups under one name, with a configuration they share.
+open class CKOperationGroup: @unchecked Sendable {
+    /// How much data a group expects to move.
+    public enum TransferSize: Int, Sendable {
+        case unknown, kilobytes, megabytes, tensOfMegabytes, hundredsOfMegabytes, gigabytes, tensOfGigabytes, hundredsOfGigabytes
+    }
+    public let operationGroupID: String = UUID().uuidString
+    open var defaultConfiguration = CKOperation.Configuration()
+    open var name: String?
+    open var quantity = 0
+    open var expectedSendSize: TransferSize = .unknown
+    open var expectedReceiveSize: TransferSize = .unknown
+    public init() {}
 }
 
 /// An operation against one database.
