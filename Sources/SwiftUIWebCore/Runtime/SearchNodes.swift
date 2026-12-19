@@ -16,6 +16,8 @@ package struct SearchSource {
     var setPresented: @MainActor (Bool) -> Void
     /// `searchPresentationToolbarBehavior(.avoidHidingContent)`: the navigation bar stays while presented.
     var keepsBar: Bool
+    /// iOS: `navigationBarDrawer` puts the field at rest under the navigation bar, not at the bottom.
+    var drawer = false
 
     @MainActor package var presented: Bool { isPresented() }
     @MainActor package var tokenCount: Int { tokens?.count() ?? 0 }
@@ -73,7 +75,8 @@ package final class SearchableNode<Content: View>: UnaryLayoutModifierNode<Conte
         SearchSource(node: self, text: modifier.text, prompt: modifier.prompt, tokens: modifier.tokens,
                      isPresented: { [weak self] in self?.isPresented ?? false },
                      setPresented: { [weak self] in self?.setPresented($0) },
-                     keepsBar: environment._searchPresentationToolbarBehavior == .avoidHidingContent)
+                     keepsBar: environment._searchPresentationToolbarBehavior == .avoidHidingContent,
+                     drawer: modifier.placement.name == SearchFieldPlacement.navigationBarDrawer.name)
     }
 
     override package func update(view: ModifiedContent<Content, _SearchableModifier>, environment: EnvironmentValues, force: Bool) {
@@ -378,6 +381,8 @@ package struct SearchSuggestionSource {
 struct _IOSSearchBarView: View {
     let source: SearchSource
     let presented: Bool
+    /// At rest in the navigation bar's drawer (iOS 27, 17e: a 44.33 pt field 9.67 under the bar).
+    private var inDrawer: Bool { source.drawer && !presented }
     @FocusState private var focused: Bool
 
     private var text: String { source.text.wrappedValue }
@@ -386,7 +391,7 @@ struct _IOSSearchBarView: View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: PlatformMetrics.searchCancelGap) {
                 field
-                    .padding(.top, presented ? PlatformMetrics.searchPresentedFieldTop : PlatformMetrics.searchFieldTop)
+                    .padding(.top, presented ? PlatformMetrics.searchPresentedFieldTop : inDrawer ? _IOSSearchDrawer.fieldTop : PlatformMetrics.searchFieldTop)
                 if presented {
                     Button(action: cancel) {
                         Image(systemName: "xmark")
@@ -404,7 +409,7 @@ struct _IOSSearchBarView: View {
                     .padding(.top, PlatformMetrics.searchPresentedFieldTop)
                 }
             }
-            .padding(.horizontal, presented ? PlatformMetrics.searchPresentedFieldInset : PlatformMetrics.searchFieldInset)
+            .padding(.horizontal, presented ? PlatformMetrics.searchPresentedFieldInset : inDrawer ? _IOSSearchDrawer.sideInset : PlatformMetrics.searchFieldInset)
             Spacer(minLength: 0)
         }
         .onChange(of: focused) { _, now in
@@ -450,7 +455,7 @@ struct _IOSSearchBarView: View {
         .padding(.leading, PlatformMetrics.searchMagnifierInset)
         .padding(.trailing, presented ? PlatformMetrics.searchClearTrailing : PlatformMetrics.searchMagnifierInset)
         .frame(maxWidth: .infinity)
-        .frame(height: PlatformMetrics.searchFieldHeight)
+        .frame(height: inDrawer ? _IOSSearchDrawer.fieldHeight : PlatformMetrics.searchFieldHeight)
         .background(Capsule().fill(Color(PlatformMetrics.searchFieldFill))
             .shadow(color: Color.black.opacity(PlatformMetrics.searchFieldShadowAlpha),
                     radius: PlatformMetrics.searchFieldShadowRadius, y: PlatformMetrics.searchFieldShadowOffset))
@@ -461,6 +466,17 @@ struct _IOSSearchBarView: View {
         source.text.wrappedValue = ""
         source.setPresented(false)
     }
+}
+
+/// The search field in a navigation bar's drawer (iOS 27, iPhone 17e captures of a sheet's
+/// `navigationBarDrawer(displayMode: .always)`: a 44.33 pt field right under the bar, 16 from the
+/// screen's sides, a list's first section 45.67 under the field).
+enum _IOSSearchDrawer {
+    static let fieldTop: CGFloat = 0
+    static let fieldHeight: CGFloat = 133.0 / 3
+    static let sideInset: CGFloat = 16
+    static let bottomGap: CGFloat = 31.0 / 3
+    static var bandHeight: CGFloat { fieldTop + fieldHeight + bottomGap }
 }
 
 /// A token in the field: its view in white on a grey tag.

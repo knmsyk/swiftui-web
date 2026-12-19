@@ -568,13 +568,15 @@ struct _IOSBarItemsView: View {
 struct _IOSBarButtonStyle: ButtonStyle {
     let prominent: Bool
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.modifier(_IOSBarPill(prominent: prominent, isPressed: configuration.isPressed, iconOnly: configuration._labelIsIcon))
+        configuration.label.modifier(_IOSBarPill(prominentWhenEnabled: prominent, isPressed: configuration.isPressed, iconOnly: configuration._labelIsIcon))
     }
 }
 
 /// The glass pill of an iOS 26 bar item: buttons (through `_IOSBarButtonStyle`) and menus wear it.
 struct _IOSBarPill: ViewModifier {
-    let prominent: Bool
+    /// A confirmation action: tinted glass while enabled; disabled, it is a plain item (iOS 27).
+    let prominentWhenEnabled: Bool
+    private var prominent: Bool { prominentWhenEnabled && isEnabled }
     var isPressed = false
     var iconOnly = false
     @Environment(\.isEnabled) private var isEnabled
