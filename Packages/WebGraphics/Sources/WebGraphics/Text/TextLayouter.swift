@@ -399,9 +399,9 @@ public struct TextLayouter {
                             if !options.balancesJapaneseTwoLines {
                                 // Leading text: a last line starts at a word, so a second line that is the
                                 // tail of the first line's last word takes that word's start with it (iOS 27:
-                                // Mac で | 見られます, not Mac で見 | られます). A last line of one kanji word takes
-                                // the first line's last word too (取得 | する推奨), one in kana stays alone
-                                // (見出しの大きさに | しました, 遅れる日が | ある).
+                                // ここで | 見られます, not ここで見 | られます). A last line of one kanji word takes
+                                // the first line's last word too (保存 | する設定), one in kana stays alone
+                                // (色を青に | しました, 雨の日が | ある).
                                 func isKanji(_ character: Character) -> Bool {
                                     character.unicodeScalars.first.map { (0x3400...0x9FFF).contains($0.value) || (0xF900...0xFAFF).contains($0.value) } ?? false
                                 }
@@ -410,7 +410,7 @@ public struct TextLayouter {
                                 }
                                 let secondIsKanji = chars[second.lo..<ink2].allSatisfy(isKanji)
                                 // Kana after a one-kanji stem is its inflection (見 | られます), not a word of its own;
-                                // after a kanji compound it starts one (配信 | しますか, iOS 27).
+                                // after a kanji compound it starts one (変更 | しますか, iOS 27).
                                 let afterOneKanji = isKanji(chars[second.lo - 1]) && (second.lo < 2 || !isKanji(chars[second.lo - 2]))
                                 let breaksAtWord = wordStarts.contains(second.lo) && !(afterOneKanji && isHiragana(chars[second.lo]))
                                 let secondIsOneJapaneseWord = (secondIsKanji || !breaksAtWord)

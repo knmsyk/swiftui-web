@@ -47,7 +47,7 @@ enum JapaneseWordBreaker {
                 || endsParticle(chars, words, at: i)
         }
         // A question's closing か after a polite ending is a word of its own: iOS 27 leaves it alone
-        // on a last line (…どちらで直します | か？).
+        // on a last line (…どちらを使います | か？).
         for i in words where chars[i] == "か" && (chars[i - 1] == "す" || chars[i - 1] == "た")
             && (i + 1 == chars.count || "？?。".contains(chars[i + 1])) { result.insert(i) }
         // A kanji numeral is a word of its own: iOS 27 ends a line on 二 and starts the last
