@@ -216,11 +216,16 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                     if let top = element.node.environment._listSectionMargins?.top {
                         y += top
                     } else {
-                        switch element.node.environment._listSectionSpacing ?? environment._listSectionSpacing {
-                        case .custom(let spacing)?: y += spacing
-                        case .compact?: y += PlatformMetrics.listGroupedCompactSectionSpacing
-                        default: y += profile.sectionGap ?? profile.topInset
+                        // Each section brings half of its own spacing: a `.compact` section after a
+                        // default one is (35 + 12) / 2 below it (iOS 27, 17e capture).
+                        func spacing(_ node: ViewNode) -> CGFloat {
+                            switch node.environment._listSectionSpacing ?? environment._listSectionSpacing {
+                            case .custom(let spacing)?: spacing
+                            case .compact?: PlatformMetrics.listGroupedCompactSectionSpacing
+                            default: profile.sectionGap ?? profile.topInset
+                            }
                         }
+                        y += (spacing(elements[index - 1].node) + spacing(element.node)) / 2
                     }
                 }
             } else if iOSLayout, index > 0, element.kind == .row, elements[index - 1].kind == .row, let spacing = environment._listRowSpacing {
