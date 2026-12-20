@@ -409,8 +409,10 @@ public struct TextLayouter {
                                     character.unicodeScalars.first.map { (0x3041...0x309F).contains($0.value) } ?? false
                                 }
                                 let secondIsKanji = chars[second.lo..<ink2].allSatisfy(isKanji)
-                                // Kana after a kanji stem is its inflection (見 | られます), not a word of its own.
-                                let breaksAtWord = wordStarts.contains(second.lo) && !(isKanji(chars[second.lo - 1]) && isHiragana(chars[second.lo]))
+                                // Kana after a one-kanji stem is its inflection (見 | られます), not a word of its own;
+                                // after a kanji compound it starts one (配信 | しますか, iOS 27).
+                                let afterOneKanji = isKanji(chars[second.lo - 1]) && (second.lo < 2 || !isKanji(chars[second.lo - 2]))
+                                let breaksAtWord = wordStarts.contains(second.lo) && !(afterOneKanji && isHiragana(chars[second.lo]))
                                 let secondIsOneJapaneseWord = (secondIsKanji || !breaksAtWord)
                                     && !(second.lo + 1 ..< ink2).contains { wordStarts.contains($0) && breakable($0) }
                                 if secondIsOneJapaneseWord, let split = wordStarts.filter({ $0 > first.lo && $0 < ink1 && breakable($0) }).max() {
