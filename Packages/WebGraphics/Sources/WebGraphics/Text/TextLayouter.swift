@@ -464,6 +464,14 @@ public struct TextLayouter {
         // the second baseline 24.5 + 34.25 = 58.75 → 59; at accessibility4 66.17 + 66.17 → 132.5;
         // measured on `ios/text/dynamic-*`). Other fonts keep their rounded line (a bundled font's
         // four lines are four times its 26, `text/custom-font`); the general rule is unmeasured.
+        // macOS in a Japanese locale: a text style's line is its point size's line, without the
+        // style's extra leading (macOS 27, ja-JP window captures: a 15 pt title3 line is 19, not 22).
+        func lineMetrics(of font: ResolvedFont) -> SystemFontMetrics {
+            guard options.japaneseWordBreaks, font.profile == "macOS", font.textStyle != nil, font.sizeCategory == nil else { return metrics(font) }
+            var plain = font
+            plain.textStyle = nil
+            return metrics(plain)
+        }
         var lines: [TextLayout.Line] = []
         var top: CGFloat = 0
         var widest: CGFloat = 0
@@ -471,7 +479,7 @@ public struct TextLayouter {
         func halfUp(_ value: CGFloat) -> CGFloat { (value * 2 - 1e-9).rounded(.up) / 2 }
         for (index, piece) in pieces.enumerated() {
             let lineFonts = piece.runsShown.map { fonts.indices.contains($0) ? fonts[$0] : firstFont }
-            let lineMetrics = lineFonts.map(metrics)
+            let lineMetrics = lineFonts.map(lineMetrics(of:))
             let inlineHeight = piece.runsShown.compactMap { runs.indices.contains($0) ? runs[$0].inlineHeight : nil }.max() ?? 0
             let lineHeight = max(lineMetrics.map(\.lineHeight).max() ?? 0, inlineHeight)
             let scaledStyle = lineFonts.contains { $0.sizeCategory != nil }

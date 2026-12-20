@@ -181,6 +181,9 @@ package struct _SplitColumnWidth: Equatable {
     /// iPadOS 27 takes the ideal (a `min: 210, ideal: 248, max: 320` sidebar is 248 wide).
     package func resolved(default fallback: CGFloat, takesIdeal: Bool = false) -> CGFloat {
         if takesIdeal, let ideal { return clamped(ideal) }
+        // macOS 27 keeps the default for a smaller ideal (120 in a 100–200 range stays 144) but
+        // widens to a larger one (230 in a 200–320 range is 230).
+        if let ideal, ideal > fallback { return clamped(ideal) }
         return clamped(fallback)
     }
 

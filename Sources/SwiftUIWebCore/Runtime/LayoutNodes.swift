@@ -603,7 +603,11 @@ package final class DividerNode: LeafNode<Divider> {
             list.append(.fillRect(absoluteBounds(context), color))
             return
         }
-        guard environment._inMenu else { return }
+        guard environment._inMenu else {
+            // macOS: the separator colour, 230 over white (a macOS 27 window capture).
+            list.append(.fillRect(absoluteBounds(context), environment._ink(PlatformMetrics.listSeparatorAlpha)))
+            return
+        }
         let bounds = absoluteBounds(context)
         let line = CGRect(x: bounds.minX + PlatformMetrics.menuSeparatorInset, y: context.round(bounds.midY - PlatformMetrics.dividerThickness / 2),
                           width: max(0, bounds.width - 2 * PlatformMetrics.menuSeparatorInset), height: PlatformMetrics.dividerThickness)
