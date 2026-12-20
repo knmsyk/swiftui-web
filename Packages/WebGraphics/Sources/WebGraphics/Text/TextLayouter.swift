@@ -391,10 +391,22 @@ public struct TextLayouter {
                                 Self.breaksBetween(chars[split - 1], chars[split]) || isSpace(chars[split - 1])
                             }
                             if !options.balancesJapaneseTwoLines {
-                                // Leading text: a second line of one word takes the first line's last
-                                // word with it, as with spaced words (iOS 27: a verb's する moves down
-                                // to a last line of one two-kanji word).
-                                let secondIsOneJapaneseWord = !(second.lo + 1 ..< ink2).contains { wordStarts.contains($0) && breakable($0) }
+                                // Leading text: a last line starts at a word, so a second line that is the
+                                // tail of the first line's last word takes that word's start with it (iOS 27:
+                                // Mac で | 見られます, not Mac で見 | られます). A last line of one kanji word takes
+                                // the first line's last word too (取得 | する推奨), one in kana stays alone
+                                // (見出しの大きさに | しました, 遅れる日が | ある).
+                                func isKanji(_ character: Character) -> Bool {
+                                    character.unicodeScalars.first.map { (0x3400...0x9FFF).contains($0.value) || (0xF900...0xFAFF).contains($0.value) } ?? false
+                                }
+                                func isHiragana(_ character: Character) -> Bool {
+                                    character.unicodeScalars.first.map { (0x3041...0x309F).contains($0.value) } ?? false
+                                }
+                                let secondIsKanji = chars[second.lo..<ink2].allSatisfy(isKanji)
+                                // Kana after a kanji stem is its inflection (見 | られます), not a word of its own.
+                                let breaksAtWord = wordStarts.contains(second.lo) && !(isKanji(chars[second.lo - 1]) && isHiragana(chars[second.lo]))
+                                let secondIsOneJapaneseWord = (secondIsKanji || !breaksAtWord)
+                                    && !(second.lo + 1 ..< ink2).contains { wordStarts.contains($0) && breakable($0) }
                                 if secondIsOneJapaneseWord, let split = wordStarts.filter({ $0 > first.lo && $0 < ink1 && breakable($0) }).max() {
                                     let newWidth1 = raw(first.lo, inkEnd(first.lo, split)), newWidth2 = raw(split, ink2)
                                     if half(newWidth2) <= maxWidth, abs(newWidth1 - newWidth2) < abs(width1 - width2) {

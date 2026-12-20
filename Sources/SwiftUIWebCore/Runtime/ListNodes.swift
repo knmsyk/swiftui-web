@@ -246,7 +246,9 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                 // `listSectionMargins(.top, length)`: the header text starts that far below.
                 if let margin = element.node.environment._listSectionMargins?.top { top = margin }
                 // A header wider than the card's content wraps there, and its slot is as tall as the wrapped text.
-                let size = element.node.sizeThatFits(ProposedViewSize(width: contentWidth - 2 * profile.contentInset, height: nil))
+                var size = element.node.sizeThatFits(ProposedViewSize(width: contentWidth - 2 * profile.contentInset, height: nil))
+                // A header that draws nothing (an empty stack) still keeps a slot.
+                if size == .zero { size.height = PlatformMetrics.listEmptyHeaderHeight }
                 element.contentFrame = CGRect(x: profile.margin + profile.contentInset, y: y + top,
                                               width: min(size.width, contentWidth - 2 * profile.contentInset), height: size.height)
                 element.frame = CGRect(x: 0, y: y, width: width, height: top + size.height + profile.headerBottom)

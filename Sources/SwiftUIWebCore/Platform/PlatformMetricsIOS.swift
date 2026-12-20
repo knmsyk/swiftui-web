@@ -245,7 +245,9 @@ extension PlatformMetricsTable {
         t.tabBarRimAlpha = 0.06                                        // the tab capsule's rim along its top and bottom
         t.navigationBarImageScale = .large
         t.navigationBarIconPadding = 6
+        t.listGroupedContentInset = 20                                 // iOS 27 (17e capture): a row's content 20 in from its card
         t.listEmptyFooterHeight = 32.0 / 3                             // iOS 27 (17e capture): an empty footer stack, 45.67 to the next card
+        t.listEmptyHeaderHeight = 8                                    // iOS 27 (17e capture): a first header of an empty stack, its card 28 below the title area
         t.navigationBarSharedItemSpacing = 17                         // iOS 27 (17e capture): three large-scale icon items about 55 apart in a 159 pt capsule
         t.navigationBarSharedInset = 2
         t.listEmptyShowsWindow = true                                  // ios/search/empty-list: white behind an empty grouped list
