@@ -46,6 +46,10 @@ enum JapaneseWordBreaker {
             !(isHiragana(chars[i - 1]) && isHiragana(chars[i])) || phrases.contains(i) || startsAuxiliaryVerb(chars, at: i)
                 || endsParticle(chars, words, at: i)
         }
+        // A question's closing か after a polite ending is a word of its own: iOS 27 leaves it alone
+        // on a last line (…どちらで直します | か？).
+        for i in words where chars[i] == "か" && (chars[i - 1] == "す" || chars[i - 1] == "た")
+            && (i + 1 == chars.count || "？?。".contains(chars[i + 1])) { result.insert(i) }
         // A kanji numeral is a word of its own: iOS 27 ends a line on 二 and starts the last
         // one at 行 in …折り返されて二 | 行になります。 (ios/list/rows-ja).
         for i in 1..<chars.count where isKanjiNumeral(chars[i - 1]) && !isKanjiNumeral(chars[i]) { result.insert(i) }

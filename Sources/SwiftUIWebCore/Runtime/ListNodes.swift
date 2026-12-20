@@ -216,7 +216,7 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                     if let top = element.node.environment._listSectionMargins?.top {
                         y += top
                     } else {
-                        switch environment._listSectionSpacing {
+                        switch element.node.environment._listSectionSpacing ?? environment._listSectionSpacing {
                         case .custom(let spacing)?: y += spacing
                         case .compact?: y += PlatformMetrics.listGroupedCompactSectionSpacing
                         default: y += profile.sectionGap ?? profile.topInset
@@ -237,7 +237,7 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                 let afterFooter = index > 0 && elements[index - 1].kind == .footer
                 var top = index == 0 ? profile.firstHeaderTop : afterFooter ? PlatformMetrics.listGroupedFooterToHeader : profile.headerTop
                 if index > 0, !afterFooter {
-                    switch environment._listSectionSpacing {
+                    switch element.node.environment._listSectionSpacing ?? environment._listSectionSpacing {
                     case .custom(let spacing)?: top = spacing + PlatformMetrics.listGroupedHeaderPadding
                     case .compact?: top = PlatformMetrics.listGroupedCompactHeaderTop
                     default: break
