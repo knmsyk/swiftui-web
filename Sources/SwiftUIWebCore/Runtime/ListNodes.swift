@@ -207,6 +207,10 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
             if index > 0, element.isSectionStart || (emptyFooters.contains(index - 1) && element.kind == .row) {
                 if !iOSLayout {
                     y += PlatformMetrics.listSectionSpacing
+                } else if element.kind == .footer, index > 0, elements[index - 1].kind != .header {
+                    // iOS: a section of only a footer sits a section's gap below the card above
+                    // (iOS 27, 17e capture: its text 52 below that card, not 8).
+                    y += profile.sectionGap ?? profile.topInset
                 } else if element.kind == .row, previousIsRow {
                     // iOS: a card without a header sits the top inset (35) below the previous
                     // card (ios/representable/form); headers and footers carry their own gaps.
