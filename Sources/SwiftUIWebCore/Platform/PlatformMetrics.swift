@@ -683,6 +683,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var unavailableDescriptionGap: CGFloat = 6
     package var unavailableDescriptionBottom: CGFloat = 12
     package var unavailableDescriptionInset: CGFloat = 0     // iOS 27: the description's side insets
+    package var unavailableTextMaxWidth: CGFloat? = 320      // macOS 27 (ja-JP window capture): a long label wraps at about 320 (307 of ink); iOS: nil
     package var unavailableActionsGap: CGFloat = 6
     package var unavailableBottomPadding: CGFloat = 26
     package var unavailableActionsBottomPadding: CGFloat = 20

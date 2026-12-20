@@ -569,6 +569,7 @@ extension PlatformMetrics {
     package static var unavailableDescriptionGap: CGFloat { current.unavailableDescriptionGap }
     package static var unavailableDescriptionBottom: CGFloat { current.unavailableDescriptionBottom }
     package static var unavailableDescriptionInset: CGFloat { current.unavailableDescriptionInset }
+    package static var unavailableTextMaxWidth: CGFloat? { current.unavailableTextMaxWidth }
     package static var unavailableActionsGap: CGFloat { current.unavailableActionsGap }
     package static var unavailableBottomPadding: CGFloat { current.unavailableBottomPadding }
     package static var unavailableActionsBottomPadding: CGFloat { current.unavailableActionsBottomPadding }

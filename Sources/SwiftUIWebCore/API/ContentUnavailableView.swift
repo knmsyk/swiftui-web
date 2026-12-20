@@ -65,8 +65,10 @@ struct _UnavailableColumn<Label: View, Description: View, Actions: View>: View {
         let hasActions = Actions.self != EmptyView.self
         VStack(spacing: 0) {
             label.labelStyle(_UnavailableLabelStyle(showsIcon: showsIcon))
+                .frame(maxWidth: PlatformMetrics.unavailableTextMaxWidth)
             if Description.self != EmptyView.self {
                 description.font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    .frame(maxWidth: PlatformMetrics.unavailableTextMaxWidth)
                     .padding(.horizontal, PlatformMetrics.unavailableDescriptionInset)
                     .padding(.top, PlatformMetrics.unavailableDescriptionGap).padding(.bottom, PlatformMetrics.unavailableDescriptionBottom)
             }

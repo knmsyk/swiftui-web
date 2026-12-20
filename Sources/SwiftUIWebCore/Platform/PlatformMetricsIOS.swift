@@ -220,6 +220,7 @@ extension PlatformMetricsTable {
         t.unavailableListBottomPadding = 115.0 / 6
         t.unavailableIconIsSecondary = true
         t.unavailableLabelOnlyBottomPadding = 23                       // a label alone: 3 more than with actions, as in a list row (fitted on one app screen)
+        t.unavailableTextMaxWidth = nil
         t.unavailableDescriptionInset = 32                             // the description wraps 32 in from each side (289 of 390)
         t.searchFieldHeight = 146.0 / 3                                // iOS 27: 48.67 tall (17e captures; 48.5 on the 2x grid), 9.75 below the band's top
         t.searchFieldTop = 9.75
