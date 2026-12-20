@@ -106,10 +106,15 @@ public struct TextLayouter {
     /// brackets (the strict kinsoku rules Apple's Japanese line breaking follows).
     static func breaksBetween(_ before: Character, _ after: Character) -> Bool {
         guard before != " ", after != " ", before != "\n", after != "\n" else { return false }
+        // A word joiner (or zero-width no-break space) keeps its neighbours on one line.
+        guard !isJoiner(before), !isJoiner(after) else { return false }
         guard isIdeographic(before) || isIdeographic(after) else { return false }
         if noBreakBefore.contains(after) || noBreakAfter.contains(before) { return false }
         return true
     }
+
+    /// U+2060 WORD JOINER and U+FEFF: no width, no glyph, no break on either side.
+    static func isJoiner(_ character: Character) -> Bool { character == "\u{2060}" || character == "\u{FEFF}" }
 
     public static func isIdeographic(_ character: Character) -> Bool {
         guard let scalar = character.unicodeScalars.first else { return false }
@@ -173,7 +178,8 @@ public struct TextLayouter {
                 let run = runOf[start]
                 var end = start
                 while end < hi, runOf[end] == run { end += 1 }
-                result.append((String(chars[start..<end]), run))
+                // Joiners take no room and draw nothing.
+                result.append((String(chars[start..<end].filter { !Self.isJoiner($0) }), run))
                 start = end
             }
             return result
