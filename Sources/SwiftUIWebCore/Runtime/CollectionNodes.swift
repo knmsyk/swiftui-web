@@ -264,7 +264,7 @@ package final class SectionNode<Parent: View, Content: View, Footer: View>:
 
     override package var structuralChildren: [ViewNode] { [menuHeader ?? header, content, footer] }
     override package var layoutChildren: [ViewNode] {
-        (menuHeader ?? header).layoutChildren + content.layoutChildren + footer.layoutChildren
+        (menuHeader ?? header).layoutChildren + (_isCollapsed ? [] : content.layoutChildren) + footer.layoutChildren
     }
     override package var nodeDescription: String { "Section" }
 }
@@ -273,4 +273,5 @@ extension SectionNode: _SectionNodeProviding {
     package var _headerNode: ViewNode { header }
     package var _contentNode: ViewNode { content }
     package var _footerNode: ViewNode { footer }
+    package var _isCollapsed: Bool { view.isExpanded?.wrappedValue == false }
 }

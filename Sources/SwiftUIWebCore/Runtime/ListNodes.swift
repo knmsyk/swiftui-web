@@ -111,7 +111,9 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                     element.isSectionStart = start; start = false
                     result.append(element)
                 }
-                walk(section._contentNode, id: id, owner: owner, offset: offset, sectionStart: &start, wrap: wrap)
+                if !section._isCollapsed {
+                    walk(section._contentNode, id: id, owner: owner, offset: offset, sectionStart: &start, wrap: wrap)
+                }
                 for footer in section._footerNode.layoutChildren {
                     var element = Element(kind: .footer, node: wrap(footer), id: nil)
                     element.isSectionStart = start; start = false
@@ -1233,6 +1235,8 @@ package protocol _SectionNodeProviding: AnyObject {
     var _headerNode: ViewNode { get }
     var _contentNode: ViewNode { get }
     var _footerNode: ViewNode { get }
+    /// A collapsible section (`Section(isExpanded:)`) that is collapsed: its content isn't shown.
+    var _isCollapsed: Bool { get }
 }
 
 /// Type-erased access to a `ForEach`'s entries.

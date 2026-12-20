@@ -7,6 +7,8 @@ public struct Section<Parent, Content, Footer> {
     package let header: Parent
     package let content: Content
     package let footer: Footer
+    /// Whether a collapsible section shows its content (`init(isExpanded:content:header:)`).
+    package var isExpanded: Binding<Bool>?
 
     package init(header: Parent, content: Content, footer: Footer) {
         self.header = header
@@ -27,6 +29,29 @@ extension Section where Parent: View, Content: View, Footer: View {
     /// Creates a section with a header, content and footer.
     public init(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> Parent, @ViewBuilder footer: () -> Footer) {
         self.init(header: header(), content: content(), footer: footer())
+    }
+}
+
+extension Section where Parent: View, Content: View, Footer == EmptyView {
+    /// Creates a section with a header and content that the user can collapse (in a sidebar list).
+    public init(isExpanded: Binding<Bool>, @ViewBuilder content: () -> Content, @ViewBuilder header: () -> Parent) {
+        self.init(header: header(), content: content(), footer: EmptyView())
+        self.isExpanded = isExpanded
+    }
+}
+
+extension Section where Parent == Text, Content: View, Footer == EmptyView {
+    /// Creates a collapsible section with the provided localized title as its header.
+    public init(_ titleKey: LocalizedStringKey, isExpanded: Binding<Bool>, @ViewBuilder content: () -> Content) {
+        self.init(header: Text(titleKey), content: content(), footer: EmptyView())
+        self.isExpanded = isExpanded
+    }
+
+    /// Creates a collapsible section with the provided string as its header.
+    @_disfavoredOverload
+    public init<S: StringProtocol>(_ title: S, isExpanded: Binding<Bool>, @ViewBuilder content: () -> Content) {
+        self.init(header: Text(title), content: content(), footer: EmptyView())
+        self.isExpanded = isExpanded
     }
 }
 
