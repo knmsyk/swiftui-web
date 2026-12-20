@@ -243,7 +243,8 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                 }
                 // `listSectionMargins(.top, length)`: the header text starts that far below.
                 if let margin = element.node.environment._listSectionMargins?.top { top = margin }
-                let size = element.node.sizeThatFits(ProposedViewSize(width: nil, height: nil))
+                // A header wider than the card's content wraps there, and its slot is as tall as the wrapped text.
+                let size = element.node.sizeThatFits(ProposedViewSize(width: contentWidth - 2 * profile.contentInset, height: nil))
                 element.contentFrame = CGRect(x: profile.margin + profile.contentInset, y: y + top,
                                               width: min(size.width, contentWidth - 2 * profile.contentInset), height: size.height)
                 element.frame = CGRect(x: 0, y: y, width: width, height: top + size.height + profile.headerBottom)
@@ -385,6 +386,12 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
         var current: CGRect?
         let spaced = environment._listRowSpacing != nil
         for element in elements {
+            // A row with a clear `listRowBackground` shows the grouped background, no card.
+            if element.kind == .row, element.node.layoutValue(for: ListRowBackgroundKey.self)?.isClear == true {
+                if let card = current { cards.append(card) }
+                current = nil
+                continue
+            }
             if element.kind == .row, !(element.isSectionStart && current != nil), !(spaced && current != nil) {
                 current = current.map { $0.union(element.frame) } ?? element.frame
             } else {

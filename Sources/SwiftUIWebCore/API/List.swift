@@ -459,7 +459,9 @@ package struct ListRowSeparatorTintKey: LayoutValueKey {
 /// A row background view, boxed so the layout value stays reflection-friendly.
 package final class _ListRowBackground {
     package let view: AnyView
-    package init(_ view: AnyView) { self.view = view }
+    /// `Color.clear`: the row shows the list's own background, with no card behind it.
+    package let isClear: Bool
+    package init(_ view: AnyView, isClear: Bool = false) { self.view = view; self.isClear = isClear }
 }
 
 extension View {
@@ -476,7 +478,7 @@ extension View {
 
     /// Places a custom background view behind a list row item.
     nonisolated public func listRowBackground<V: View>(_ view: V?) -> some View {
-        layoutValue(key: ListRowBackgroundKey.self, value: view.map { _ListRowBackground(AnyView($0)) })
+        layoutValue(key: ListRowBackgroundKey.self, value: view.map { _ListRowBackground(AnyView($0), isClear: ($0 as? Color) == Color.clear) })
     }
 
     /// Sets the display mode for the separator associated with this specific row.
