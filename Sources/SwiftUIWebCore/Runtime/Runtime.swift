@@ -82,6 +82,18 @@ public final class Runtime {
             requestFullLayout()
         }
     }
+    /// Whether the host's window is the key window, set by hosts; the root environment's
+    /// `appearsActive` follows it, and on macOS an inactive window draws its sidebar, toolbar
+    /// and prominent buttons in its own muted look.
+    public var hostWindowIsActive = true {
+        didSet {
+            guard hostWindowIsActive != oldValue else { return }
+            rootEnvironment.appearsActive = hostWindowIsActive
+            root.environment = rootEnvironment
+            root.reapply?(rootEnvironment)
+            requestFullLayout()
+        }
+    }
     /// The user's text size (a content size category short name), set by hosts; the root
     /// environment's `dynamicTypeSize` follows it (sw-dynamic-type).
     public var hostDynamicTypeSize: String? {

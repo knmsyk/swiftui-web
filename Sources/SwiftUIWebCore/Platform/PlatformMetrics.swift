@@ -666,6 +666,14 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var sidebarPanelColorDark = RGBA(r: 40, g: 40, b: 40)       // the sidebar's fill in the dark appearance (unverified)
     package var sidebarDividerColorDark = RGBA(r: 0, g: 0, b: 0)        // its line in the dark appearance (unverified)
     package var sidebarDividerThickness: CGFloat = 0.5
+    // An inactive window (macOS 26.2 window captures of an app that is not frontmost): the
+    // sidebar an opaque grey from the window's top, the toolbar over it in that grey with no
+    // hairline, the sidebar's rows faded (primary text 129 over 242) and the toolbar's items
+    // more (178 over white).
+    package var sidebarInactivePanelColor = RGBA(r: 242, g: 242, b: 243)
+    package var sidebarInactivePanelColorDark = RGBA(r: 36, g: 38, b: 43)
+    package var sidebarInactiveContentAlpha = 0.64
+    package var toolbarInactiveContentAlpha = 0.36
     package var splitDividerAlpha = 25.0 / 255                    // the 1 pt divider after the content column; black, unverified hue
 
     // ContentUnavailableView (macOS 26.2: fixture unavailable/basic, Docs/elements/ContentUnavailableView.md)

@@ -291,6 +291,7 @@ package final class ToolbarChromeNode: ViewNode {
         // The ground: the window colour under a 12 % hairline; a `toolbarBackground` style
         // instead, or nothing at all when hidden.
         let background = runtime.toolbarBackground(for: .windowToolbar)
+        let inactive = !environment.platformProfile.isIOS && !environment.appearsActive
         if background.visibility != .hidden {
             if let style = background.style {
                 style._fill(Path(bar), in: bar, eoFill: false, environment: environment, scale: context.scale, into: &list)
@@ -298,7 +299,15 @@ package final class ToolbarChromeNode: ViewNode {
                 list.append(.fillRect(bar, environment._windowBackground))
             }
             let hairline = 1 / context.scale
-            list.append(.fillRect(CGRect(x: bar.minX, y: bar.maxY, width: bar.width, height: hairline), environment._ink(0.12)))
+            var lineStart = bar.minX
+            if inactive, let edge = runtime.toolbarSidebarEdge {
+                // An inactive window's sidebar runs up under the bar in its grey.
+                let dark = environment.colorScheme == .dark
+                list.append(.fillRect(CGRect(x: bar.minX, y: bar.minY, width: edge, height: bar.height + hairline),
+                                      dark ? PlatformMetrics.sidebarInactivePanelColorDark : PlatformMetrics.sidebarInactivePanelColor))
+                lineStart = bar.minX + edge
+            }
+            list.append(.fillRect(CGRect(x: lineStart, y: bar.maxY, width: bar.maxX - lineStart, height: hairline), environment._ink(0.12)))
             // The sidebar's edge runs up through the bar (a half-point line just inside it).
             if let edge = runtime.toolbarSidebarEdge, PlatformMetrics.sidebarDividerThickness > 0 {
                 list.append(.fillRect(CGRect(x: bar.minX + edge - 0.5, y: bar.minY, width: 0.5, height: bar.height - hairline), environment._ink(0.1)))
@@ -319,9 +328,11 @@ package final class ToolbarChromeNode: ViewNode {
                 }
             }
         }
+        if inactive { list.append(.beginGroup(opacity: PlatformMetrics.toolbarInactiveContentAlpha)) }
         for node in content.layoutChildren {
             node.paint(into: &list, context: context.child(at: node.presentedFrame))
         }
+        if inactive { list.append(.endGroup) }
     }
 
     /// A secondary click on the bar (not on an item) of a customisable toolbar: a menu of every

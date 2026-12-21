@@ -17,6 +17,12 @@ package struct ForegroundExplicitKey: EnvironmentKey {
     package static let defaultValue = false
 }
 
+/// The colour (nil: the default, primary) a hierarchical level was taken of.
+package struct _HierarchyBase: Hashable, Sendable { package let color: Color? }
+package struct ForegroundHierarchyBaseKey: EnvironmentKey {
+    package static let defaultValue: _HierarchyBase? = nil
+}
+
 package struct ForegroundGradientKey: EnvironmentKey {
     package static let defaultValue: (any _GradientStyle)? = nil
 }
@@ -33,6 +39,14 @@ extension EnvironmentValues {
     package var _foregroundIsExplicit: Bool {
         get { self[ForegroundExplicitKey.self] }
         set { self[ForegroundExplicitKey.self] = newValue }
+    }
+
+    /// The style a hierarchical level faded (`.foregroundStyle(.secondary)`), kept so a level set
+    /// inside another takes its level of that style rather than fading the faded colour again
+    /// (macOS 26.2: secondary text in a list's secondary section header is the same grey).
+    package var _foregroundHierarchyBase: _HierarchyBase? {
+        get { self[ForegroundHierarchyBaseKey.self] }
+        set { self[ForegroundHierarchyBaseKey.self] = newValue }
     }
 
     /// A gradient set by `foregroundStyle`: text draws with it (Docs/elements/Gradient.md); a
@@ -161,11 +175,20 @@ extension View {
             if let color = style._asColor {
                 environment.foregroundColor = color
                 environment.foregroundGradient = nil
+                environment._foregroundHierarchyBase = nil
             } else if let level = style as? HierarchicalShapeStyle {
+                // The style the levels are of: the one an outer level faded, else the current
+                // colour (the system secondary is itself the default's second level).
+                let current = environment.foregroundColor
+                let base = environment._foregroundHierarchyBase?.color ?? (current == Color.secondary ? nil : current)
                 if level.level > 0 {
                     // Fading a gradient is not supported: the level applies to the colour.
-                    environment.foregroundColor = level.color(foreground: environment.foregroundColor, isIOS: environment.platformProfile.isIOS)
+                    environment.foregroundColor = level.color(foreground: base, isIOS: environment.platformProfile.isIOS)
                     environment.foregroundGradient = nil
+                    environment._foregroundHierarchyBase = _HierarchyBase(color: base)
+                } else if environment._foregroundHierarchyBase != nil {
+                    environment.foregroundColor = base
+                    environment._foregroundHierarchyBase = nil
                 }
             } else {
                 // Gradient conformances are main-actor isolated; the cast must run there.
@@ -181,6 +204,7 @@ extension View {
             environment.foregroundColor = color
             environment._foregroundIsExplicit = color != nil
             environment.foregroundGradient = nil
+            environment._foregroundHierarchyBase = nil
         }
     }
 }

@@ -461,6 +461,7 @@ struct _MacBorderedButtonBody: View {
 struct _MacProminentButtonBody: View {
     let configuration: ButtonStyleConfiguration
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.appearsActive) private var appearsActive
     @Environment(\.controlSize) private var controlSize
     @Environment(\.platformProfile) private var profile
 
@@ -468,15 +469,20 @@ struct _MacProminentButtonBody: View {
         let size = _ButtonSizeMetrics(controlSize, metrics: profile.metrics, isIOS: false)
         let red = profile.metrics.destructiveColor
         let tint: Color = configuration.role == .destructive ? Color(red: red.red, green: red.green, blue: red.blue) : Color.accentColor
+        // An inactive window's prominent button loses its tint: the bordered grey with a
+        // primary label (macOS 26.2 window capture: a fill of 236 over white).
+        let tinted = isEnabled && appearsActive
+        let fill: Color = tinted ? tint.opacity(configuration.isPressed ? 0.8 : 1)
+            : isEnabled ? PlatformMetrics.buttonFill : PlatformMetrics.buttonFill.opacity(PlatformMetrics.buttonDisabledFillAlpha)
+        // A large button is a capsule (macOS 26.2 window capture: a 28 pt round-ended button).
+        let radius = controlSize == .large ? size.height / 2 : PlatformMetrics.buttonCornerRadius
         configuration.label
             .font(size.font)
-            .foregroundStyle(isEnabled ? Color.white : Color.primary.opacity(PlatformMetrics.buttonProminentDisabledLabelAlpha))
+            .foregroundStyle(tinted ? Color.white : isEnabled ? Color.primary : Color.primary.opacity(PlatformMetrics.buttonProminentDisabledLabelAlpha))
             .padding(.horizontal, size.horizontal)
             .padding(.vertical, size.vertical)
             .frame(minHeight: size.height)
-            .background(
-                RoundedRectangle(cornerRadius: PlatformMetrics.buttonCornerRadius, style: .circular)
-                    .fill(isEnabled ? tint.opacity(configuration.isPressed ? 0.8 : 1) : PlatformMetrics.buttonFill.opacity(PlatformMetrics.buttonDisabledFillAlpha)))
+            .background(RoundedRectangle(cornerRadius: radius, style: .circular).fill(fill))
     }
 }
 
