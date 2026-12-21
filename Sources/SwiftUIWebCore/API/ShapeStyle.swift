@@ -116,7 +116,11 @@ public struct Material: ShapeStyle, Hashable, Sendable {
 
     /// The tint over the blur, for the appearance.
     package func tint(in environment: EnvironmentValues) -> RGBA {
-        if environment.colorScheme == .dark { return RGBA(red: 0.12, green: 0.12, blue: 0.12, alpha: tintAlpha) }
+        // The scroll edge effect's dark wash is darker than the materials' (iOS 27: 19 of 255).
+        if environment.colorScheme == .dark {
+            let dark = thickness == .scrollEdge ? 0.075 : 0.12
+            return RGBA(red: dark, green: dark, blue: dark, alpha: tintAlpha)
+        }
         // iOS's light materials are a faint grey (`bar` over white measures 247 of 255).
         let light = environment.platformProfile.isIOS && thickness != .scrollEdge ? 0.96 : 1
         return RGBA(red: light, green: light, blue: light, alpha: tintAlpha)

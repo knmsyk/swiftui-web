@@ -354,7 +354,26 @@ public struct TextLayouter {
         // Japanese text wraps by character, but when the last line would start inside a word,
         // that last break moves back to the word's start (measured iOS 27: ContentUnavailableView
         // descriptions end on whole words while earlier lines break mid-word).
-        var pieces = breakPieces { _ in true }
+        // Title text styles do not split a Japanese word between lines at all (iOS 17+: "UIKit
+        // prevents such splitting for title text styles"). Its words are finer than phrases: a
+        // katakana run is a word of its own, so a line may end between a kanji compound and the
+        // katakana word after it. A word wider than the line still wraps by character.
+        let titleStyles: Set<FontTextStyle> = [.largeTitle, .title, .title2, .title3]
+        var pieces: [Piece]
+        if let wordStarts, let style = firstFont.textStyle, titleStyles.contains(style) {
+            func isKatakana(_ c: Character) -> Bool {
+                c.unicodeScalars.first.map { (0x30A1...0x30FA).contains($0.value) || $0.value == 0x30FC } ?? false
+            }
+            var titleStarts = wordStarts
+            for i in 1 ..< max(chars.count, 1) where isKatakana(chars[i]) != isKatakana(chars[i - 1])
+                && (Self.isIdeographic(chars[i]) || isKatakana(chars[i]))
+                && (Self.isIdeographic(chars[i - 1]) || isKatakana(chars[i - 1])) {
+                titleStarts.insert(i)
+            }
+            pieces = breakPieces { titleStarts.contains($0) }
+        } else {
+            pieces = breakPieces { _ in true }
+        }
         if let wordStarts, maxWidth != nil, pieces.count >= 2, let last = pieces.last, !last.truncated,
            last.lo < chars.count, !wordStarts.contains(last.lo), chars[last.lo - 1] != "\n", !isSpace(chars[last.lo - 1]) {
             let previousStart = pieces[pieces.count - 2].lo

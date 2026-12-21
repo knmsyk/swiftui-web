@@ -203,9 +203,9 @@ extension View {
         self
     }
 
-    /// Hides a scroll view's edge effect (iOS 26); there is none here to hide.
+    /// Hides a scroll view's edge effect (iOS 26): the one a `safeAreaBar` around it draws.
     nonisolated public func scrollEdgeEffectHidden(_ hidden: Bool = true, for edges: Edge.Set = .all) -> some View {
-        self
+        preference(key: _ScrollEdgeEffectHiddenKey.self, value: hidden ? edges.rawValue : 0)
     }
 
     /// Sets whether a scroll view clips its content to its bounds.

@@ -941,6 +941,18 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         list.append(.fillGradient(Path(zone), gradient))
     }
 
+    /// iOS 26's scroll edge effect under an inline bar with content scrolled beneath it: the
+    /// band from the window's top to the bar's bottom blurs that content under a wash of the
+    /// ground (white at 0.6; a near-black in the dark appearance), ending in a one-pixel line
+    /// of the ink at 0.1 (iOS 27 Simulator, iPhone 17e: a grey 239 under it reads 248.5, the
+    /// line 230 over white and 35 over the dark wash).
+    private func paintScrollEdge(_ band: CGRect, into list: inout DisplayList, context: PaintContext) {
+        Material(thickness: .scrollEdge)._fill(Path(band), in: band, environment: environment, into: &list)
+        let ink = environment._isDark ? RGBA(r: 255, g: 255, b: 255) : RGBA(r: 0, g: 0, b: 0)
+        let pixel = 1 / max(context.scale, 1)
+        list.append(.fillRect(CGRect(x: band.minX, y: band.maxY - pixel, width: band.width, height: pixel), ink.multiplyingAlpha(by: 0.1)))
+    }
+
     private func paintBar(_ bar: Bar, opacity: Double, into list: inout DisplayList, context: PaintContext) {
         var bounds = absoluteBounds(context)
         let profile = environment.platformProfile
@@ -958,6 +970,10 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
             list.append(.fillRect(band, environment._windowBackground))
         }
         if profile.isIOS, bar.large, bar.collapsed, background.visibility != .hidden, background.style == nil { paintGlass(strength: 1, into: &list, bounds: bounds) }
+        if profile.isIOS, !bar.large, background.visibility != .hidden, background.style == nil,
+           let scroll = topScrollView as? (ViewNode & _Scrollable), scroll.contentOffset.y > 0.5 {
+            paintScrollEdge(band, into: &list, context: context)
+        }
         if let title = bar.title {
             if bar.showsLargeTitle {
                 // The large title scrolls up with the content until it is under the inline zone

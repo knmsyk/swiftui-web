@@ -161,10 +161,7 @@ extension View {
     /// under a bottom bar reads 253).
     nonisolated public func safeAreaBar<V: View>(edge: VerticalEdge, alignment: HorizontalAlignment = .center, spacing: CGFloat? = nil,
                                                  @ViewBuilder content: () -> V) -> some View {
-        let bar = content()
-        return safeAreaInset(edge: edge, alignment: alignment, spacing: spacing) {
-            bar.background { _ScrollEdgeEffect().ignoresSafeArea(edges: edge == .top ? .top : .bottom) }
-        }
+        modifier(_SafeAreaBarModifier(bar: AnyView(content()), edge: edge, alignment: alignment, spacing: spacing))
     }
 
     /// Shows `content` along the horizontal edge as a bar in the safe area, insetting this
@@ -224,6 +221,37 @@ extension View {
             if old != new || new { action(new) }
         }
     }
+}
+
+/// A vertical `safeAreaBar`: the bar inset into the content's safe area over the scroll edge
+/// effect, unless the content hides that edge's effect (`scrollEdgeEffectHidden`).
+struct _SafeAreaBarModifier: ViewModifier {
+    let bar: AnyView
+    let edge: VerticalEdge
+    let alignment: HorizontalAlignment
+    let spacing: CGFloat?
+    @State private var hidden: Int8 = 0
+
+    func body(content: Content) -> some View {
+        let barEdge: Edge.Set = edge == .top ? .top : .bottom
+        return content
+            .onPreferenceChange(_ScrollEdgeEffectHiddenKey.self) { hidden = $0 }
+            // A bar sits right against the content: iOS 27 puts no default spacing between them
+            // (a scrolled-to-the-end list ends its own padding above the bar, not 8 pt more).
+            .safeAreaInset(edge: edge, alignment: alignment, spacing: spacing ?? 0) {
+                bar.background {
+                    if !Edge.Set(rawValue: hidden).contains(barEdge) {
+                        _ScrollEdgeEffect().ignoresSafeArea(edges: barEdge)
+                    }
+                }
+            }
+    }
+}
+
+/// The edges whose scroll edge effect the views inside hide.
+struct _ScrollEdgeEffectHiddenKey: PreferenceKey {
+    static let defaultValue: Int8 = 0
+    static func reduce(value: inout Int8, nextValue: () -> Int8) { value |= nextValue() }
 }
 
 /// The scroll edge effect behind an iOS `safeAreaBar`: the content under the bar blurred and
