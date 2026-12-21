@@ -26,6 +26,9 @@ package final class MenuButtonNode: LayoutNode<_MenuHost>, _Interactive {
     private var enabled: Bool { environment.isEnabled }
 
     private var plainLabel: Bool { environment.platformProfile.metrics.menuIsPlainLabel }
+    /// macOS: a menu in the window's toolbar is an item like a button there, its label in the
+    /// bar's 36 pt capsule platter (`_ToolbarButtonStyle`, `_ToolbarPlatter`) with no indicator.
+    private var inToolbar: Bool { !plainLabel && environment._automaticLabelContext == .toolbar }
 
     private func labelEnvironment() -> EnvironmentValues {
         var environment = environment
@@ -38,7 +41,7 @@ package final class MenuButtonNode: LayoutNode<_MenuHost>, _Interactive {
             environment.foregroundColor = enabled ? tint : Color.primary.opacity(environment.platformProfile.metrics.menuDisabledLabelAlpha)
             return environment
         }
-        environment.font = .system(size: PlatformMetrics.buttonLabelSize)
+        if !inToolbar { environment.font = .system(size: PlatformMetrics.buttonLabelSize) }
         if !enabled { environment.foregroundColor = Color.black.opacity(PlatformMetrics.popUpDisabledTextAlpha) }
         return environment
     }
@@ -63,6 +66,10 @@ package final class MenuButtonNode: LayoutNode<_MenuHost>, _Interactive {
     private func plan() -> Plan {
         let labelSize = target?.sizeThatFits(.unspecified) ?? .zero
         if plainLabel { return Plan(size: labelSize, label: CGRect(origin: .zero, size: labelSize), dividerX: nil) }
+        if inToolbar {
+            let size = CGSize(width: max(36, labelSize.width + 16), height: 36)
+            return Plan(size: size, label: CGRect(x: (size.width - labelSize.width) / 2, y: (36 - labelSize.height) / 2, width: labelSize.width, height: labelSize.height), dividerX: nil)
+        }
         let trailing: CGFloat
         var dividerX: CGFloat?
         if view.primaryAction != nil {
@@ -113,6 +120,15 @@ package final class MenuButtonNode: LayoutNode<_MenuHost>, _Interactive {
     override package func paint(into list: inout DisplayList, context: PaintContext) {
         let bounds = absoluteBounds(context)
         if plainLabel {
+            if let target { target.paint(into: &list, context: context.child(at: target.presentedFrame)) }
+            return
+        }
+        if inToolbar {
+            let radius = bounds.height / 2
+            list.append(.fillRRect(bounds, cornerRadius: radius, black(isOpen ? 0.15 : 0.016)))
+            var ring = Path()
+            ring.addRoundedRect(in: bounds.insetBy(dx: 0.25, dy: 0.25), cornerSize: CGSize(width: radius - 0.25, height: radius - 0.25))
+            list.append(.strokePath(ring, style: StrokeStyle(lineWidth: 0.5), black(0.21)))
             if let target { target.paint(into: &list, context: context.child(at: target.presentedFrame)) }
             return
         }

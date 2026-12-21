@@ -161,6 +161,8 @@ package final class NativeViewHostNode<V: View>: LeafNode<V> {
     private let dismantle: () -> Void
     private var attached = false
     private var lastFrame: CGRect?
+    /// What a host without real AppKit views draws in the view's place (`Runtime.nativeViewStandIn`).
+    private var standIn: TypedNode<AnyView>?
 
     package init(_ context: _NodeContext<V>, object: AnyObject, isController: Bool,
                  sizing: @escaping (ProposedViewSize, V, EnvironmentValues) -> CGSize?,
@@ -174,7 +176,31 @@ package final class NativeViewHostNode<V: View>: LeafNode<V> {
         super.init(context)
         context.runtime.registerNativeView(self)
         updateView(context.view, context.environment, Transaction._current ?? Transaction())
+        updateStandIn()
     }
+
+    private func updateStandIn() {
+        guard let make = Runtime.nativeViewStandIn, let hosted = isController ? nil : object, let view = make(hosted) else {
+            standIn?.unmount()
+            standIn = nil
+            return
+        }
+        if let standIn {
+            standIn.update(view: view, environment: environment, force: true)
+        } else {
+            standIn = AnyView._makeNode(_NodeContext(view: view, parent: self, environment: environment))
+        }
+    }
+
+    override package func layoutContents(proposal: ProposedViewSize) {
+        guard let standIn else { return }
+        for node in standIn.layoutChildren {
+            node.place(at: .zero, anchor: .topLeading, proposal: ProposedViewSize(frame.size), by: self)
+        }
+    }
+
+    override package var paintedChildren: [ViewNode] { standIn?.layoutChildren ?? [] }
+    override package var structuralChildren: [ViewNode] { standIn.map { [$0] } ?? [] }
 
     /// The view the host places: a controller's view, or the view itself.
     private var hostedObject: AnyObject? {
@@ -186,6 +212,7 @@ package final class NativeViewHostNode<V: View>: LeafNode<V> {
         self.environment = environment
         clearNeedsUpdate()
         updateView(view, environment, Transaction._current ?? Transaction())
+        updateStandIn()
         runtime.invalidateSizeMemos()
     }
 
@@ -211,6 +238,8 @@ package final class NativeViewHostNode<V: View>: LeafNode<V> {
     }
 
     override package func unmount() {
+        standIn?.unmount()
+        standIn = nil
         if attached, let host = runtime.nativeViewHost, let hosted = hostedObject { host.detach(hosted) }
         attached = false
         runtime.forgetNativeView(self)
@@ -222,6 +251,11 @@ package final class NativeViewHostNode<V: View>: LeafNode<V> {
 }
 
 extension Runtime {
+    /// A host with no real AppKit views (a renderer standing in for a Mac window) can give a
+    /// SwiftUI view to draw in an `NSViewRepresentable`'s place, made from its `NSView` after
+    /// each update; nil (the default) paints nothing there.
+    @MainActor public static var nativeViewStandIn: ((AnyObject) -> AnyView?)?
+
     /// The host that places AppKit views (SwiftUIWebNative installs one); nil elsewhere.
     public var nativeViewHost: (any _NativeViewHosting)? {
         get { nativeViewHostStorage }

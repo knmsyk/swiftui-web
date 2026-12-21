@@ -148,10 +148,26 @@ struct _ToolbarBarView: View {
     /// A `NavigationSplitView` in the window: the sidebar toggle leads the bar (macOS puts it
     /// in the toolbar's leading group; `Runtime.toggleSidebar`).
     var sidebarToggle: (@MainActor () -> Void)?
+    /// macOS with a split view showing its sidebar: the bar's part over the sidebar, its width
+    /// from the window's edge, and the items the sidebar's own `toolbar` adds. The part holds
+    /// the window buttons' room, those items and the toggle, right-aligned 8 pt in from the
+    /// sidebar's edge; the rest of the bar starts 10.5 pt after that edge.
+    var sidebarWidth: CGFloat?
+    var sidebarItems: [_ToolbarItemData] = []
+    /// The room the window buttons take at the bar's leading end, when the runtime draws them.
+    var windowButtonsWidth: CGFloat = 0
 
     private func platters(_ group: ToolbarItemPlacement.Group) -> some View {
         ForEach(Array(items.enumerated()).filter { $0.element.placement.group == group }, id: \.offset) { entry in
             entry.element.view.fixedSize(horizontal: true, vertical: false)
+        }
+    }
+
+    private var toggleButton: some View {
+        Group {
+            if let sidebarToggle {
+                Button(action: sidebarToggle) { Image(systemName: "sidebar.leading") }.accessibilityLabel(Text("Toggle Sidebar")).help("Toggle Sidebar")
+            }
         }
     }
 
@@ -173,10 +189,41 @@ struct _ToolbarBarView: View {
     }
 
     private var bar: some View {
-        HStack(spacing: 8) {
-            if let sidebarToggle {
-                Button(action: sidebarToggle) { Image(systemName: "sidebar.leading") }.accessibilityLabel(Text("Toggle Sidebar")).help("Toggle Sidebar")
+        Group {
+            if let sidebarWidth {
+                HStack(spacing: 0) {
+                    HStack(spacing: 8) {
+                        Spacer(minLength: 0)
+                        ForEach(Array(sidebarItems.enumerated()), id: \.offset) { entry in
+                            entry.element.view.fixedSize(horizontal: true, vertical: false)
+                        }
+                        toggleButton
+                    }
+                    .padding(.leading, windowButtonsWidth)
+                    .padding(.trailing, 8)
+                    .frame(width: sidebarWidth)
+                    .clipped()
+                    detailItems.padding(.leading, 10.5).padding(.trailing, 8)
+                }
+            } else {
+                HStack(spacing: 8) {
+                    toggleButton
+                    detailItems
+                }
+                .padding(.leading, max(8, windowButtonsWidth))
+                .padding(.trailing, 8)
             }
+        }
+        .frame(height: Runtime.toolbarHeight)
+        .buttonStyle(_ToolbarButtonStyle())
+        .font(.system(size: 13, weight: .semibold))
+        // A title-and-icon label in the bar sets its title 4.5 pt after the symbol's ink (a
+        // captured macOS 27 window), closer than elsewhere.
+        .environment(\._labelIconToTitleSpacing, 3)
+    }
+
+    private var detailItems: some View {
+        HStack(spacing: 8) {
             if role == .editor { titleView }
             platters(.leading)
             if role != .editor { titleView }
@@ -188,10 +235,6 @@ struct _ToolbarBarView: View {
                 _SearchFieldView(source: search, presented: search.presented)
             }
         }
-        .padding(.horizontal, 8)
-        .frame(height: Runtime.toolbarHeight)
-        .buttonStyle(_ToolbarButtonStyle())
-        .font(.system(size: 13, weight: .semibold))
     }
 }
 
@@ -202,7 +245,17 @@ struct _ToolbarButtonStyle: ButtonStyle {
         configuration.label
             .padding(.horizontal, 8)
             .frame(minWidth: 36, minHeight: 36, maxHeight: 36)
-            .background(Capsule().fill(Color(.sRGB, white: 0.5, opacity: configuration.isPressed ? 0.3 : 0.12)))
+            .background(_ToolbarPlatter(pressed: configuration.isPressed))
+    }
+}
+
+/// A toolbar item's platter: macOS 27's glass pill as a captured window shows it, a near-white
+/// capsule in a half-point ring (a 1.6 % ink fill, a 21 % ring), darker while pressed.
+struct _ToolbarPlatter: View {
+    var pressed = false
+    var body: some View {
+        Capsule().fill(Color.primary.opacity(pressed ? 0.15 : 0.016))
+            .overlay(Capsule().strokeBorder(Color.primary.opacity(0.21), lineWidth: 0.5))
     }
 }
 
@@ -245,7 +298,26 @@ package final class ToolbarChromeNode: ViewNode {
                 list.append(.fillRect(bar, environment._windowBackground))
             }
             let hairline = 1 / context.scale
-            list.append(.fillRect(CGRect(x: bar.minX, y: bar.maxY - hairline, width: bar.width, height: hairline), environment._ink(0.12)))
+            list.append(.fillRect(CGRect(x: bar.minX, y: bar.maxY, width: bar.width, height: hairline), environment._ink(0.12)))
+            // The sidebar's edge runs up through the bar (a half-point line just inside it).
+            if let edge = runtime.toolbarSidebarEdge, PlatformMetrics.sidebarDividerThickness > 0 {
+                list.append(.fillRect(CGRect(x: bar.minX + edge - 0.5, y: bar.minY, width: 0.5, height: bar.height - hairline), environment._ink(0.1)))
+            }
+        }
+        if runtime.paintsWindowButtons {
+            // The window's close, minimise and zoom buttons; an inactive window's are grey rings.
+            let active = environment.appearsActive
+            let colours: [RGBA] = [RGBA(r: 255, g: 95, b: 87), RGBA(r: 254, g: 188, b: 46), RGBA(r: 40, g: 200, b: 64)]
+            let d = Runtime.windowButtonDiameter
+            for (i, x) in Runtime.windowButtonCentres.enumerated() {
+                let dot = context.absoluteRect(CGRect(x: x - d / 2, y: Runtime.toolbarHeight / 2 - d / 2, width: d, height: d))
+                if active {
+                    list.append(.fillPath(Path(ellipseIn: dot), colours[i]))
+                } else {
+                    list.append(.fillPath(Path(ellipseIn: dot), environment._ink(0.06)))
+                    list.append(.strokePath(Path(ellipseIn: dot.insetBy(dx: 0.25, dy: 0.25)), style: StrokeStyle(lineWidth: 0.5), environment._ink(0.18)))
+                }
+            }
         }
         for node in content.layoutChildren {
             node.paint(into: &list, context: context.child(at: node.presentedFrame))
@@ -293,6 +365,12 @@ package final class ToolbarChromeNode: ViewNode {
 extension Runtime {
     /// The unified toolbar's height (macOS 26, measured on a titled window).
     public static let toolbarHeight: CGFloat = 52
+    /// The room the window's three buttons take at the bar's leading end: items start at 96
+    /// (Docs/elements/Toolbar.md); the buttons are 14 pt across, centred 25.75, 48.75 and 71.75
+    /// pt from the window's edge, halfway down the bar.
+    static let windowButtonsWidth: CGFloat = 96
+    static let windowButtonCentres: [CGFloat] = [25.75, 48.75, 71.75]
+    static let windowButtonDiameter: CGFloat = 14
     /// The scope bar's row under it while a search with scopes is active (unmeasured).
     public static let toolbarScopeRowHeight: CGFloat = 30
 
@@ -404,7 +482,21 @@ extension Runtime {
         environment.colorScheme = root.environment.colorScheme
         var toggle: (@MainActor () -> Void)?
         if hasSplitView && !removesToolbarItem(.sidebarToggle) { toggle = { [weak self] in _ = self?.toggleSidebar() } }
-        let view = AnyView(_ToolbarBarView(items: toolbarItems, title: chromeShowsTitle && !removesToolbarItem(.title) ? navigationTitle : nil, search: searchField, scopes: activeSearchScopes, role: toolbarRole, sidebarToggle: toggle))
+        // macOS: a split view showing its sidebar splits the bar at the sidebar's edge, the
+        // sidebar's own items over it (the window is unified: its columns reach the top).
+        var items = toolbarItems
+        var sidebarItems: [_ToolbarItemData] = []
+        var sidebarWidth: CGFloat?
+        if !rootEnvironment.platformProfile.isIOS, let split = root.descendants(where: { $0 is NavigationSplitViewNode }).first as? NavigationSplitViewNode,
+           let edge = split.sidebarEdge(in: CGSize(width: size.width, height: max(0, size.height - Runtime.toolbarHeight))) {
+            sidebarWidth = edge
+            let inSidebar = toolbarSources.filter { $0.node?.isMounted == true && $0.node.map(split.isInSidebar) == true }.flatMap(\.items).filter { isToolbarItemVisible($0) }
+            sidebarItems = inSidebar
+            items = toolbarSources.filter { $0.node?.isMounted == true && $0.node.map(split.isInSidebar) != true }.flatMap(\.items).filter { isToolbarItemVisible($0) }
+        }
+        toolbarSidebarEdge = sidebarWidth
+        let view = AnyView(_ToolbarBarView(items: items, title: chromeShowsTitle && !removesToolbarItem(.title) ? navigationTitle : nil, search: searchField, scopes: activeSearchScopes, role: toolbarRole, sidebarToggle: toggle,
+                                           sidebarWidth: sidebarWidth, sidebarItems: sidebarItems, windowButtonsWidth: paintsWindowButtons ? Self.windowButtonsWidth : 0))
         if let toolbar {
             toolbar.update(view: view, environment: environment)
         } else {
@@ -467,7 +559,7 @@ struct _SearchFieldView: View {
         }
         .padding(.horizontal, 10)
         .frame(minWidth: 120, maxWidth: 325, minHeight: 36, maxHeight: 36)
-        .background(Capsule().fill(Color(.sRGB, white: 0.5, opacity: 0.12)))
+        .background(_ToolbarPlatter())
         .layoutPriority(1)
         .onChange(of: focused) { _, now in
             if now != presented { source.setPresented(now) }

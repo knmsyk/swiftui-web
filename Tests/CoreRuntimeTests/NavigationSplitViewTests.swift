@@ -214,6 +214,9 @@ import SwiftUIWebHeadless
             r.activate(semanticsIdentifier: toggle.identifier)
             r.layout(in: CGSize(width: 640, height: 300))
             #expect(model.visibility == .all && node.sidebarFrame?.width == 144)
+            // With the sidebar shown, the toggle sits over it, 8 pt in from its edge.
+            let shown = r.semanticsTree().first { $0.label == "Toggle Sidebar" }
+            #expect(shown?.frame.maxX == 144 - 8, "\(shown as Any)")
         }
     }
 

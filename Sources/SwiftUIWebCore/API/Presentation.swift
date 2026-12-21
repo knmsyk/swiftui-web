@@ -851,8 +851,25 @@ extension _InspectorColumn: ViewModifier {
                 if isPresented.wrappedValue {
                     Divider()
                     inspector.make().environment(\._inInspectorColumn, true)
+                        .frame(maxHeight: .infinity)
+                        .background(_InspectorGround())
                 }
             }
+        }
+    }
+}
+
+/// The inspector column's ground: on macOS the sidebar's panel shade (a captured macOS 27
+/// window's inspector is 251 against the content's white), nothing on iPadOS.
+struct _InspectorGround: View {
+    @Environment(\.platformProfile) private var profile
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        if profile.isIOS {
+            Color.clear
+        } else {
+            Color(colorScheme == .dark ? PlatformMetrics.sidebarPanelColorDark : PlatformMetrics.sidebarPanelColor)
         }
     }
 }
