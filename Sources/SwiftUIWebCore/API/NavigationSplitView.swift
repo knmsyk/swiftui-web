@@ -270,6 +270,7 @@ extension View {
 package struct SidebarColumnKey: EnvironmentKey {
     package static let defaultValue = false
 }
+package struct SidebarUnderToolbarKey: EnvironmentKey { package static let defaultValue = false }
 
 extension EnvironmentValues {
     /// Whether the view is in a split view's sidebar column (lists default to the sidebar
@@ -277,5 +278,10 @@ extension EnvironmentValues {
     package var _inSidebarColumn: Bool {
         get { self[SidebarColumnKey.self] }
         set { self[SidebarColumnKey.self] = newValue }
+    }
+    /// A Mac sidebar column that starts under the window's toolbar (the runtime paints it).
+    package var _sidebarUnderWindowToolbar: Bool {
+        get { self[SidebarUnderToolbarKey.self] }
+        set { self[SidebarUnderToolbarKey.self] = newValue }
     }
 }

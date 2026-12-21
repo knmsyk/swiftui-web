@@ -149,6 +149,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var listSidebarForeground = Color(storage: .dynamic(light: RGBA(r: 0, g: 0, b: 0, a: 0.7), dark: RGBA(r: 255, g: 255, b: 255, a: 0.7)))
     package var listSectionHeaderPadding: CGFloat = 6
     package var listSectionSpacing: CGFloat = 20
+    package var listSidebarSectionSpacing: CGFloat = 10
     package var listSeparatorThickness: CGFloat = 1
     package var listSeparatorAlpha = 25.0 / 255
     package var listSelectionInset: CGFloat = 10
@@ -668,12 +669,10 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var sidebarDividerThickness: CGFloat = 0.5
     // An inactive window (macOS 26.2 window captures of an app that is not frontmost): the
     // sidebar an opaque grey from the window's top, the toolbar over it in that grey with no
-    // hairline, the sidebar's rows faded (primary text 129 over 242) and the toolbar's items
-    // more (178 over white).
+    // hairline (its rows' fainter ink is the sidebar list's; the toolbar's items are greyed
+    // by the bar).
     package var sidebarInactivePanelColor = RGBA(r: 242, g: 242, b: 243)
     package var sidebarInactivePanelColorDark = RGBA(r: 36, g: 38, b: 43)
-    package var sidebarInactiveContentAlpha = 0.64
-    package var toolbarInactiveContentAlpha = 0.36
     package var splitDividerAlpha = 25.0 / 255                    // the 1 pt divider after the content column; black, unverified hue
 
     // ContentUnavailableView (macOS 26.2: fixture unavailable/basic, Docs/elements/ContentUnavailableView.md)
@@ -862,6 +861,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var listSidebarHeaderPadding: CGFloat = 11.75              // a 44 pt header block: 11.75 + text + 11.75
     package var listSidebarHeaderTop: CGFloat = 21.75                  // 10 pt between sections, then the header's padding
     package var listSidebarSelectionFill = RGBA(r: 55, g: 127, b: 238) // the selected row's pill
+    package var listSidebarMacIconWidth: CGFloat = 25                   // a Mac sidebar row's icon slot (macOS 26.2: large symbols centred 28.5 from the window's edge)
     package var listSidebarLabelIconSpacing: CGFloat = 10              // iPad sidebar: the title 34 after the icon slot's start (24 + 10)
     package var listGroupedRegularMargin: CGFloat = 20                 // iOS, regular width: the cards' inset from the column's sides
     package var listEmptyShowsWindow = false                           // iOS 27: a grouped list without rows has no ground of its own

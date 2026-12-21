@@ -80,6 +80,8 @@ public struct _ToolbarItemData: @unchecked Sendable {
     /// the bar mounts the item (an `environment(\.editMode, …)` outside `toolbar` reaches its
     /// `EditButton`, as in SwiftUI).
     package var environment: EnvironmentValues?
+    /// Whether the item sits on the bar's shared platter (`sharedBackgroundVisibility`).
+    public var sharesBackground = true
 }
 
 /// Gives a toolbar item the environment captured where its `toolbar` modifier sits, keeping

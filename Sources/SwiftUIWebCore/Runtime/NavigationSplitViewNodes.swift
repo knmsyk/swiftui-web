@@ -113,6 +113,7 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
     private var sidebarEnvironment: EnvironmentValues {
         var environment = leadingEnvironment
         environment._inSidebarColumn = true
+        environment._sidebarUnderWindowToolbar = !environment.platformProfile.isIOS && runtime.paintsWindowChrome
         return environment
     }
 
@@ -375,10 +376,7 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
                 let line = CGRect(x: panel.maxX, y: panel.minY, width: PlatformMetrics.sidebarDividerThickness, height: panel.height)
                 list.append(.fillRect(context.absoluteRect(line), dark ? PlatformMetrics.sidebarDividerColorDark : PlatformMetrics.sidebarDividerColor))
             }
-            let fades = !environment.platformProfile.isIOS && !environment.appearsActive
-            if fades { list.append(.beginGroup(opacity: PlatformMetrics.sidebarInactiveContentAlpha)) }
             for node in sidebar.layoutChildren { node.paint(into: &list, context: context.child(at: node.presentedFrame)) }
-            if fades { list.append(.endGroup) }
         }
         if contentFrame != nil, let content {
             for node in content.layoutChildren { node.paint(into: &list, context: context.child(at: node.presentedFrame)) }

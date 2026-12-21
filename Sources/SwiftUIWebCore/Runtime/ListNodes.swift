@@ -67,9 +67,10 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
         environment._sectionStyling = _SectionStyling(font: profile.headerFont ?? .subheadline.weight(.semibold), foreground: .secondary, footerFont: profile.footerFont,
                                                       footerLinePitchAdjustment: environment.platformProfile.isIOS ? -2 : 0)
         let metrics = environment.platformProfile.metrics   // read explicitly: updates run outside a profile selection
-        environment._labelIconLayout = _LabelIconLayout(iconWidth: metrics.listLabelIconWidth, spacing: profile.labelIconSpacing ?? metrics.listLabelIconSpacing,
-                                                        tint: .accentColor, scale: metrics.listLabelIconScale,
+        environment._labelIconLayout = _LabelIconLayout(iconWidth: profile.labelIconWidth ?? metrics.listLabelIconWidth, spacing: profile.labelIconSpacing ?? metrics.listLabelIconSpacing,
+                                                        tint: .accentColor, scale: profile.labelIconScale ?? metrics.listLabelIconScale,
                                                         iconOverflows: metrics.listLabelIconOverflows)
+        environment._labelIconLayout?.ink = profile.labelIconInk
         environment._inListRow = true
         return environment
     }
@@ -206,7 +207,8 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                 || (emptyFooters.contains(index - 1) && index > 1 && elements[index - 2].kind == .row))
             if index > 0, element.isSectionStart || (emptyFooters.contains(index - 1) && element.kind == .row) {
                 if !iOSLayout {
-                    y += PlatformMetrics.listSectionSpacing
+                    // A sidebar's sections sit closer (macOS 26.2: a header's text 17.5 below the row above).
+                    y += profile.name == "sidebar" ? PlatformMetrics.listSidebarSectionSpacing : PlatformMetrics.listSectionSpacing
                 } else if element.kind == .footer, index > 0, elements[index - 1].kind != .header {
                     // iOS: a section of only a footer sits a section's gap below the card above
                     // (iOS 27, 17e capture: its text 52 below that card, not 8).

@@ -30,6 +30,8 @@ public struct List<SelectionValue: Hashable, Content: View>: View {
 
     @Environment(\.listStyle) private var style
     @Environment(\._inSidebarColumn) private var inSidebarColumn
+    @Environment(\._sidebarUnderWindowToolbar) private var sidebarUnderToolbar
+    @Environment(\.appearsActive) private var appearsActive
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.platformProfile) private var platform
     @Environment(\._underNavigationBar) private var underNavigationBar
@@ -55,7 +57,21 @@ public struct List<SelectionValue: Hashable, Content: View>: View {
             return profile
         }
         var profile = style is DefaultListStyle && inSidebarColumn ? SidebarListStyle()._profile : style._profile
-        if inSidebarColumn, profile.name == "sidebar" { profile.background = .clear }
+        if inSidebarColumn, profile.name == "sidebar" {
+            profile.background = .clear
+            // A Mac sidebar's rows (macOS 26.2 window captures): the icons at the large symbol
+            // scale centred 12.5 pt into a 25 pt slot, and under the window's toolbar the first
+            // row starts right at the toolbar's edge.
+            profile.labelIconWidth = PlatformMetrics.listSidebarMacIconWidth
+            profile.labelIconScale = .large
+            if sidebarUnderToolbar { profile.topInset = 0 }
+            // An inactive window's sidebar: titles at half the ink (129 over the 242 ground),
+            // icons at a fifth (192); colours a row sets itself stay.
+            if !appearsActive {
+                profile.rowForeground = Color(storage: .dynamic(light: RGBA(r: 0, g: 0, b: 0, a: 0.5), dark: RGBA(r: 255, g: 255, b: 255, a: 0.5)))
+                profile.labelIconInk = Color(storage: .dynamic(light: RGBA(r: 0, g: 0, b: 0, a: 0.2), dark: RGBA(r: 255, g: 255, b: 255, a: 0.2)))
+            }
+        }
         // `scrollContentBackground(.hidden)` shows what is behind the list (list/background);
         // `alternatingRowBackgrounds` fills every other row (list/alternating).
         if contentBackground == .hidden { profile.background = .clear }
@@ -235,6 +251,11 @@ public struct _ListProfile: Equatable, Sendable {
     package var selectionPill: RGBA? = nil
     /// The gap after a label row's icon slot, where it differs from the platform's list rows.
     package var labelIconSpacing: CGFloat? = nil
+    /// A label row's icon slot and symbol scale, where they differ from the platform's list rows.
+    package var labelIconWidth: CGFloat? = nil
+    package var labelIconScale: Image.Scale? = nil
+    /// A label row's icon ink, where it differs from the row's ink.
+    package var labelIconInk: Color? = nil
 
     /// An iPad's sidebar column (ipad/splitview/basic): no cards, 52 pt rows with content 32 pt
     /// in, 44 pt header blocks 10 pt below the previous section, a transparent ground.

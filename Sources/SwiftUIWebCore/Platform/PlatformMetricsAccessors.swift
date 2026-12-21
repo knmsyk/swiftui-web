@@ -560,8 +560,6 @@ extension PlatformMetrics {
     package static var sidebarPanelColorDark: RGBA { current.sidebarPanelColorDark }
     package static var sidebarInactivePanelColor: RGBA { current.sidebarInactivePanelColor }
     package static var sidebarInactivePanelColorDark: RGBA { current.sidebarInactivePanelColorDark }
-    package static var sidebarInactiveContentAlpha: Double { current.sidebarInactiveContentAlpha }
-    package static var toolbarInactiveContentAlpha: Double { current.toolbarInactiveContentAlpha }
     package static var sidebarDividerColorDark: RGBA { current.sidebarDividerColorDark }
     package static var sidebarDividerThickness: CGFloat { current.sidebarDividerThickness }
     package static var splitDividerAlpha: Double { current.splitDividerAlpha }
@@ -599,6 +597,8 @@ extension PlatformMetrics {
     package static var groupBoxLabelInset: CGFloat { current.groupBoxLabelInset }
     package static var groupBoxLabelSpacing: CGFloat { current.groupBoxLabelSpacing }
     package static var labelIconSpacing: CGFloat { current.labelIconSpacing }
+    package static var listSidebarMacIconWidth: CGFloat { current.listSidebarMacIconWidth }
+    package static var listSidebarSectionSpacing: CGFloat { current.listSidebarSectionSpacing }
     package static var textCaretWidth: CGFloat { current.textCaretWidth }
     package static var textCaretUsesAccent: Bool { current.textCaretUsesAccent }
     package static var textSelectionColor: RGBA { current.textSelectionColor }

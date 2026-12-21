@@ -180,6 +180,9 @@ package struct _LabelIconLayout: Equatable {
     /// A label deeper in a row (under a vertical stack): its icon keeps its own size and style,
     /// and the slot and spacing scale with the label's font against body.
     package var nested = false
+    /// The icon's ink where the row's own ink would otherwise colour it (an inactive Mac
+    /// window's sidebar: the icons fainter than the titles); a style set on the label wins.
+    package var ink: Color? = nil
 
     package init(iconWidth: CGFloat, spacing: CGFloat, tint: Color, scale: Image.Scale? = nil, iconOverflows: Bool = false) {
         self.iconWidth = iconWidth
@@ -212,6 +215,7 @@ package struct _TitleAndIconLabel: View {
     @Environment(\._labelReservedIconWidth) private var reservedIconWidth
     /// A foreground style set around the label: its icon takes it rather than the container's tint (iOS).
     @Environment(\.foregroundColor) private var foregroundColor
+    @Environment(\._foregroundIsExplicit) private var foregroundIsExplicit
 
     package init(configuration: LabelStyleConfiguration) { self.configuration = configuration }
 
@@ -230,7 +234,7 @@ package struct _TitleAndIconLabel: View {
         } else if let iconLayout {
             let width = reservedIconWidth ?? iconLayout.iconWidth
             HStack(alignment: ._iconCenter, spacing: iconSpacing ?? iconLayout.spacing) {
-                let tint = foregroundColor ?? iconLayout.tint
+                let tint = (foregroundIsExplicit ? nil : iconLayout.ink) ?? foregroundColor ?? iconLayout.tint
                 if let scale = iconLayout.scale {
                     icon.imageScale(scale).foregroundStyle(tint).frame(width: width)
                         .frame(height: iconLayout.iconOverflows ? 0 : nil)

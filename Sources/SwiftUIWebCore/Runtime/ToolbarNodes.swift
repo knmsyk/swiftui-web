@@ -160,6 +160,7 @@ struct _ToolbarBarView: View {
     private func platters(_ group: ToolbarItemPlacement.Group) -> some View {
         ForEach(Array(items.enumerated()).filter { $0.element.placement.group == group }, id: \.offset) { entry in
             entry.element.view.fixedSize(horizontal: true, vertical: false)
+                .environment(\._toolbarPlatterHidden, !entry.element.sharesBackground)
         }
     }
 
@@ -196,6 +197,7 @@ struct _ToolbarBarView: View {
                         Spacer(minLength: 0)
                         ForEach(Array(sidebarItems.enumerated()), id: \.offset) { entry in
                             entry.element.view.fixedSize(horizontal: true, vertical: false)
+                                .environment(\._toolbarPlatterHidden, !entry.element.sharesBackground)
                         }
                         toggleButton
                     }
@@ -220,6 +222,11 @@ struct _ToolbarBarView: View {
         // A title-and-icon label in the bar sets its title 4.5 pt after the symbol's ink (a
         // captured macOS 27 window), closer than elsewhere.
         .environment(\._labelIconToTitleSpacing, 3)
+        // An inactive window's items are grey (178 over white); colours they set stay.
+        .transformEnvironment(\.self) { environment in
+            guard !environment.appearsActive else { return }
+            environment.foregroundColor = Color(storage: .dynamic(light: RGBA(r: 0, g: 0, b: 0, a: 0.3), dark: RGBA(r: 255, g: 255, b: 255, a: 0.3)))
+        }
     }
 
     private var detailItems: some View {
@@ -253,9 +260,24 @@ struct _ToolbarButtonStyle: ButtonStyle {
 /// capsule in a half-point ring (a 1.6 % ink fill, a 21 % ring), darker while pressed.
 struct _ToolbarPlatter: View {
     var pressed = false
+    @Environment(\.appearsActive) private var appearsActive
+    @Environment(\._toolbarPlatterHidden) private var hidden
     var body: some View {
-        Capsule().fill(Color.primary.opacity(pressed ? 0.15 : 0.016))
-            .overlay(Capsule().strokeBorder(Color.primary.opacity(0.21), lineWidth: 0.5))
+        // `sharedBackgroundVisibility(.hidden)` leaves the item bare. An inactive window's
+        // platters are a grey capsule in a darker ring (macOS 26.2: 240 in 191 over white).
+        if !hidden {
+            Capsule().fill(Color.primary.opacity(pressed ? 0.15 : appearsActive ? 0.016 : 0.059))
+                .overlay(Capsule().strokeBorder(Color.primary.opacity(appearsActive ? 0.21 : 0.25), lineWidth: 0.5))
+        }
+    }
+}
+
+package struct ToolbarPlatterHiddenKey: EnvironmentKey { package static let defaultValue = false }
+extension EnvironmentValues {
+    /// A toolbar item drawn without its platter (`sharedBackgroundVisibility(.hidden)`).
+    package var _toolbarPlatterHidden: Bool {
+        get { self[ToolbarPlatterHiddenKey.self] }
+        set { self[ToolbarPlatterHiddenKey.self] = newValue }
     }
 }
 
@@ -328,11 +350,9 @@ package final class ToolbarChromeNode: ViewNode {
                 }
             }
         }
-        if inactive { list.append(.beginGroup(opacity: PlatformMetrics.toolbarInactiveContentAlpha)) }
         for node in content.layoutChildren {
             node.paint(into: &list, context: context.child(at: node.presentedFrame))
         }
-        if inactive { list.append(.endGroup) }
     }
 
     /// A secondary click on the bar (not on an item) of a customisable toolbar: a menu of every

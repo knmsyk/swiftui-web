@@ -74,13 +74,17 @@ extension ToolbarContent {
     nonisolated public func matchedTransitionSource(id: some Hashable, in namespace: Namespace.ID) -> some ToolbarContent { self }
 
     /// Sets whether these items share the toolbar's glass background with their neighbours
-    /// (iOS 26). The page's toolbar draws no shared background, so the visibility is accepted.
-    nonisolated public func sharedBackgroundVisibility(_ visibility: Visibility) -> some ToolbarContent { self }
+    /// (iOS 26): hidden, a Mac toolbar draws the items without their platter.
+    nonisolated public func sharedBackgroundVisibility(_ visibility: Visibility) -> some ToolbarContent {
+        _ToolbarContentList(items: _toolbarItems.map { item in var item = item; item.sharesBackground = visibility != .hidden; return item })
+    }
 }
 
 extension CustomizableToolbarContent {
-    /// Sets whether these items share the toolbar's background (accepted, as above).
-    nonisolated public func sharedBackgroundVisibility(_ visibility: Visibility) -> some CustomizableToolbarContent { self }
+    /// Sets whether these items share the toolbar's background (as above).
+    nonisolated public func sharedBackgroundVisibility(_ visibility: Visibility) -> some CustomizableToolbarContent {
+        _ToolbarContentList(items: _toolbarItems.map { item in var item = item; item.sharesBackground = visibility != .hidden; return item })
+    }
 }
 
 // MARK: - Presentation sizing
