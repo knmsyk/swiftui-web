@@ -578,8 +578,12 @@ open class CNSaveRequest: NSObject, @unchecked Sendable {
 open class CNContactStore: NSObject, @unchecked Sendable {
     public override init() { super.init() }
 
-    /// The app's access: denied.
-    public class func authorizationStatus(for entityType: CNEntityType) -> CNAuthorizationStatus { .denied }
+    /// What `authorizationStatus(for:)` reports: denied unless a host that draws screens as a
+    /// device shows them (a preview renderer) sets another status; requests are still declined.
+    nonisolated(unsafe) public static var reportedAuthorization: CNAuthorizationStatus = .denied
+
+    /// The app's access: denied (unless the host says otherwise).
+    public class func authorizationStatus(for entityType: CNEntityType) -> CNAuthorizationStatus { reportedAuthorization }
     /// Asks for access: not granted.
     open func requestAccess(for entityType: CNEntityType, completionHandler: @escaping @Sendable (Bool, (any Error)?) -> Void) {
         completionHandler(false, nil)

@@ -16,6 +16,11 @@ import WebFoundation
         #expect(answers.granted == [false, false])
         #expect(try await store.requestFullAccessToEvents() == false)
         #expect(EKEventStore.authorizationStatus(for: .event) == .denied)
+        // A preview host may report the access of an app that has not asked yet, one type at a time.
+        EKEventStore.reportedAuthorization[.event] = .notDetermined
+        #expect(EKEventStore.authorizationStatus(for: .event) == .notDetermined)
+        #expect(EKEventStore.authorizationStatus(for: .reminder) == .denied)
+        EKEventStore.reportedAuthorization = [:]
         #expect(store.defaultCalendarForNewEvents == nil && store.calendars(for: .event).isEmpty)
 
         let event = EKEvent(eventStore: store)

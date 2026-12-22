@@ -195,8 +195,16 @@ public final class EKEvent: EKCalendarItem, @unchecked Sendable {
 open class EKEventStore: @unchecked Sendable {
     public init() {}
 
-    /// The access the app has: denied, the answer the requests give.
-    open class func authorizationStatus(for entityType: EKEntityType) -> EKAuthorizationStatus { .denied }
+    /// What `authorizationStatus(for:)` reports for each type: denied unless set, as a page cannot
+    /// reach the store. A host that draws screens as a device shows them (a preview renderer) can
+    /// set another status, such as `.notDetermined` before the app has asked; requests are still
+    /// declined, as no store is reached.
+    nonisolated(unsafe) public static var reportedAuthorization: [EKEntityType: EKAuthorizationStatus] = [:]
+
+    /// The access the app has: denied, the answer the requests give (unless the host says otherwise).
+    open class func authorizationStatus(for entityType: EKEntityType) -> EKAuthorizationStatus {
+        reportedAuthorization[entityType] ?? .denied
+    }
 
     /// Asks for access to read and write events: not granted.
     open func requestFullAccessToEvents(completion: @escaping EKEventStoreRequestAccessCompletionHandler) { completion(false, nil) }

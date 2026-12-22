@@ -180,6 +180,10 @@ private struct Movie: Transferable {
 @Suite(.serialized) @MainActor struct PhotoLibraryTests {
     @Test func accessIsGranted() async {
         #expect(PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized)
+        // A preview host may report the access of an app that has not asked yet.
+        PHPhotoLibrary.reportedAuthorization = .notDetermined
+        #expect(PHPhotoLibrary.authorizationStatus() == .notDetermined)
+        PHPhotoLibrary.reportedAuthorization = .authorized
         #expect(await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized)
         nonisolated(unsafe) var status: PHAuthorizationStatus?
         PHPhotoLibrary.requestAuthorization { answer in status = answer }

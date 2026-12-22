@@ -269,9 +269,14 @@ open class PHPhotoLibrary: NSObject, @unchecked Sendable {
     /// The shared library.
     open class func shared() -> PHPhotoLibrary { library }
 
-    /// Authorized: there is no prompt on the web, and the library holds only the app's saves.
-    open class func authorizationStatus() -> PHAuthorizationStatus { .authorized }
-    open class func authorizationStatus(for accessLevel: PHAccessLevel) -> PHAuthorizationStatus { .authorized }
+    /// What `authorizationStatus()` reports: authorized unless a host that draws screens as a
+    /// device shows them (a preview renderer) sets another status; requests are still granted.
+    nonisolated(unsafe) public static var reportedAuthorization: PHAuthorizationStatus = .authorized
+
+    /// Authorized: there is no prompt on the web, and the library holds only the app's saves
+    /// (unless the host says otherwise).
+    open class func authorizationStatus() -> PHAuthorizationStatus { reportedAuthorization }
+    open class func authorizationStatus(for accessLevel: PHAccessLevel) -> PHAuthorizationStatus { reportedAuthorization }
 
     /// Grants access at once (the handler runs before the call returns).
     open class func requestAuthorization(_ handler: @escaping @Sendable (PHAuthorizationStatus) -> Void) {

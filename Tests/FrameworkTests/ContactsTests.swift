@@ -10,6 +10,10 @@ import WebFoundation
 
     @Test func theStoreDeclinesAndThrows() async throws {
         #expect(CNContactStore.authorizationStatus(for: .contacts) == .denied)
+        // A preview host may report the access of an app that has not asked yet.
+        CNContactStore.reportedAuthorization = .notDetermined
+        #expect(CNContactStore.authorizationStatus(for: .contacts) == .notDetermined)
+        CNContactStore.reportedAuthorization = .denied
         let store = CNContactStore()
         let answers = Answers()
         store.requestAccess(for: .contacts) { granted, error in answers.granted.append(granted); #expect(error == nil) }
