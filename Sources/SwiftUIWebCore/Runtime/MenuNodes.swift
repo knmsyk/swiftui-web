@@ -79,7 +79,7 @@ package final class MenuButtonNode: LayoutNode<_MenuHost>, _Interactive {
         let labelSize = target?.sizeThatFits(plainLabel ? proposal : .unspecified) ?? .zero
         if plainLabel { return Plan(size: labelSize, label: CGRect(origin: .zero, size: labelSize), dividerX: nil) }
         if inToolbar {
-            let size = CGSize(width: max(36, labelSize.width + 2 * _ToolbarPlatter.titlePadding), height: 36)
+            let size = CGSize(width: max(36, labelSize.width + 2 * _ToolbarPlatter.padding), height: 36)
             return Plan(size: size, label: CGRect(x: (size.width - labelSize.width) / 2, y: (36 - labelSize.height) / 2, width: labelSize.width, height: labelSize.height), dividerX: nil)
         }
         if borderless {

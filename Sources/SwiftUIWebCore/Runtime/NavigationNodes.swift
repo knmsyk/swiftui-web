@@ -95,9 +95,7 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         var current = parent
         while let node = current {
             if let presentation = node as? PresentationNode {
-                let scale = max(1, environment.displayScale)
-                let inset = (PlatformMetrics.sheetNavigationBarTopInset * scale).rounded(.up) / scale
-                return presentation.kind == .sheet && !presentation.options.fullScreen ? inset : 0
+                return presentation.kind == .sheet && !presentation.options.fullScreen ? PlatformMetrics.sheetNavigationBarTopInset : 0
             }
             if node is NavigationStackNode { return windowBarTopInset }
             current = node.parent

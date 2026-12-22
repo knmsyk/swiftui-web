@@ -44,7 +44,7 @@ public struct Menu<Label: View, Content: View>: View {
             let isIcon = label is any _IconLikeLabel
             let shown = iOSBarItem ? AnyView(label.modifier(_IOSBarPill(prominentWhenEnabled: false, iconOnly: isIcon, titled: label is any _TextLabel)))
                 : profile.isIOS ? AnyView(_IOSMenuButtonLabel(label: AnyView(label), isIcon: isIcon))
-                : isIcon && context == .toolbar ? AnyView(label.padding(.horizontal, _ToolbarPlatter.symbolPadding - _ToolbarPlatter.titlePadding)) : AnyView(label)
+                : AnyView(label)
             let configuration = MenuStyleConfiguration(label: shown, content: AnyView(content.environment(\._iOSBarItem, false)), primaryAction: primaryAction,
                                                        indicator: indicator != .hidden)
             style.makeBodyErased(configuration)

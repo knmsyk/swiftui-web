@@ -254,7 +254,7 @@ struct _ToolbarButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .environment(\._labelIconToTitleSpacing, nil)   // macOS 27.3: 10 pt from ink to ink
-            .padding(.horizontal, configuration._labelIsIcon ? _ToolbarPlatter.symbolPadding : _ToolbarPlatter.titlePadding)
+            .padding(.horizontal, _ToolbarPlatter.padding)
             .frame(minWidth: 36, minHeight: 36, maxHeight: 36)
             .background(_ToolbarPlatter(pressed: configuration.isPressed))
     }
@@ -263,10 +263,9 @@ struct _ToolbarButtonStyle: ButtonStyle {
 /// A toolbar item's platter: macOS 27's glass pill as a captured window shows it, a near-white
 /// capsule in a half-point ring (a 1.6 % ink fill, a 21 % ring), darker while pressed.
 struct _ToolbarPlatter: View {
-    /// Between the item's sides and its label: closer around a label with a symbol (macOS 27.3
-    /// window: the sidebar button 36 pt wide around a 19.5 pt symbol).
-    static let titlePadding: CGFloat = 7.5
-    static let symbolPadding: CGFloat = 6.25
+    /// Between the item's sides and its label (macOS 27.3 window: the sidebar button 36 pt wide
+    /// around a 19.5 pt symbol, a title with tabular digits the same distance in).
+    static let padding: CGFloat = 6.25
     /// The ring runs just outside the item's 36 pt frame.
     static let outset: CGFloat = 0.5
 
