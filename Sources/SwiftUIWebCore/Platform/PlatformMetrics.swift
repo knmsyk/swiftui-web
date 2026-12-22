@@ -909,12 +909,15 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var navigationBarItemInset: CGFloat = 20
     package var navigationBarRegularItemInset: CGFloat = 14           // on an iPad (iPadOS 27, A16 captures): the pills 10 from the bar's ends
     package var navigationBarItemPadding: CGFloat = 12
-    package var navigationBarIconPadding: CGFloat = 12                 // a symbol's padding (iOS 27: 6, a 24 pt ellipsis in a 36 pt item)
-    package var navigationBarItemSpacing: CGFloat = 8                  // between two pills of a group (unmeasured)
+    package var navigationBarViewPadding: CGFloat = 12                 // the sides of a label built of several views, or a link's (iOS 27: 6)
+    package var navigationBarItemSpacing: CGFloat = 8                  // between the groups of a bar
+    package var navigationBarPillSpacing: CGFloat = 20                 // between the 36 pt frames of two pills of a group (iOS 27, 17e: 44 pt capsules 12 apart)
     package var listEmptyFooterHeight: CGFloat = 0                    // iOS: what a section footer that draws nothing adds
     package var listEmptyHeaderHeight: CGFloat = 0                    // iOS: the slot of a section header that draws nothing
     package var navigationBarSharedItemSpacing: CGFloat = 8            // between items sharing one glass capsule
     package var navigationBarSharedInset: CGFloat = 0                  // a shared capsule's items in from its frame
+    package var navigationBarSharedIconPadding: CGFloat = 12          // a symbol's sides in a shared capsule
+    package var navigationBarSharedTitlePadding: CGFloat = 0           // what a title's sides gain in a shared capsule
     package var navigationBarGlassOutset: CGFloat = 0                  // the glass capsule's reach past the item's frame
     package var navigationBarImageScale: Image.Scale = .medium         // bar items' symbols (iOS 27: large, a 24 x 8.33 ellipsis)
     package var navigationBarGlassRimAlpha = 0.06                      // its hairline rim

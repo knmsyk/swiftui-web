@@ -258,6 +258,14 @@ package final class SectionNode<Parent: View, Content: View, Footer: View>:
         styled.font = footer ? styling.footerFont ?? styling.font : styling.font
         styled.foregroundColor = footer ? styling.footerForeground ?? styling.foreground : styling.foreground
         if footer { styled._linePitchAdjustment = styling.footerLinePitchAdjustment }
+        if !footer, environment.platformProfile.isIOS {
+            // The header's colour is what the levels inside it are of: `.secondary` text in a header
+            // is half the header's (iOS 27 Simulator: 187, 187, 193 on the grouped ground). A
+            // button in a header keeps the control's own font and plain label.
+            styled._foregroundHierarchyBase = _HierarchyBase(color: styled.foregroundColor)
+            styled._sectionHeaderFont = styled.font
+            styled._labelIconLayout = nil
+        }
         styled._sectionStyling = nil
         return styled
     }

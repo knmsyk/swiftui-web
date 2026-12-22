@@ -573,6 +573,8 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         self.view = view
         self.environment = environment
         clearNeedsUpdate()
+        // The back button follows the bar's appearance (a dark window draws its glass and chevron for dark).
+        backButton.update(view: backButton.view, environment: environment, force: force)
         changingScreens {
             root.update(view: view.root, environment: contentEnvironment(large: rootLarge), force: force)
             var retired: [Entry] = []
@@ -944,14 +946,18 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
             list.append(.save)
             list.append(.concat(CGAffineTransform(translationX: shift, y: 0)))
         }
-        if bar != nil, let top = nodes.first,
-           let ground = (top.descendants(where: { $0 is any _ListGroundProviding }).first as? any _ListGroundProviding)?._groundColor {
+        let ground = nodes.first.flatMap { ($0.descendants(where: { $0 is any _ListGroundProviding }).first as? any _ListGroundProviding)?._groundColor }
+        if bar != nil, let ground {
             list.append(.fillRect(bounds, ground.resolve(in: environment)))
         } else if environment.platformProfile.isIOS, !(environment._inSidebarColumn && environment.horizontalSizeClass == .regular) {
             // An iOS screen is opaque (but for an iPad's sidebar column, which shows its panel:
             // ipad/splitview/basic): the window's colour (white; black in the dark appearance)
             // behind content without a ground of its own (ios/dark/nav `push`).
             list.append(.fillRect(bounds, environment.platformProfile.resolve(.windowBackground, scheme: environment.colorScheme)))
+            // Without a title the list still reaches the screen's bottom edge (iOS 27: grey to the edge).
+            if let ground, overhang > 0 {
+                list.append(.fillRect(CGRect(x: bounds.minX, y: bounds.maxY - overhang, width: bounds.width, height: overhang), ground.resolve(in: environment)))
+            }
         }
         for node in nodes { node.paint(into: &list, context: context.child(at: node.presentedFrame)) }
         if let bar, barOpacity > 0 { paintBar(bar, opacity: barOpacity, into: &list, context: context) }
@@ -1160,7 +1166,8 @@ package final class NavigationBackButtonNode: LeafNode<_NavigationBackButton>, _
         if rim > 0 {
             let ring = circle.insetBy(dx: 0.25, dy: 0.25)
             list.append(.strokePath(Path(ellipseIn: ring), style: StrokeStyle(lineWidth: 0.5), environment._ink(rim * opacity)))
-            let side = max(rim, PlatformMetrics.glassRimSideAlpha) - rim
+            // Dark glass keeps an even, faint rim (iOS 27: the sides read 36 on a fill of 31).
+            let side = environment.colorScheme == .dark ? 0 : max(rim, PlatformMetrics.glassRimSideAlpha) - rim
             if side > 0 {
                 for start in [Angle.degrees(-40), Angle.degrees(140)] {
                     var arc = Path()

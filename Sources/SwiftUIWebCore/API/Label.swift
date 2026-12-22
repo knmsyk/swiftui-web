@@ -136,14 +136,27 @@ struct _AutomaticLabelBody: View {
 
     var body: some View {
         if context == .toolbar {
+            let icon = configuration.icon.modifier(_ToolbarSymbolWeight())
             if let title = (configuration.title.content.storage as? AnyViewStorage<Text>)?.view {
-                configuration.icon.help(title).accessibilityHidden(false).accessibilityLabel(title)
+                icon.help(title).accessibilityHidden(false).accessibilityLabel(title)
             } else {
-                configuration.icon.accessibilityHidden(false)
+                icon.accessibilityHidden(false)
             }
         } else {
-            TitleAndIconLabelStyle().makeBody(configuration: configuration)
+            _TitleAndIconLabel(configuration: configuration, isAutomatic: true)
         }
+    }
+}
+
+/// The Mac's window toolbar draws its symbols in the regular weight beside its semibold titles
+/// (macOS 27.3 window); a weight set on the item stays.
+struct _ToolbarSymbolWeight: ViewModifier {
+    @Environment(\._automaticLabelContext) private var context
+    @Environment(\.platformProfile) private var profile
+    @Environment(\._fontWeight) private var weight
+
+    func body(content: Content) -> some View {
+        content.fontWeight(weight ?? (context == .toolbar && !profile.isIOS ? .regular : nil))
     }
 }
 
@@ -207,6 +220,9 @@ extension EnvironmentValues {
 /// The icon and title side by side; inside a list the icon takes the container's slot and tint.
 package struct _TitleAndIconLabel: View {
     package let configuration: LabelStyleConfiguration
+    /// The automatic style takes a list row's icon look deeper in the row too; an explicit
+    /// `titleAndIcon` there keeps the icon the text's size and colour (iOS 27 Simulator).
+    let isAutomatic: Bool
     @Environment(\._labelIconLayout) private var iconLayout
     @Environment(\.font) private var font
     @Environment(\.platformProfile) private var profile
@@ -217,16 +233,24 @@ package struct _TitleAndIconLabel: View {
     @Environment(\.foregroundColor) private var foregroundColor
     @Environment(\._foregroundIsExplicit) private var foregroundIsExplicit
 
-    package init(configuration: LabelStyleConfiguration) { self.configuration = configuration }
+    package init(configuration: LabelStyleConfiguration, isAutomatic: Bool = false) {
+        self.configuration = configuration
+        self.isAutomatic = isAutomatic
+    }
+
+    /// The label's font size over the row's body size.
+    private var nestedFactor: CGFloat {
+        let size = (font ?? .body).resolve(profile: profile, dynamicTypeSize: dynamicTypeSize).size
+        let body = Font.body.resolve(profile: profile, dynamicTypeSize: dynamicTypeSize).size
+        return body > 0 ? size / body : 1
+    }
 
     package var body: some View {
-        let icon = configuration.icon
-        if let iconLayout, iconLayout.nested {
+        let icon = configuration.icon.modifier(_ToolbarSymbolWeight())
+        if let iconLayout, iconLayout.nested, !isAutomatic || nestedFactor != 1 {
             // iOS 27: a subheadline label in a row's stack sets its title where the row's slot
             // and spacing, scaled to 15/17, put it; the icon stays the text's size.
-            let size = (font ?? .body).resolve(profile: profile, dynamicTypeSize: dynamicTypeSize).size
-            let body = Font.body.resolve(profile: profile, dynamicTypeSize: dynamicTypeSize).size
-            let factor = body > 0 ? size / body : 1
+            let factor = nestedFactor
             HStack(alignment: ._iconCenter, spacing: iconSpacing ?? iconLayout.spacing * factor) {
                 // iOS 27 (17e): the icon's slot narrows with the font once more (a semibold subheadline
                 // label's icon centred 8.5 pt in, its title 34 pt in); the Mac keeps the scaled slot.
@@ -235,7 +259,9 @@ package struct _TitleAndIconLabel: View {
             }
         } else if let iconLayout {
             let width = reservedIconWidth ?? iconLayout.iconWidth
-            HStack(alignment: ._iconCenter, spacing: iconSpacing ?? iconLayout.spacing) {
+            // iOS 27: the icon's frame is centred on the whole title, however many lines it has
+            // (ios/label/list: 61, 113 and 165 for both; a two-line title in a 17e capture).
+            HStack(alignment: iconLayout.iconOverflows ? .center : ._iconCenter, spacing: iconSpacing ?? iconLayout.spacing) {
                 let tint = (foregroundIsExplicit ? nil : iconLayout.ink) ?? foregroundColor ?? iconLayout.tint
                 if let scale = iconLayout.scale {
                     icon.imageScale(scale).foregroundStyle(tint).frame(width: width)
@@ -290,7 +316,7 @@ extension View {
 /// A label style that only displays the title of the label.
 public struct TitleOnlyLabelStyle: LabelStyle {
     nonisolated public init() {}
-    public func makeBody(configuration: Configuration) -> some View { configuration.title }
+    public func makeBody(configuration: Configuration) -> some View { configuration.title.modifier(_IOSBarShownTitle()) }
 }
 
 /// A label style that only displays the icon of the label.

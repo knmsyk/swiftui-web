@@ -476,6 +476,13 @@ package final class TapGestureNode<Content: View>: UnaryLayoutModifierNode<Conte
 @MainActor
 package final class PlainSpacingNode<Content: View>: UnaryLayoutModifierNode<Content, _PlainSpacingModifier> {
     override package func spacing(of target: ViewNode) -> ViewSpacing { ViewSpacing() }
+
+    /// A height in whole halves or thirds of a point, free of the error that adding paddings
+    /// leaves: 20⅓ + 7 + 7 falls just short of 34⅓, and what lies below lands on the pixel above.
+    override package func size(forChild childSize: CGSize, proposal: ProposedViewSize) -> CGSize {
+        let exact = (childSize.height * 6).rounded() / 6
+        return CGSize(width: childSize.width, height: abs(exact - childSize.height) < 1e-6 ? exact : childSize.height)
+    }
 }
 
 /// What a control's label reads as to assistive technologies: the texts inside (a text's own

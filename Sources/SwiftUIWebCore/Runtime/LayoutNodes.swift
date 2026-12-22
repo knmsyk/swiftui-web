@@ -43,15 +43,14 @@ package final class LayoutContainerNode<V: View, L: Layout, Content: View>: Layo
     }
 
     /// A list row's labels take the list's icon slot where the label is the row itself (or sits
-    /// in a horizontal run of it); a label inside a vertical stack in the row keeps its icon at
-    /// the text's size and colour but its title where the slot puts it, scaled to its font
-    /// (iOS 27 Simulator: a subheadline `Label` under a `VStack` in an inset grouped row).
+    /// in a horizontal run of it); so does a label inside a vertical stack in the row in the
+    /// row's font size (iOS 27 Simulator). In another size it keeps its icon at the text's size
+    /// but its title where the slot puts it, scaled to its font (iOS 27 Simulator: a subheadline
+    /// `Label` under a `VStack` in an inset grouped row).
     private static func childEnvironment(_ environment: EnvironmentValues) -> EnvironmentValues {
         guard var layout = environment._labelIconLayout, !layout.nested, L.self == VStackLayout.self else { return environment }
         var environment = environment
         layout.nested = true
-        layout.scale = nil
-        layout.iconOverflows = false
         environment._labelIconLayout = layout
         return environment
     }

@@ -161,11 +161,12 @@ extension _LabeledContentRow: View {
         } else if platformProfile.isIOS {
             // iOS, in a list or form row and outside one (a button's label): the label leading,
             // the value in the secondary colour at the trailing edge (Settings-style rows, a
-            // value beside a navigation chevron, a checkmark at the end of a button).
+            // value beside a navigation chevron, a checkmark at the end of a button). The system
+            // colour, not a level of a button's tint (iOS 27 Simulator: 138, 138, 142 in a tinted row).
             HStack {
                 _ControlLabel(label: configuration.label)
                 Spacer(minLength: 0)
-                configuration.content.foregroundStyle(.secondary)
+                configuration.content.foregroundColor(Color.secondary)
             }
         } else {
             HStack(spacing: PlatformMetrics.controlLabelSpacing) {

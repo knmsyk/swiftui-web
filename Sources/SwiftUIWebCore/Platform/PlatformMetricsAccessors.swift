@@ -738,12 +738,15 @@ extension PlatformMetrics {
     package static var navigationBarItemInset: CGFloat { current.navigationBarItemInset }
     package static var navigationBarRegularItemInset: CGFloat { current.navigationBarRegularItemInset }
     package static var navigationBarItemPadding: CGFloat { current.navigationBarItemPadding }
-    package static var navigationBarIconPadding: CGFloat { current.navigationBarIconPadding }
+    package static var navigationBarViewPadding: CGFloat { current.navigationBarViewPadding }
     package static var navigationBarItemSpacing: CGFloat { current.navigationBarItemSpacing }
+    package static var navigationBarPillSpacing: CGFloat { current.navigationBarPillSpacing }
     package static var listEmptyFooterHeight: CGFloat { current.listEmptyFooterHeight }
     package static var listEmptyHeaderHeight: CGFloat { current.listEmptyHeaderHeight }
     package static var navigationBarSharedItemSpacing: CGFloat { current.navigationBarSharedItemSpacing }
     package static var navigationBarSharedInset: CGFloat { current.navigationBarSharedInset }
+    package static var navigationBarSharedIconPadding: CGFloat { current.navigationBarSharedIconPadding }
+    package static var navigationBarSharedTitlePadding: CGFloat { current.navigationBarSharedTitlePadding }
     package static var navigationBarGlassOutset: CGFloat { current.navigationBarGlassOutset }
     package static var navigationBarImageScale: Image.Scale { current.navigationBarImageScale }
     package static var navigationBarGlassRimAlpha: Double { current.navigationBarGlassRimAlpha }

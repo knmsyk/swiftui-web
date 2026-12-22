@@ -74,7 +74,7 @@ public struct Button<Label: View>: View {
         } else {
             let configuration = ButtonStyleConfiguration(
                 label: ButtonStyleConfiguration.Label(AnyView(label)), isPressed: isPressed, role: role,
-                _labelIsIcon: label is any _IconLikeLabel)
+                _labelIsIcon: label is any _IconLikeLabel, _labelIsLabel: label is any _TitledIconLabel, _labelIsText: label is any _TextLabel)
             // The role travels as a layout value for layouts that order or hide actions by it (iOS alerts).
             _ButtonHost(action: action, isPressed: $isPressed, label: AnyView(style.makeBodyErased(configuration)))
                 .layoutValue(key: _ButtonRoleKey.self, value: role)
@@ -188,12 +188,19 @@ public struct ButtonStyleConfiguration {
     /// The label is a symbol (an `Image`, or a `Label`, which an iOS bar shows as its icon):
     /// bar styles pad it less than a title.
     package var _labelIsIcon = false
+    /// The label is a `Label`, or the role's own: a confirmation action fills around these in an
+    /// iOS bar, and leaves a bare `Image` on plain glass.
+    package var _labelIsLabel = false
+    /// The label is a title (a `Text`), or its make-up is not known.
+    package var _labelIsText = true
 
-    package init(label: Label, isPressed: Bool, role: ButtonRole?, _labelIsIcon: Bool = false) {
+    package init(label: Label, isPressed: Bool, role: ButtonRole?, _labelIsIcon: Bool = false, _labelIsLabel: Bool = false, _labelIsText: Bool = true) {
         self.label = label
         self.isPressed = isPressed
         self.role = role
         self._labelIsIcon = _labelIsIcon
+        self._labelIsLabel = _labelIsLabel
+        self._labelIsText = _labelIsText
     }
 }
 
@@ -201,6 +208,22 @@ public struct ButtonStyleConfiguration {
 package protocol _IconLikeLabel {}
 extension Image: _IconLikeLabel {}
 extension Label: _IconLikeLabel {}
+extension _ButtonRoleLabel: _IconLikeLabel {}
+
+/// A title alone (`Text`).
+package protocol _TextLabel {}
+extension Text: _TextLabel {}
+extension ModifiedContent: _TextLabel where Content: _TextLabel {}
+extension Group: _TextLabel where Content: _TextLabel {}
+extension _ConditionalContent: _TextLabel where TrueContent: _TextLabel, FalseContent: _TextLabel {}
+
+/// A symbol with a title of its own (`Label`).
+package protocol _TitledIconLabel {}
+extension Label: _TitledIconLabel {}
+extension _ButtonRoleLabel: _TitledIconLabel {}
+extension ModifiedContent: _TitledIconLabel where Content: _TitledIconLabel {}
+extension Group: _TitledIconLabel where Content: _TitledIconLabel {}
+extension _ConditionalContent: _TitledIconLabel where TrueContent: _TitledIconLabel, FalseContent: _TitledIconLabel {}
 extension ModifiedContent: _IconLikeLabel where Content: _IconLikeLabel {}
 extension Group: _IconLikeLabel where Content: _IconLikeLabel {}
 extension _ConditionalContent: _IconLikeLabel where TrueContent: _IconLikeLabel, FalseContent: _IconLikeLabel {}
@@ -378,11 +401,13 @@ struct _IOSBorderlessButtonBody: View {
     @Environment(\.controlSize) private var controlSize
     @Environment(\._foregroundIsExplicit) private var foregroundIsExplicit
     @Environment(\.font) private var environmentFont
+    @Environment(\._sectionHeaderFont) private var sectionHeaderFont
 
     var body: some View {
         // A font set on the button or above it wins over the control size's (iOS: a borderless
         // button under `.font(.caption)` draws its title in the caption size).
-        let font = environmentFont ?? _ButtonSizeMetrics(controlSize, metrics: metrics, isIOS: true).font
+        // A section header's own font does not reach its buttons (iOS 27 Simulator: a regular body title).
+        let font = (environmentFont == sectionHeaderFont ? nil : environmentFont) ?? _ButtonSizeMetrics(controlSize, metrics: metrics, isIOS: true).font
         // A foreground style set on the button or above it wins over the tint (an enabled
         // button's label then draws in it); a disabled one still dims.
         let tint = _iosButtonTint(configuration.role, enabled: isEnabled, metrics: metrics).opacity(configuration.isPressed ? 0.5 : 1)
@@ -405,6 +430,7 @@ struct _IOSBorderedButtonBody: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.controlSize) private var controlSize
     @Environment(\._tint) private var explicitTint
+    @Environment(\.buttonBorderShape) private var borderShape
 
     var body: some View {
         let tint = _iosButtonTint(configuration.role, enabled: isEnabled, metrics: metrics)
@@ -414,15 +440,33 @@ struct _IOSBorderedButtonBody: View {
         let fill: Color = prominent
             ? (isEnabled ? tint : (metrics.buttonProminentDisabledUsesPlainFill ? metrics.buttonFill : Color.primary.opacity(0.12)))
             : (isEnabled ? explicitTint.map { $0.opacity(0.18) } : nil) ?? metrics.buttonFill   // a `tint` washes the bordered fill (iOS 27 Simulator: red reads 255, 219, 220 on white)
+        // The padding alone sizes the capsule: a symbol's is lower than a title's (iOS 27 Simulator:
+        // a regular plus 42 × 30⅔, an ellipsis 42⅓ × 20). A circle pads its sides as little as its
+        // top and is drawn inside that frame.
         configuration.label
             .font(size.font)
             .foregroundColor(label)
-            .padding(.horizontal, size.horizontal)
+            .padding(.horizontal, borderShape.kind == .circle ? size.vertical : size.horizontal)
             .padding(.vertical, size.vertical)
-            .frame(minHeight: size.height)
-            .background(Capsule().fill(fill).opacity(configuration.isPressed ? 0.7 : 1))
+            .background(background.fill(fill).opacity(configuration.isPressed ? 0.7 : 1))
             .modifier(_PlainSpacingModifier())
     }
+
+    /// iOS 27's automatic shape is the capsule.
+    private var background: AnyShape {
+        switch borderShape.kind {
+        case .automatic, .capsule: AnyShape(Capsule())
+        case .circle: AnyShape(Circle())
+        case .roundedRectangle(let radius?): AnyShape(RoundedRectangle(cornerRadius: radius))
+        case .roundedRectangle(nil): AnyShape(_FifthRoundedRectangle())
+        }
+    }
+}
+
+/// A bordered button's own rounded rectangle: its radius is a fifth of its height (iOS 27
+/// Simulator, read from the corners of 20 to 72 pt tall buttons).
+struct _FifthRoundedRectangle: Shape {
+    func path(in rect: CGRect) -> Path { RoundedRectangle(cornerRadius: rect.height / 5).path(in: rect) }
 }
 
 /// Gives a view the plain 8 pt spacing to its neighbours whatever its content declares (an iOS
@@ -574,11 +618,19 @@ extension PlainButtonStyle: PrimitiveButtonStyle {
 
 /// The plain style: the label, at 70 % while pressed and 50 % while disabled (ios/button/looks
 /// `disabledPlain` reads (127) for the black label; button/looks the same on macOS).
+///
+/// On iOS the disabled label fades as one picture: a white glyph on the label's own circle stays
+/// white over a white page while the circle fades (iOS 27 Simulator: 255 and 234).
 struct _PlainButtonBody: View {
     let configuration: ButtonStyleConfiguration
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.platformProfile) private var profile
     var body: some View {
-        configuration.label.opacity(configuration.isPressed ? 0.7 : (isEnabled ? 1 : PlatformMetrics.buttonPlainDisabledAlpha))
+        if profile.isIOS, !isEnabled {
+            configuration.label.compositingGroup().opacity(PlatformMetrics.buttonPlainDisabledAlpha)
+        } else {
+            configuration.label.opacity(configuration.isPressed ? 0.7 : (isEnabled ? 1 : PlatformMetrics.buttonPlainDisabledAlpha))
+        }
     }
 }
 

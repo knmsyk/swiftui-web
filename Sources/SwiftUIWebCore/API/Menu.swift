@@ -32,6 +32,8 @@ public struct Menu<Label: View, Content: View>: View {
     @Environment(\._menuIndicator) private var indicator
     @Environment(\._inMenu) private var inMenu
     @Environment(\._iOSBarItem) private var iOSBarItem
+    @Environment(\.platformProfile) private var profile
+    @Environment(\._automaticLabelContext) private var context
 
     public var body: some View {
         if inMenu {
@@ -39,7 +41,10 @@ public struct Menu<Label: View, Content: View>: View {
             _SubmenuHost(label: AnyView(label), content: AnyView(content))
         } else {
             // In an iOS navigation bar the menu's button is the bar's glass pill, as a button's is.
-            let shown = iOSBarItem ? AnyView(label.modifier(_IOSBarPill(prominentWhenEnabled: false, iconOnly: label is any _IconLikeLabel))) : AnyView(label)
+            let isIcon = label is any _IconLikeLabel
+            let shown = iOSBarItem ? AnyView(label.modifier(_IOSBarPill(prominentWhenEnabled: false, iconOnly: isIcon, titled: label is any _TextLabel)))
+                : profile.isIOS ? AnyView(_IOSMenuButtonLabel(label: AnyView(label), isIcon: isIcon))
+                : isIcon && context == .toolbar ? AnyView(label.padding(.horizontal, _ToolbarPlatter.symbolPadding - _ToolbarPlatter.titlePadding)) : AnyView(label)
             let configuration = MenuStyleConfiguration(label: shown, content: AnyView(content.environment(\._iOSBarItem, false)), primaryAction: primaryAction,
                                                        indicator: indicator != .hidden)
             style.makeBodyErased(configuration)
@@ -145,6 +150,52 @@ extension MenuStyle {
     @MainActor
     package func makeBodyErased(_ configuration: Configuration) -> AnyView {
         AnyView(makeBody(configuration: configuration))
+    }
+}
+
+/// Button styles that a menu's button can wear: the standard styles hand over the look they draw
+/// their button in, so a menu draws its label as a button of that style would.
+@MainActor
+package protocol _MenuWearableButtonStyle {
+    var _menuBodyStyle: any ButtonStyle { get }
+}
+
+extension BorderedButtonStyle: _MenuWearableButtonStyle {
+    package var _menuBodyStyle: any ButtonStyle { _StandardButtonBodyStyle(kind: .bordered) }
+}
+extension BorderedProminentButtonStyle: _MenuWearableButtonStyle {
+    package var _menuBodyStyle: any ButtonStyle { _StandardButtonBodyStyle(kind: .prominent) }
+}
+extension PlainButtonStyle: _MenuWearableButtonStyle {
+    package var _menuBodyStyle: any ButtonStyle { _PlainButtonBodyStyle() }
+}
+extension GlassButtonStyle: _MenuWearableButtonStyle {
+    package var _menuBodyStyle: any ButtonStyle { _GlassBodyStyle(kind: .bordered) }
+}
+extension GlassProminentButtonStyle: _MenuWearableButtonStyle {
+    package var _menuBodyStyle: any ButtonStyle { _GlassBodyStyle(kind: .prominent) }
+}
+
+/// A menu's label on iOS: drawn by the button style in effect, as the button it is there
+/// (`Menu { … }.buttonStyle(.bordered)` is a bordered button). The automatic and borderless
+/// styles leave the label to the menu's own look.
+struct _IOSMenuButtonLabel: View {
+    let label: AnyView
+    let isIcon: Bool
+    @Environment(\.buttonStyle) private var style
+    @Environment(\._primitiveButtonStyle) private var primitiveStyle
+
+    private var worn: (any ButtonStyle)? {
+        if let primitiveStyle { return (primitiveStyle as? any _MenuWearableButtonStyle)?._menuBodyStyle }
+        return (style as? _StandardButtonBodyStyle)?.kind == .automatic ? nil : style
+    }
+
+    var body: some View {
+        if let worn {
+            worn.makeBodyErased(ButtonStyleConfiguration(label: ButtonStyleConfiguration.Label(label), isPressed: false, role: nil, _labelIsIcon: isIcon))
+        } else {
+            label
+        }
     }
 }
 
