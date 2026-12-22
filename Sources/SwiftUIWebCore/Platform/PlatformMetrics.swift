@@ -152,6 +152,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var listSectionHeaderTallPadding: CGFloat = 4              // above and below a taller header's content
     package var listSectionSpacing: CGFloat = 20
     package var listSidebarSectionSpacing: CGFloat = 10
+    package var listSidebarHeaderBottomTrim: CGFloat = 4               // a Mac sidebar header's cell ends 4 sooner below its text
     package var listSeparatorThickness: CGFloat = 1
     package var listSeparatorAlpha = 25.0 / 255
     package var listSelectionInset: CGFloat = 10

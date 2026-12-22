@@ -286,7 +286,13 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                 if element.kind == .header {
                     height = max(min(height, PlatformMetrics.listSectionHeaderMinimumHeight), size.height + 2 * PlatformMetrics.listSectionHeaderTallPadding)
                 }
-                element.contentFrame = CGRect(x: profile.margin, y: y + (height - size.height) / 2, width: contentWidth, height: size.height)
+                let contentY = y + (height - size.height) / 2
+                // A Mac sidebar's header sits closer to its first row (macOS 27 window captures: the
+                // row's title 26 below the header's, not 30).
+                if profile.name == "sidebar", element.kind == .header {
+                    height -= PlatformMetrics.listSidebarHeaderBottomTrim
+                }
+                element.contentFrame = CGRect(x: profile.margin, y: contentY, width: contentWidth, height: size.height)
                 element.frame = CGRect(x: 0, y: y, width: width, height: height)
                 element.separator = profile.showsSeparators && index != last && !element.isHidden
                 // `listSectionSeparator(.hidden)` on the section hides its header's line (list/separators).

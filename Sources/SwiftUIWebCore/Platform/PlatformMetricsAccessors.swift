@@ -110,6 +110,7 @@ extension PlatformMetrics {
     package static var listSectionHeaderTallPadding: CGFloat { current.listSectionHeaderTallPadding }
     package static var listPinnedHeaderBottomPadding: CGFloat { current.listPinnedHeaderBottomPadding }
     package static var listSectionSpacing: CGFloat { current.listSectionSpacing }
+    package static var listSidebarHeaderBottomTrim: CGFloat { current.listSidebarHeaderBottomTrim }
     package static var listSeparatorThickness: CGFloat { current.listSeparatorThickness }
     package static var listSeparatorAlpha: Double { current.listSeparatorAlpha }
     package static var listSelectionInset: CGFloat { current.listSelectionInset }
