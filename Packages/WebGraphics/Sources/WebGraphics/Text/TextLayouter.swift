@@ -408,49 +408,33 @@ public struct TextLayouter {
                         // A run without spaces is one word only outside Japanese and Chinese text.
                         let secondIsOneWord = !chars[second.lo..<ink2].contains(" ") && !chars[second.lo..<ink2].contains(where: Self.isIdeographic)
                         if let wordStarts {
-                            // Japanese: centered, a second line under half the first takes words from it
-                            // at the split that makes the two most even (measured iOS 27: a centered
-                            // description of 7 against 15 characters is split 8 / 12 at a word); leading
-                            // text keeps its wrap (7 against 15 characters stays).
+                            // Japanese, leading or centred alike (iOS 27.3 and macOS 27.3 never even
+                            // out two centred lines: the first fills the width).
                             let width1 = raw(first.lo, ink1), width2 = raw(second.lo, ink2)
                             func breakable(_ split: Int) -> Bool {
                                 Self.breaksBetween(chars[split - 1], chars[split]) || isSpace(chars[split - 1])
                             }
-                            if !options.balancesJapaneseTwoLines {
-                                // Leading text: a last line starts at a word, so a second line that is the
-                                // tail of the first line's last word takes that word's start with it (iOS 27:
-                                // ここで | 見られます, not ここで見 | られます). A last line that is one word
-                                // stays alone, in kanji (取得する | 設定) or in kana (色を青に | しました, 雨の日が | ある).
-                                func isKanji(_ character: Character) -> Bool {
-                                    character.unicodeScalars.first.map { (0x3400...0x9FFF).contains($0.value) || (0xF900...0xFAFF).contains($0.value) } ?? false
-                                }
-                                func isHiragana(_ character: Character) -> Bool {
-                                    character.unicodeScalars.first.map { (0x3041...0x309F).contains($0.value) } ?? false
-                                }
-                                // Kana after a one-kanji stem is its inflection (見 | られます), not a word of its own;
-                                // after a kanji compound it starts one (変更 | しますか, iOS 27).
-                                let afterOneKanji = isKanji(chars[second.lo - 1]) && (second.lo < 2 || !isKanji(chars[second.lo - 2]))
-                                let breaksAtWord = wordStarts.contains(second.lo) && !(afterOneKanji && isHiragana(chars[second.lo]))
-                                let secondIsOneJapaneseWord = !breaksAtWord
-                                    && !(second.lo + 1 ..< ink2).contains { wordStarts.contains($0) && breakable($0) }
-                                if options.startsJapaneseLastLineAtWord, secondIsOneJapaneseWord, let split = wordStarts.filter({ $0 > first.lo && $0 < ink1 && breakable($0) }).max() {
-                                    let newWidth1 = raw(first.lo, inkEnd(first.lo, split)), newWidth2 = raw(split, ink2)
-                                    if half(newWidth2) <= maxWidth, abs(newWidth1 - newWidth2) < abs(width1 - width2) {
-                                        pieces[start] = plainPiece(first.lo, split, limit: maxWidth)
-                                        pieces[index] = plainPiece(split, second.hi, limit: maxWidth)
-                                    }
-                                }
-                            } else if width2 * 2 < width1 {
-                                var best: (split: Int, difference: CGFloat)? = nil
-                                for split in wordStarts.sorted() where split > first.lo && split < first.hi && breakable(split) {
-                                    let newWidth1 = raw(first.lo, inkEnd(first.lo, split)), newWidth2 = raw(split, ink2)
-                                    guard half(newWidth2) <= maxWidth else { continue }
-                                    let difference = abs(newWidth1 - newWidth2)
-                                    if difference < (best?.difference ?? abs(width1 - width2)) { best = (split, difference) }
-                                }
-                                if let best {
-                                    pieces[start] = plainPiece(first.lo, best.split, limit: maxWidth)
-                                    pieces[index] = plainPiece(best.split, second.hi, limit: maxWidth)
+                            // A last line starts at a word, so a second line that is the
+                            // tail of the first line's last word takes that word's start with it (iOS 27:
+                            // ここで | 見られます, not ここで見 | られます). A last line that is one word
+                            // stays alone, in kanji (取得する | 設定) or in kana (色を青に | しました, 雨の日が | ある).
+                            func isKanji(_ character: Character) -> Bool {
+                                character.unicodeScalars.first.map { (0x3400...0x9FFF).contains($0.value) || (0xF900...0xFAFF).contains($0.value) } ?? false
+                            }
+                            func isHiragana(_ character: Character) -> Bool {
+                                character.unicodeScalars.first.map { (0x3041...0x309F).contains($0.value) } ?? false
+                            }
+                            // Kana after a one-kanji stem is its inflection (見 | られます), not a word of its own;
+                            // after a kanji compound it starts one (変更 | しますか, iOS 27).
+                            let afterOneKanji = isKanji(chars[second.lo - 1]) && (second.lo < 2 || !isKanji(chars[second.lo - 2]))
+                            let breaksAtWord = wordStarts.contains(second.lo) && !(afterOneKanji && isHiragana(chars[second.lo]))
+                            let secondIsOneJapaneseWord = !breaksAtWord
+                                && !(second.lo + 1 ..< ink2).contains { wordStarts.contains($0) && breakable($0) }
+                            if options.startsJapaneseLastLineAtWord, secondIsOneJapaneseWord, let split = wordStarts.filter({ $0 > first.lo && $0 < ink1 && breakable($0) }).max() {
+                                let newWidth1 = raw(first.lo, inkEnd(first.lo, split)), newWidth2 = raw(split, ink2)
+                                if half(newWidth2) <= maxWidth, abs(newWidth1 - newWidth2) < abs(width1 - width2) {
+                                    pieces[start] = plainPiece(first.lo, split, limit: maxWidth)
+                                    pieces[index] = plainPiece(split, second.hi, limit: maxWidth)
                                 }
                             }
                         } else if secondIsOneWord, let lastSpace = chars[first.lo..<ink1].lastIndex(of: " ") {

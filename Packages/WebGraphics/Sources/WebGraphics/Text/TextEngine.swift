@@ -42,9 +42,6 @@ public struct TextLayoutOptions: Hashable, Sendable {
     /// Japanese breaks only between words (a Japanese locale on Apple platforms); otherwise
     /// between any two Japanese or Chinese characters.
     public var japaneseWordBreaks = false
-    /// Whether Japanese text wrapping to two lines evens them out at a word when the second is
-    /// under half the first (centered text on Apple platforms; leading text keeps its wrap).
-    public var balancesJapaneseTwoLines = false
     /// Whether a Japanese paragraph's last line starts at a word rather than inside one (iOS;
     /// on macOS only centred text does, leading text keeps the character wrap).
     public var startsJapaneseLastLineAtWord = true
