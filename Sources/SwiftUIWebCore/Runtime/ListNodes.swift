@@ -15,14 +15,15 @@ private var nextListIdentifier = 4_000_000
 @MainActor
 package protocol _ListGroundProviding: AnyObject {
     var _groundColor: Color? { get }
-    /// Whether the list laid out any rows (an empty iOS grouped list shows the window instead of its ground).
-    var _hasRows: Bool { get }
+    /// Whether the list laid out anything: a section's header alone keeps the ground, an iOS grouped list
+    /// with nothing in it shows the window instead.
+    var _hasContent: Bool { get }
 }
 
 @MainActor
 package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Content>>, _Interactive, _KeyHandling, _ListGroundProviding, _DropTarget, _FrameSubscriber, _SwipeWheelReceiving {
-    package var _groundColor: Color? { profile.cards && (_hasRows || !PlatformMetrics.listEmptyShowsWindow) ? profile.background : nil }
-    package var _hasRows: Bool { elements.contains { $0.kind == .row } }
+    package var _groundColor: Color? { profile.cards && (_hasContent || !PlatformMetrics.listEmptyShowsWindow) ? profile.background : nil }
+    package var _hasContent: Bool { !elements.isEmpty }
     package private(set) var child: TypedNode<Content>!
     private let identifier: Int
 
@@ -87,13 +88,23 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
     /// Where a row's separator starts: the leading edge of the row's first text, so an icon, a
     /// mark or padding before it stays clear of the line (iOS 27 Simulator: a row of a symbol
     /// and a label, or a radio circle and its option, rules from the text; macOS 27: an inset
-    /// list row padded on its leading edge rules from its title).
+    /// list row padded on its leading edge rules from its title). A text inside a scroll view of
+    /// the row does not count: a scroll view keeps its content's guides to itself.
     private func separatorLeading(_ element: Element) -> CGFloat {
         let x = element.contentFrame.minX
         guard element.kind == .row,
-              let text = element.node.descendants(where: { $0 is TextNode }).first else { return x }
+              let text = Self.firstText(in: element.node) else { return x }
         let leading = text.frameInRoot.minX - frameInRoot.minX
         return leading > x && leading < element.contentFrame.maxX ? leading : x
+    }
+
+    private static func firstText(in node: ViewNode) -> ViewNode? {
+        if node is TextNode { return node }
+        if node is any _Scrollable { return nil }
+        for child in node.structuralChildren {
+            if let text = firstText(in: child) { return text }
+        }
+        return nil
     }
 
     // MARK: Elements
@@ -311,7 +322,12 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                 if isIOSDisclosureRow(element) { insets.trailing += PlatformMetrics.listLinkChevronReserve }
                 let available = max(0, contentWidth - insets.leading - insets.trailing)
                 let size = element.node.sizeThatFits(ProposedViewSize(width: available, height: nil))
-                let height = max(environment._defaultMinListRowHeight ?? profile.minimumRowHeight, size.height + insets.top + insets.bottom)
+                var height = max(environment._defaultMinListRowHeight ?? profile.minimumRowHeight, size.height + insets.top + insets.bottom)
+                // A Mac table's rows end on whole pixels: a label row of 49.02 takes 49.5 (macOS 27.3 captures).
+                if !iOSLayout {
+                    let scale = max(1, environment.displayScale)
+                    height = (height * scale - 0.001).rounded(.up) / scale
+                }
                 element.frame = CGRect(x: 0, y: y, width: width, height: height)
                 let contentY = y + (height - size.height) / 2
                 let shift = swipe?.row == index ? presentedSwipeOffset(swipe!) : 0
@@ -1319,18 +1335,18 @@ package final class ListGroundNode: LeafNode<_ListGround> {
         CGSize(width: proposal.width ?? 0, height: proposal.height ?? 0)
     }
 
-    private var listHasRows: Bool {
+    private var listHasContent: Bool {
         var node: ViewNode? = parent
         for _ in 0..<4 {
             guard let current = node else { break }
-            if let list = current.descendants(where: { $0 is any _ListGroundProviding }).first as? any _ListGroundProviding { return list._hasRows }
+            if let list = current.descendants(where: { $0 is any _ListGroundProviding }).first as? any _ListGroundProviding { return list._hasContent }
             node = current.parent
         }
         return true
     }
 
     override package func paintSelf(into list: inout DisplayList, context: PaintContext) {
-        if view.hidesWhenEmpty, !listHasRows { return }
+        if view.hidesWhenEmpty, !listHasContent { return }
         list.append(.fillRect(absoluteBounds(context), view.color.resolve(in: environment)))
     }
 }

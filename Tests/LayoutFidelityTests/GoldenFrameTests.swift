@@ -51,7 +51,15 @@ enum Goldens {
     @MainActor
     static func textEngine(for fixture: Fixture) throws -> RecordedTextEngine {
         let file = fixture.name.hasPrefix("ipad/") ? "ipad/text-metrics.json" : fixture.platform == .iOS ? "ios/text-metrics.json" : "text-metrics.json"
-        let engine = try RecordedTextEngine(contentsOf: root.appendingPathComponent(file))
+        var engine = try RecordedTextEngine(contentsOf: root.appendingPathComponent(file))
+        if file == "ios/text-metrics.json" {
+            // iOS 27 draws section headers semibold and alert buttons medium, weights the
+            // recording lacks for these strings. The widths are computed from SF Pro Text's
+            // advances, not measured: a recorded value always wins, so regenerating the goldens
+            // on iOS 27 replaces them.
+            let computed = try RecordedTextEngine(contentsOf: root.appendingPathComponent("ios/text-metrics-computed.json"))
+            engine = RecordedTextEngine(entries: engine.entries.merging(computed.entries) { recorded, _ in recorded }, fonts: engine.fonts)
+        }
         guard fixture.name.hasPrefix("ios/representable/") || fixture.name.hasPrefix("ios/dark/representable") else { return engine }
         let uikit = try RecordedTextEngine(contentsOf: root.appendingPathComponent("uikit/text-metrics.json"))
         return RecordedTextEngine(entries: engine.entries.merging(uikit.entries) { _, label in label }, fonts: engine.fonts)

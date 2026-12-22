@@ -33,6 +33,7 @@ public struct List<SelectionValue: Hashable, Content: View>: View {
     @Environment(\._sidebarUnderWindowToolbar) private var sidebarUnderToolbar
     @Environment(\.appearsActive) private var appearsActive
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.displayScale) private var displayScale
     @Environment(\.platformProfile) private var platform
     @Environment(\._underNavigationBar) private var underNavigationBar
     @Environment(\._scrollContentBackground) private var contentBackground
@@ -43,7 +44,7 @@ public struct List<SelectionValue: Hashable, Content: View>: View {
     private var profile: _ListProfile {
         if platform.isIOS {
             if inSidebarColumn, sizeClass == .regular, style is DefaultListStyle || style is SidebarListStyle { return .iOSSidebar }
-            var profile = _ListProfile.iOS(style._profile.name)
+            var profile = _ListProfile.iOS(style._profile.name, displayScale: displayScale)
             // The bar's large title carries the gap above the first card (ios/nav/basic); the
             // cards keep it between them.
             if underNavigationBar { profile.sectionGap = profile.topInset; profile.topInset = 0 }
@@ -51,6 +52,7 @@ public struct List<SelectionValue: Hashable, Content: View>: View {
             if sizeClass == .regular, profile.name == "insetGrouped" {
                 profile.margin = PlatformMetricsTable.iOS.listGroupedRegularMargin
                 profile.contentInset = PlatformMetricsTable.iOS.listGroupedRegularMargin
+                profile.separatorTrailing = 2 * PlatformMetricsTable.iOS.listGroupedRegularMargin   // the lines end with the rows (iPad A16, iPadOS 27)
             }
             // `scrollContentBackground(.hidden)` drops the grouped ground: what is behind shows.
             if contentBackground == .hidden { profile.background = .clear }
@@ -273,12 +275,13 @@ public struct _ListProfile: Equatable, Sendable {
     }
 
     /// The iOS look of a style: inset grouped cards for every style but plain.
-    @MainActor package static func iOS(_ name: String) -> _ListProfile {
+    @MainActor package static func iOS(_ name: String, displayScale: CGFloat = 3) -> _ListProfile {
         let m = PlatformMetricsTable.iOS
         // A process running in Japanese lays rows out a third of a point taller (iOS 27 on the
         // iPhone 17e: ios/list/rows-en and rows-ja are 52 pt apart in an English process,
         // 52.33 in a Japanese one, whatever the views' locale).
-        let rowHeight = m.listGroupedRowHeight + (_SystemLanguage.isJapanese ? 1.0 / 3 : 0)
+        // On a two-pixel screen the extra is half a point (iPad A16, iPadOS 27: 52.5).
+        let rowHeight = m.listGroupedRowHeight + (_SystemLanguage.isJapanese ? 1 / max(1, displayScale) : 0)
         if name == "plain" {
             return _ListProfile(name: "plain", margin: 0, topInset: 0, minimumRowHeight: rowHeight, rowFont: nil, rowForeground: nil,
                                 background: Color(storage: .system(.controlBackground)), borderColor: nil, showsSeparators: true,
@@ -286,14 +289,14 @@ public struct _ListProfile: Equatable, Sendable {
                                 separatorTrailing: 16, rowBackgroundExtendsToEdges: true, rowPadding: m.listGroupedRowPadding,
                                 contentInset: m.listPlainContentInset, cards: false, cardCornerRadius: 0, headerTop: m.listPlainHeaderTop,
                                 firstHeaderTop: m.listPlainHeaderTop, headerBottom: m.listGroupedHeaderBottom,
-                                headerFont: .body.weight(.medium), footerFont: .footnote, linkChevron: true)
+                                headerFont: .body.weight(.semibold), footerFont: .footnote, linkChevron: true)
         }
         return _ListProfile(name: "insetGrouped", margin: m.listGroupedMargin, topInset: m.listGroupedTopInset, minimumRowHeight: rowHeight,
                             rowFont: nil, rowForeground: nil, background: Color(storage: .system(.groupedBackground)), borderColor: nil,
                             showsSeparators: true, separatorTrailing: m.listGroupedMargin + m.listGroupedContentInset, rowBackgroundExtendsToEdges: false,
                             rowPadding: m.listGroupedRowPadding, contentInset: m.listGroupedContentInset, cards: true,
                             cardCornerRadius: m.listGroupedCornerRadius, headerTop: m.listGroupedHeaderTop, firstHeaderTop: m.listGroupedFirstHeaderTop,
-                            headerBottom: m.listGroupedHeaderBottom, headerFont: .body.weight(.medium), footerFont: .footnote, linkChevron: true)
+                            headerBottom: m.listGroupedHeaderBottom, headerFont: .body.weight(.semibold), footerFont: .footnote, linkChevron: true)
     }
 }
 

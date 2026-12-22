@@ -34,6 +34,14 @@ private extension View {
     }
 }
 
+/// A style that reads the environment in its own properties.
+private struct ReadsEnabled: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    func makeBody(configuration: Configuration) -> some View {
+        Rectangle().fill(isEnabled ? Color(red: 1, green: 0, blue: 0) : Color(red: 0, green: 0, blue: 1)).frame(width: 20, height: 20)
+    }
+}
+
 /// A view generic over a primitive style, as Umbrella's `ModifierButtonStyle` is.
 private struct PrimitiveStyled<S: PrimitiveButtonStyle>: View {
     let style: S
@@ -45,6 +53,14 @@ private struct PrimitiveStyled<S: PrimitiveButtonStyle>: View {
     private static let size13 = ResolvedFont(family: "system", size: 13, weight: .regular, italic: false, textStyle: nil)
     private static let size10 = ResolvedFont(family: "system", size: 10, weight: .regular, italic: false, textStyle: nil)
     private static let size15 = ResolvedFont(family: "system", size: 15, weight: .regular, italic: false, textStyle: nil)
+
+    @Test func aStyleReadsItsOwnEnvironment() {
+        func fills(disabled: Bool) -> [String] {
+            runtime(Button("OK") {}.buttonStyle(ReadsEnabled()).disabled(disabled)).render(scale: 2).commands.map(\.description)
+        }
+        #expect(fills(disabled: false).contains { $0.contains("#FF0000") })
+        #expect(fills(disabled: true).contains { $0.contains("#0000FF") })
+    }
 
     private func runtime<V: View>(_ view: V) -> Runtime {
         var entries: [String: RecordedTextEngine.Entry] = [:]

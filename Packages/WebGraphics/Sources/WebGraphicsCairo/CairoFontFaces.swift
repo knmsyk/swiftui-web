@@ -137,7 +137,7 @@ public enum CairoFontFaces {
     /// One run in one face, glyph by glyph: each glyph's offset from the pen and its advance,
     /// as the engine measures and the painter places them. `context` has the face selected.
     static func glyphs(_ context: OpaquePointer, _ text: String, face: CairoFontFace, size: CGFloat,
-                       atStart: Bool, atEnd: Bool) -> [(glyph: String, character: Character, placement: CGFloat, advance: CGFloat)] {
+                       atStart: Bool, atEnd: Bool, tabularSlot: CGFloat? = nil) -> [(glyph: String, character: Character, placement: CGFloat, advance: CGFloat)] {
         var out: [(glyph: String, character: Character, placement: CGFloat, advance: CGFloat)] = []
         let characters = Array(text)
         for (index, character) in characters.enumerated() {
@@ -174,10 +174,25 @@ public enum CairoFontFaces {
                     else if character == "、" || character == "，" { advance *= 0.5 + commaLatinGap }
                 }
             }
-            if index + 1 < characters.count { advance += kerning(face, character, characters[index + 1], size: size) }
+            if let tabularSlot, isDigit(character) {
+                // A tabular figure: centred on the common slot, unkerned.
+                placement = (tabularSlot - advance) / 2
+                advance = tabularSlot
+            } else if index + 1 < characters.count, tabularSlot == nil || !isDigit(characters[index + 1]) { advance += kerning(face, character, characters[index + 1], size: size) }
             out.append((glyph, character, placement, advance + face.tracking))
         }
         return out
+    }
+
+    static func isDigit(_ character: Character) -> Bool { character >= "0" && character <= "9" }
+
+    /// The slot tabular figures take in the selected face (`TabularFigures`): nil without them,
+    /// and in the CJK and monospaced faces, whose digits already share one width.
+    static func tabularSlot(_ context: OpaquePointer, tabular: Bool, face: CairoFontFace, family: String, size: CGFloat, weight: Int) -> CGFloat? {
+        guard tabular, !face.cjk, family != "system-monospaced" else { return nil }
+        var extents = cairo_text_extents_t()
+        cairo_text_extents(context, "0", &extents)
+        return CGFloat(extents.x_advance) * TabularFigures.slotRatio(size: size, weight: weight)
     }
 
     static func face(family: String, size: CGFloat, weight: Int, text: String) -> CairoFontFace {

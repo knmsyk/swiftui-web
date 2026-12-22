@@ -219,7 +219,7 @@ public protocol ButtonStyle {
 extension ButtonStyle {
     @MainActor
     package func makeBodyErased(_ configuration: Configuration) -> AnyView {
-        AnyView(makeBody(configuration: configuration))
+        _StyleBody.erased(self) { AnyView($0.makeBody(configuration: configuration)) }
     }
 }
 
@@ -252,7 +252,7 @@ public protocol PrimitiveButtonStyle {
 extension PrimitiveButtonStyle {
     @MainActor
     package func makeBodyErased(_ configuration: Configuration) -> AnyView {
-        AnyView(makeBody(configuration: configuration))
+        _StyleBody.erased(self) { AnyView($0.makeBody(configuration: configuration)) }
     }
 }
 

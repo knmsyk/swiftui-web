@@ -62,6 +62,30 @@ import SwiftUIWebHeadless
         ._probe("nav")
     }
 
+    @Test func theEditorRoleLeadsWithTheInlineTitle() {
+        func titleX(_ role: ToolbarRole) -> Double? {
+            let r = runtime(NavigationStack {
+                Color.white.navigationTitle("Settings").navigationBarTitleDisplayMode(.inline).toolbarRole(role)
+            })
+            guard let command = commands(r).first(where: { $0.hasPrefix("drawText(\"Settings\"") }), let range = command.range(of: " at ") else { return nil }
+            return command[range.upperBound...].split(separator: ",").first.flatMap { Double($0) }
+        }
+        #expect(titleX(.editor) == 16)
+        #expect(titleX(.automatic) == 127)
+    }
+
+    /// A text inside a scroll view of the row does not move the row's rule.
+    @Test func aRuleStartsAtTheFirstTextOutsideAScrollView() {
+        func rules<V: View>(_ row: V) -> [String] {
+            commands(runtime(List { row; row }.listStyle(.plain))).filter { $0.hasPrefix("fillRect(") && $0.contains(", 1) #") }
+        }
+        #expect(rules(Text("Root").padding(.leading, 20)).first?.hasPrefix("fillRect(36, ") == true)
+        #expect(rules(VStack(alignment: .leading) {
+            ScrollView(.horizontal) { Text("Root").padding(.leading, 20) }
+            Text("Pushed")
+        }).first?.hasPrefix("fillRect(16, ") == true)
+    }
+
     @Test func aDetailLinkPushesLikeAnyOtherLink() {
         let box = _IOSPathBox()
         let r = runtime(NavigationStack(path: Binding(get: { box.path }, set: { box.path = $0 })) {

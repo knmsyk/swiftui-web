@@ -52,6 +52,30 @@ import SwiftUIWebHeadless
         #expect(plain.contains { $0.hasPrefix("fillRect(0, 0, 320, 56) #000000") })
     }
 
+    @Test func aDarkAlertIsADarkCard() {
+        // iOS 27.3: a 32 card with a lit edge, not the light one's 237.
+        let alert = commands(Text("Hi").alert("Hi", isPresented: .constant(true)) { Button("Hi") {}; Button(role: .destructive) {} label: { Rectangle().frame(width: 20, height: 20) } })
+        #expect(alert.contains { $0.hasPrefix("fillRRect") && $0.hasSuffix("#202020") })
+        #expect(alert.contains { $0.hasPrefix("fillRRect") && $0.hasSuffix("#3F3F3F") })
+        #expect(alert.contains { $0.contains("#FF686B") })
+        #expect(!alert.contains { $0.hasSuffix("#EDEDED") })
+        #expect(alert.contains { $0.hasPrefix("fillPath") && $0.contains("#FFFFFF@0.1") })
+    }
+
+    @Test func aHeaderAloneKeepsTheGroupedGround() {
+        #expect(commands(List { Section("Hi") {} }, scheme: .light).contains { $0.hasPrefix("fillRect(0, 0, 320, 300) #F2F2F7") })
+        // Nothing at all shows the window (ios/search/empty-list).
+        #expect(!commands(List { EmptyView() }, scheme: .light).contains { $0.hasSuffix("#F2F2F7") })
+    }
+
+    @Test func secondaryInAHeaderIsTheTertiaryLabel() {
+        func fills(_ style: HierarchicalShapeStyle) -> [String] {
+            commands(List { Section { Text("Hi") } header: { Rectangle().fill(style).frame(width: 30, height: 10) } }, scheme: .light)
+        }
+        #expect(fills(.primary).contains { $0.hasSuffix("#3C3C43@0.6") })
+        #expect(fills(.secondary).contains { $0.hasSuffix("#3C3C43@0.3") })
+    }
+
     @Test func controlsTakeTheirDarkLooks() {
         // The switch off track is white at 22 %, on stays the dark green.
         #expect(commands(Toggle("Hi", isOn: .constant(false))).contains { $0.hasPrefix("fillRRect") && $0.hasSuffix("#FFFFFF@0.22") })

@@ -307,6 +307,18 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var alertButtonGap: CGFloat = 8.5
     package var alertButtonFillAlpha = 16.0 / 255                 // iOS: (224) over the card's 239
     package var alertFill: RGBA? = nil                            // iOS 27: the alert's own glass (237) when set, else presentationGlassFill
+    // The dark card as it shows over black (iPhone 17e, iOS 27.3): its fill, the lit edge a third
+    // of a point at a time from the outside (90, 73, 59 along the top and bottom, 12, 40, 37 along the
+    // sides; here the two averaged by their lengths), then a point fainter, the buttons (60), the
+    // message (109) and the destructive title.
+    package var alertDarkFill: RGBA = RGBA(r: 32, g: 32, b: 32)
+    package var alertDarkRim: [RGBA] = [RGBA(r: 63, g: 63, b: 63), RGBA(r: 61, g: 61, b: 61), RGBA(r: 51, g: 51, b: 51)]
+    package var alertDarkInnerRim: RGBA = RGBA(r: 38, g: 38, b: 38)
+    package var alertDarkButtonFillAlpha = 28.0 / 223
+    package var alertDarkMessageAlpha = 77.0 / 223
+    package var alertDarkDestructiveColor: RGBA = RGBA(r: 255, g: 104, b: 107)
+    package var presentationDarkDimAlpha: Double? = nil             // iOS 27.3: a dark alert dims the screen by 48 %
+    package var sheetDarkFill: RGBA = RGBA(r: 28, g: 28, b: 30)     // uikit/dark/sheet: the elevated background
     package var alertStackedButtonGap: CGFloat = 8                // iOS 27: one or three or more buttons stack 8 apart; two share a row
     package var alertRowButtonInset: CGFloat = 0                  // iOS 27: the two-button row sits 4 further in than the stack
     package var alertTitleLineSpacing: CGFloat = 0                // iOS 27: a wrapped title's lines 5 further apart (one sample)

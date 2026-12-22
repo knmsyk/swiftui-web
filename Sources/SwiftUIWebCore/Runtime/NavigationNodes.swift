@@ -95,7 +95,9 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         var current = parent
         while let node = current {
             if let presentation = node as? PresentationNode {
-                return presentation.kind == .sheet && !presentation.options.fullScreen ? PlatformMetrics.sheetNavigationBarTopInset : 0
+                let scale = max(1, environment.displayScale)
+                let inset = (PlatformMetrics.sheetNavigationBarTopInset * scale).rounded(.down) / scale
+                return presentation.kind == .sheet && !presentation.options.fullScreen ? inset : 0
             }
             if node is NavigationStackNode { return windowBarTopInset }
             current = node.parent
@@ -944,7 +946,7 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
             list.append(.save)
             list.append(.concat(CGAffineTransform(translationX: shift, y: 0)))
         }
-        if bar != nil, let top = nodes.first,
+        if bar != nil || environment.platformProfile.isIOS, let top = nodes.first,
            let ground = (top.descendants(where: { $0 is any _ListGroundProviding }).first as? any _ListGroundProviding)?._groundColor {
             list.append(.fillRect(bounds, ground.resolve(in: environment)))
         } else if environment.platformProfile.isIOS, !(environment._inSidebarColumn && environment.horizontalSizeClass == .regular) {
@@ -1016,7 +1018,11 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
                 let font = Font.largeTitle.bold().resolve(profile: profile)
                 let metrics = profile.systemFontMetrics(for: font)
                 let scroll = largeTitleScroll
-                let origin = CGPoint(x: bounds.minX + PlatformMetrics.navigationTitleInset, y: bounds.minY + PlatformMetrics.navigationLargeTitleTop + metrics.baseline - scroll)
+                // A regular width outside a sidebar starts it where the content does (iPad A16, iPadOS 27);
+                // a split view's narrow middle column (340 pt) keeps the phone's inset.
+                let wide = profile.isIOS && environment.horizontalSizeClass == .regular && !environment._inSidebarColumn && bounds.width > 400
+                let titleInset = wide ? PlatformMetrics.listGroupedRegularMargin : PlatformMetrics.navigationTitleInset
+                let origin = CGPoint(x: bounds.minX + titleInset, y: bounds.minY + PlatformMetrics.navigationLargeTitleTop + metrics.baseline - scroll)
                 if scroll > 0, profile.isIOS {
                     // iOS 26 (ios/nav/scroll `row1`): the title fades as it travels under the bar's
                     // glass, the window colour thinning to nothing over the inline zone; it is
@@ -1037,7 +1043,12 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
                 let font = Font.headline.resolve(profile: profile)
                 let metrics = profile.systemFontMetrics(for: font)
                 let width = runtime.layoutText(title, font: font, width: nil).size.width
-                let origin = CGPoint(x: bounds.midX - width / 2, y: bounds.minY + (PlatformMetrics.navigationBarInlineHeight - metrics.lineHeight) / 2 + metrics.baseline)
+                // The editor role starts the title at the bar's leading edge (iPhone 17e, iOS 27); beside
+                // a back button or leading items, unmeasured, it stays centred.
+                let leads = profile.isIOS && runtime.toolbarRole == .editor && !bar.back
+                    && !toolbarItems(over: groups.last ?? []).contains { $0.placement.iOSGroup == .leading }
+                let x = leads ? bounds.minX + PlatformMetrics.navigationTitleInset : bounds.midX - width / 2
+                let origin = CGPoint(x: x, y: bounds.minY + (PlatformMetrics.navigationBarInlineHeight - metrics.lineHeight) / 2 + metrics.baseline)
                 list.append(.drawText(title, DisplayFont(font), origin: origin, color))
             }
         }

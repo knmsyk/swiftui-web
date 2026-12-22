@@ -93,6 +93,16 @@ import WebGraphics
 
 #if canImport(CCairo)
 @Suite @MainActor struct CairoTextEngineTests {
+    @Test func tabularFiguresShareOneSlot() {
+        let engine = CairoTextEngine()
+        func font(_ tabular: Bool) -> ResolvedFont { ResolvedFont(family: "system", size: 12, weight: .regular, italic: false, textStyle: nil, tabularDigits: tabular) }
+        let one = engine.advance(of: "1", font: font(true)), eight = engine.advance(of: "8", font: font(true))
+        #expect(abs(one - eight) < 0.001)
+        #expect(abs(engine.advance(of: "1818", font: font(true)) - 4 * one) < 0.001)
+        // Letters keep their own widths.
+        #expect(abs(engine.advance(of: "i", font: font(true)) - engine.advance(of: "i", font: font(false))) < 0.001)
+    }
+
     @Test func measuresAndWraps() {
         let engine = CairoTextEngine()
         let font = ResolvedFont(family: "system", size: 17, weight: FontWeight(400), italic: false, textStyle: nil)

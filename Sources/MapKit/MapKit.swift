@@ -667,7 +667,7 @@ package struct _MapTiles: View {
         // Every child is positioned, so the stack stays the view's size whatever the tiles cover.
         ZStack {
             // The ground until the tiles are in; the dark one is Apple's dark sea (iOS 27 Simulator capture).
-            colorScheme == .dark ? Color(red: 36 / 255, green: 53 / 255, blue: 118 / 255) : Color(red: 0.93, green: 0.93, blue: 0.91)
+            colorScheme == .dark ? Color(red: 31 / 255, green: 54 / 255, blue: 122 / 255) : Color(red: 0.93, green: 0.93, blue: 0.91)
             ForEach(firstY...max(firstY, lastY), id: \.self) { ty in
                 ForEach(firstX...max(firstX, lastX), id: \.self) { tx in
                     if ty >= 0 && ty < count {

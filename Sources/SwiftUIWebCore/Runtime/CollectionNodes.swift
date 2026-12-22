@@ -257,6 +257,9 @@ package final class SectionNode<Parent: View, Content: View, Footer: View>:
         var styled = environment
         styled.font = footer ? styling.footerFont ?? styling.font : styling.font
         styled.foregroundColor = footer ? styling.footerForeground ?? styling.foreground : styling.foreground
+        // An iPhone's header colour is a style of its own: `.secondary` inside it fades it once more,
+        // to the tertiary label (iOS 27 captures: 187 over the 242 ground, a plain header 133).
+        if !footer, environment.platformProfile.isIOS { styled._foregroundHierarchyBase = _HierarchyBase(color: styled.foregroundColor) }
         if footer { styled._linePitchAdjustment = styling.footerLinePitchAdjustment }
         styled._sectionStyling = nil
         return styled

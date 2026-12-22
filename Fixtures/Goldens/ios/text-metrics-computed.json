@@ -1,0 +1,185 @@
+{
+  "entries" : {
+    "style:body:w600|0.0|Deletable" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 196.33333333333331,
+      "lastBaseline" : 192.66666666666666,
+      "width" : 0
+    },
+    "style:body:w600|0.0|Editable" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 174.33333333333331,
+      "lastBaseline" : 170.66666666666666,
+      "width" : 0
+    },
+    "style:body:w600|0.0|First" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 108.33333333333333,
+      "lastBaseline" : 104.33333333333331,
+      "width" : 0
+    },
+    "style:body:w600|0.0|Fixed" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 108.33333333333333,
+      "lastBaseline" : 104.33333333333331,
+      "width" : 0
+    },
+    "style:body:w600|0.0|Preferences" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 240.33333333333331,
+      "lastBaseline" : 236.66666666666666,
+      "width" : 0
+    },
+    "style:body:w600|0.0|Second" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 130.33333333333331,
+      "lastBaseline" : 126.33333333333331,
+      "width" : 0
+    },
+    "style:body:w600|256.0|Deletable" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 75.66666666666667
+    },
+    "style:body:w600|256.0|Editable" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 64.66666666666667
+    },
+    "style:body:w600|256.0|First" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 35.666666666666664
+    },
+    "style:body:w600|256.0|Fixed" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 42.666666666666664
+    },
+    "style:body:w600|256.0|Preferences" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 96.33333333333333
+    },
+    "style:body:w600|256.0|Second" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 60.333333333333336
+    },
+    "style:body:w600|35.666666666666664|First" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 35.666666666666664
+    },
+    "style:body:w600|42.666666666666664|Fixed" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 42.666666666666664
+    },
+    "style:body:w600|60.333333333333336|Second" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 60.333333333333336
+    },
+    "style:body:w600|64.66666666666667|Editable" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 64.66666666666667
+    },
+    "style:body:w600|75.66666666666667|Deletable" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 75.66666666666667
+    },
+    "style:body:w600|96.33333333333333|Preferences" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 96.33333333333333
+    },
+    "system:17:500:default|0.0|Cancel" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 122,
+      "lastBaseline" : 118,
+      "width" : 0
+    },
+    "system:17:500:default|132.0|Cancel" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 54.0
+    },
+    "system:17:500:default|132.0|Delete" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 50.666666666666664
+    },
+    "system:17:500:default|208.0|Copy" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 40.666666666666664
+    },
+    "system:17:500:default|208.0|Delete" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 50.666666666666664
+    },
+    "system:17:500:default|208.0|Duplicate" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 74.0
+    },
+    "system:17:500:default|288.0|Cancel" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 54.0
+    },
+    "system:17:500:default|288.0|Discard" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 59.666666666666664
+    },
+    "system:17:500:default|288.0|Save" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 37.666666666666664
+    },
+    "system:17:600:default|177.0|Item options" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 99.33333333333333
+    },
+    "system:17:600:default|257.0;s5.0|Delete the item?" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 20.333333333333332,
+      "lastBaseline" : 16.33333333333333,
+      "width" : 129.66666666666666
+    },
+    "system:17:600:default|257.0;s5.0|The document has unsaved changes that will be lost" : {
+      "firstBaseline" : 16.333333333333332,
+      "height" : 45.666666666666664,
+      "lastBaseline" : 41.66666666666666,
+      "width" : 218.33333333333334
+    }
+  },
+  "fonts" : {}
+}

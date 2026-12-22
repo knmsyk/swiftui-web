@@ -115,7 +115,7 @@ public protocol LabelStyle {
 extension LabelStyle {
     @MainActor
     package func makeBodyErased(_ configuration: Configuration) -> AnyView {
-        AnyView(makeBody(configuration: configuration))
+        _StyleBody.erased(self) { AnyView($0.makeBody(configuration: configuration)) }
     }
 }
 
@@ -221,7 +221,7 @@ package struct _TitleAndIconLabel: View {
 
     package var body: some View {
         let icon = configuration.icon
-        if let iconLayout, iconLayout.nested {
+        if let iconLayout, iconLayout.nested, profile.isIOS {
             // iOS 27: a subheadline label in a row's stack sets its title where the row's slot
             // and spacing, scaled to 15/17, put it; the icon stays the text's size.
             let size = (font ?? .body).resolve(profile: profile, dynamicTypeSize: dynamicTypeSize).size
@@ -229,11 +229,12 @@ package struct _TitleAndIconLabel: View {
             let factor = body > 0 ? size / body : 1
             HStack(alignment: ._iconCenter, spacing: iconSpacing ?? iconLayout.spacing * factor) {
                 // iOS 27 (17e): the icon's slot narrows with the font once more (a semibold subheadline
-                // label's icon centred 8.5 pt in, its title 34 pt in); the Mac keeps the scaled slot.
-                icon.frame(width: reservedIconWidth ?? iconLayout.iconWidth * factor * (profile.isIOS ? factor : 1))
+                // label's icon centred 8.5 pt in, its title 34 pt in). A Mac label there is a plain one:
+                // the icon at its own width, 8 before the title (macOS 27.3, body to subheadline).
+                icon.frame(width: reservedIconWidth ?? iconLayout.iconWidth * factor * factor)
                 _IconAlignedTitle(content: configuration.title)
             }
-        } else if let iconLayout {
+        } else if let iconLayout, !iconLayout.nested {
             let width = reservedIconWidth ?? iconLayout.iconWidth
             HStack(alignment: ._iconCenter, spacing: iconSpacing ?? iconLayout.spacing) {
                 let tint = (foregroundIsExplicit ? nil : iconLayout.ink) ?? foregroundColor ?? iconLayout.tint

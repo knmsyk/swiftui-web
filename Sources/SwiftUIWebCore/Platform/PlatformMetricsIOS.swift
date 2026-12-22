@@ -77,7 +77,7 @@ extension PlatformMetricsTable {
         t.textFieldPlainExtraHeight = 5.0 / 3
         t.textFieldPlainEmptyExtraHeight = 5.0 / 3                      // ios/dark/controls `emptyField`: 22 with only the placeholder (iOS 27), like with text
         t.textFieldPlainTextOffset = -0.75
-        t.textFieldPlaceholder = RGBA(r: 189, g: 189, b: 190)
+        t.textFieldPlaceholder = RGBA(r: 60, g: 60, b: 67, a: 0.3)        // placeholderText: 197, 197, 199 over white (iOS and iPadOS 27.3 captures)
         t.textFieldPlaceholderDark = RGBA(r: 235, g: 235, b: 245, a: 0.3)   // placeholderText; ios/dark/controls reads white at 25 %
         t.secureBulletDiameter = 7
         t.secureBulletPitch = 10.5
@@ -158,7 +158,7 @@ extension PlatformMetricsTable {
         t.navigationLargeTitleCollapse = 52                             // ios/nav/scroll: the bars' difference (153 - 101 in iOS 27)
         t.navigationTitleInset = 16                                     // the large title starts 16 in (ios/nav/basic pixels)
         t.navigationLargeTitleTop = 67.83                               // iOS 27 (17e): the large title's baseline 2.33 lower than iOS 26 (ios/search/empty-list pixels)
-        t.sheetNavigationBarTopInset = 5.5                              // ios/sheet/nav (iOS 27)
+        t.sheetNavigationBarTopInset = 5.5                              // ios/sheet/nav (iOS 27); a 17e's grid takes it down to 5.33
         // Sheets, alerts, dialogs, the tab bar, date pills and list selection (2026-09-18, the iPhone SE
         // simulator: ios/sheet/, ios/alert/, ios/dialog/, ios/tabs/, ios/datepicker/compact, ios/list/selection).
         t.sheetsFillWindow = true
@@ -169,6 +169,7 @@ extension PlatformMetricsTable {
         t.sheetMediumSideInset = 6
         t.sheetMediumBottomInset = 6
         t.presentationDimAlpha = 0.2
+        t.presentationDarkDimAlpha = 0.48
         // iOS 27 alerts and dialogs (ios/alert/basic, ios/alert/stacked, ios/dialog/basic on the
         // iOS 27 simulator, 2026-10-11): a 320 pt glass panel (237) centred in the window, the
         // 17 pt bold title and 15 pt secondary message leading-aligned 31.5 in, 48 pt capsule

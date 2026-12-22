@@ -115,7 +115,7 @@ public protocol LabeledContentStyle {
 extension LabeledContentStyle {
     @MainActor
     package func makeBodyErased(_ configuration: Configuration) -> AnyView {
-        AnyView(makeBody(configuration: configuration))
+        _StyleBody.erased(self) { AnyView($0.makeBody(configuration: configuration)) }
     }
 }
 
@@ -165,7 +165,7 @@ extension _LabeledContentRow: View {
             HStack {
                 _ControlLabel(label: configuration.label)
                 Spacer(minLength: 0)
-                configuration.content.foregroundStyle(.secondary)
+                configuration.content.foregroundStyle(.secondary).environment(\._labeledValueColor, .secondary)
             }
         } else {
             HStack(spacing: PlatformMetrics.controlLabelSpacing) {
@@ -173,6 +173,18 @@ extension _LabeledContentRow: View {
                 configuration.content
             }
         }
+    }
+}
+
+private struct LabeledValueColorKey: EnvironmentKey {
+    static let defaultValue: Color? = nil
+}
+
+extension EnvironmentValues {
+    /// The colour a labeled row gives its value, which a text field there does not take (iOS).
+    package var _labeledValueColor: Color? {
+        get { self[LabeledValueColorKey.self] }
+        set { self[LabeledValueColorKey.self] = newValue }
     }
 }
 

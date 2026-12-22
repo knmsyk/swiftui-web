@@ -512,9 +512,10 @@ public final class CairoPainter {
         let face = CairoFontFaces.face(family: font.family, size: font.size, weight: font.weight, text: text)
         CairoFontFaces.select(context, face, size: font.size, italic: font.italic)
         cairo_move_to(context, Double(origin.x), Double(origin.y))
-        if font.letterSpacing != 0 || face.tracking != 0 || face.proportional || face.cjk || face.kerningKey != nil {
+        let slot = CairoFontFaces.tabularSlot(context, tabular: font.tabularDigits, face: face, family: font.family, size: font.size, weight: font.weight)
+        if slot != nil || font.letterSpacing != 0 || face.tracking != 0 || face.proportional || face.cjk || face.kerningKey != nil {
             var x = Double(origin.x)
-            for glyph in CairoFontFaces.glyphs(context, text, face: face, size: font.size, atStart: atStart, atEnd: atEnd) {
+            for glyph in CairoFontFaces.glyphs(context, text, face: face, size: font.size, atStart: atStart, atEnd: atEnd, tabularSlot: slot) {
                 let scale = Double(CairoFontFaces.ideographInkScale)
                 let drop = Double(CairoFontFaces.ideographDrop * font.size)
                 let size = Double(font.size * face.scale)

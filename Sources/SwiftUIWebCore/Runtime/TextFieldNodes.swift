@@ -62,6 +62,24 @@ package final class TextFieldNode: LeafNode<_TextFieldCore>, _Interactive {
                                                     bottom: PlatformMetrics.textFieldVerticalPadding, trailing: PlatformMetrics.textFieldHorizontalPadding)
     }
 
+    /// Where a line `length` wide starts in the text's rectangle, by `multilineTextAlignment(_:)`,
+    /// which a field of one line follows too. A line that does not fit starts at the leading edge.
+    private func lineStart(_ length: CGFloat, in width: CGFloat) -> CGFloat {
+        let spare = max(0, width - length)
+        switch environment.multilineTextAlignment {
+        case .leading: return 0
+        case .center: return spare / 2
+        case .trailing: return spare
+        }
+    }
+
+    /// The text's colour. On iOS a labeled row's secondary colour is its value text's, not a
+    /// field's in the value's place (iOS 27.3 captures: the label colour).
+    private var textColor: Color {
+        let color = environment.foregroundColor ?? .primary
+        return environment._labeledValueColor == color ? .primary : color
+    }
+
     private func textWidth(_ string: String) -> CGFloat {
         guard !string.isEmpty else { return 0 }
         return runtime.layoutText(string, font: resolvedFont, width: nil).size.width
@@ -190,14 +208,16 @@ package final class TextFieldNode: LeafNode<_TextFieldCore>, _Interactive {
                 let searchPrompt = environment._searchFieldPrompt && PlatformMetrics.searchPromptIsSecondary && !environment._isDark
                 // iOS: a prompt too long for the field ends with an ellipsis.
                 let cut = environment.platformProfile.isIOS && !isVertical
-                list.append(.drawText(cut ? fitted(view.placeholder, width: rect.width) : view.placeholder, DisplayFont(font), origin: baseline,
+                let prompt = cut ? fitted(view.placeholder, width: rect.width) : view.placeholder
+                let start = CGPoint(x: baseline.x + lineStart(textWidth(prompt), in: rect.width), y: baseline.y)
+                list.append(.drawText(prompt, DisplayFont(font), origin: start,
                                       searchPrompt ? Color.secondary.resolve(in: environment)
                                           : (environment._isDark ? PlatformMetrics.textFieldPlaceholderDark : PlatformMetrics.textFieldPlaceholder) ?? Color.secondary.resolve(in: environment)))
             }
         } else if view.isSecure {
-            let color = (environment.foregroundColor ?? .primary).resolve(in: environment)
+            let color = textColor.resolve(in: environment)
             let radius = PlatformMetrics.secureBulletDiameter / 2
-            var x = rect.minX + PlatformMetrics.secureBulletInset + radius
+            var x = rect.minX + lineStart(secureWidth(text.count), in: rect.width) + PlatformMetrics.secureBulletInset + radius
             let y = baseline.y - PlatformMetrics.secureBulletBaselineOffset
             for _ in text {
                 guard x + radius <= rect.maxX + 0.5 else { break }
@@ -205,15 +225,16 @@ package final class TextFieldNode: LeafNode<_TextFieldCore>, _Interactive {
                 x += PlatformMetrics.secureBulletPitch
             }
         } else {
-            var color = (environment.foregroundColor ?? .primary).resolve(in: environment)
+            var color = textColor.resolve(in: environment)
             if !enabled { color = color.multiplyingAlpha(by: PlatformMetrics.disabledLabelOpacity) }
             list.withSavedState { list in
                 list.append(.clipRect(rect))
                 if let layout = wrappedLayout(width: rect.width) {
                     var y = baseline.y
                     for line in layout.lines {
+                        let start = rect.minX + lineStart(line.inkWidth, in: rect.width)
                         for fragment in line.fragments where !fragment.text.isEmpty {
-                            list.append(.drawText(fragment.text, DisplayFont(font), origin: CGPoint(x: rect.minX + fragment.x, y: y), color))
+                            list.append(.drawText(fragment.text, DisplayFont(font), origin: CGPoint(x: start + fragment.x, y: y), color))
                         }
                         y += lineHeight
                     }
@@ -221,7 +242,8 @@ package final class TextFieldNode: LeafNode<_TextFieldCore>, _Interactive {
                     // iOS: a field not being edited ends a value too long for it with an ellipsis.
                     list.append(.drawText(fitted(text, width: rect.width), DisplayFont(font), origin: baseline, color))
                 } else {
-                    list.append(.drawText(text, DisplayFont(font), origin: baseline, color))
+                    let start = CGPoint(x: baseline.x + lineStart(textWidth(text), in: rect.width), y: baseline.y)
+                    list.append(.drawText(text, DisplayFont(font), origin: start, color))
                 }
             }
         }
@@ -243,7 +265,7 @@ package final class TextFieldNode: LeafNode<_TextFieldCore>, _Interactive {
         let utf16 = text.utf16
         let clamped = min(max(0, offset), utf16.count)
         if view.isSecure {
-            return (0, clamped == 0 ? 0 : PlatformMetrics.secureBulletInset + PlatformMetrics.secureBulletPitch * CGFloat(clamped))
+            return (0, lineStart(secureWidth(utf16.count), in: width) + (clamped == 0 ? 0 : secureWidth(clamped)))
         }
         if let layout = wrappedLayout(width: width) {
             let index = utf16.index(utf16.startIndex, offsetBy: clamped)
@@ -252,17 +274,20 @@ package final class TextFieldNode: LeafNode<_TextFieldCore>, _Interactive {
                 if index < line.range.upperBound || last {
                     let start = line.range.lowerBound
                     let prefix = index >= start ? String(text[start..<max(start, index)]) : ""
-                    return (number, (line.fragments.first?.x ?? 0) + textWidth(prefix))
+                    return (number, lineStart(line.inkWidth, in: width) + (line.fragments.first?.x ?? 0) + textWidth(prefix))
                 }
             }
             return (0, 0)
         }
         let index = utf16.index(utf16.startIndex, offsetBy: clamped)
-        return (0, textWidth(String(text[..<index])))
+        return (0, lineStart(textWidth(text), in: width) + textWidth(String(text[..<index])))
     }
 
+    /// The width of `count` bullets, from the text's leading edge.
+    private func secureWidth(_ count: Int) -> CGFloat { PlatformMetrics.secureBulletInset + PlatformMetrics.secureBulletPitch * CGFloat(count) }
+
     private var caretColor: RGBA {
-        PlatformMetrics.textCaretUsesAccent ? Color.accentColor.resolve(in: environment) : (environment.foregroundColor ?? .primary).resolve(in: environment)
+        PlatformMetrics.textCaretUsesAccent ? Color.accentColor.resolve(in: environment) : textColor.resolve(in: environment)
     }
 
     private func paintSelection(into list: inout DisplayList, rect: CGRect, text: String) {

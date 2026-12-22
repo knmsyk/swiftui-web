@@ -38,9 +38,10 @@ public final class CairoTextEngine: TextEngine {
     private func advance(ofRun text: String, font: ResolvedFont, atStart: Bool, atEnd: Bool) -> CGFloat {
         let face = CairoFontFaces.face(family: font.family, size: font.size, weight: font.weight.value, text: text)
         CairoFontFaces.select(context, face, size: font.size, italic: font.italic)
-        if face.proportional || face.cjk || face.kerningKey != nil {
+        let slot = CairoFontFaces.tabularSlot(context, tabular: font.tabularDigits, face: face, family: font.family, size: font.size, weight: font.weight.value)
+        if face.proportional || face.cjk || face.kerningKey != nil || slot != nil {
             // Glyph by glyph, each advance adjusted (the painter places them the same way).
-            return CairoFontFaces.glyphs(context, text, face: face, size: font.size, atStart: atStart, atEnd: atEnd).reduce(0) { $0 + $1.advance }
+            return CairoFontFaces.glyphs(context, text, face: face, size: font.size, atStart: atStart, atEnd: atEnd, tabularSlot: slot).reduce(0) { $0 + $1.advance }
         }
         var extents = cairo_text_extents_t()
         cairo_text_extents(context, text, &extents)

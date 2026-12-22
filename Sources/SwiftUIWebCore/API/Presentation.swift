@@ -371,13 +371,14 @@ private struct _AlertBody: View {
     let message: AnyView
     let actions: AnyView
     @Environment(\.platformProfile) private var profile
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let m = profile.metrics
         if profile.isIOS {
             VStack(alignment: .leading, spacing: 0) {
-                title.font(.system(size: m.alertTitleSize, weight: .bold)).lineSpacing(m.alertTitleLineSpacing).padding(.horizontal, m.alertTextInset).padding(.bottom, m.alertTitleMessageGap)
-                message.font(.system(size: m.alertMessageSize)).foregroundStyle(m.alertPlainButtonColorIsAccent ? Color.primary : Color.secondary).padding(.horizontal, m.alertTextInset)
+                title.font(.system(size: m.alertTitleSize, weight: .semibold)).lineSpacing(m.alertTitleLineSpacing).padding(.horizontal, m.alertTextInset).padding(.bottom, m.alertTitleMessageGap)
+                message.font(.system(size: m.alertMessageSize)).foregroundStyle(colorScheme == .dark ? Color.white.opacity(m.alertDarkMessageAlpha) : m.alertPlainButtonColorIsAccent ? Color.primary : Color.secondary).padding(.horizontal, m.alertTextInset)
                 // Two buttons share a row (4 further in on iOS 27); one or three or more stack.
                 _AlertActionsLayout(vertical: false, spacing: m.alertButtonGap, stackedSpacing: m.alertStackedButtonGap, rowInset: m.alertRowButtonInset, height: m.alertButtonHeight) { actions }
                     .buttonStyle(_AlertButtonStyle(height: m.alertButtonHeight, fillAlpha: m.alertButtonFillAlpha, destructive: m.alertDestructiveColor, size: m.alertTitleSize, dialog: false,
@@ -433,6 +434,7 @@ package struct _DialogContent {
     package let message: AnyView
     package let actions: AnyView
     @Environment(\.platformProfile) private var profile
+    @Environment(\.colorScheme) private var colorScheme
 
     package init(title: Text?, message: AnyView, actions: AnyView) {
         self.title = title
@@ -447,9 +449,9 @@ extension _DialogContent: View {
         if profile.isIOS {
             VStack(alignment: .leading, spacing: 0) {
                 if let title {
-                    title.font(.system(size: m.dialogTitleSize, weight: .bold)).padding(.horizontal, m.dialogTextInset).padding(.bottom, m.dialogTitleMessageGap)
+                    title.font(.system(size: m.dialogTitleSize, weight: .semibold)).padding(.horizontal, m.dialogTextInset).padding(.bottom, m.dialogTitleMessageGap)
                 }
-                message.font(.system(size: m.dialogMessageSize)).foregroundStyle(m.alertPlainButtonColorIsAccent ? Color.primary : Color.secondary).padding(.horizontal, m.dialogTextInset)
+                message.font(.system(size: m.dialogMessageSize)).foregroundStyle(colorScheme == .dark ? Color.white.opacity(m.alertDarkMessageAlpha) : m.alertPlainButtonColorIsAccent ? Color.primary : Color.secondary).padding(.horizontal, m.dialogTextInset)
                 _AlertActionsLayout(vertical: true, spacing: m.dialogButtonGap, stackedSpacing: m.dialogButtonGap, rowInset: 0, height: m.dialogButtonHeight) { actions }
                     .buttonStyle(_AlertButtonStyle(height: m.dialogButtonHeight, fillAlpha: m.dialogButtonFillAlpha, destructive: m.alertDestructiveColor, size: m.dialogTitleSize, dialog: true,
                                                    cancelFilled: m.alertCancelFilled, plainIsAccent: m.alertPlainButtonColorIsAccent))
@@ -479,20 +481,26 @@ package struct _AlertButtonStyle: ButtonStyle {
     let size: CGFloat
     let dialog: Bool
     /// iOS 26 filled the cancel button with the accent under white and drew plain buttons in
-    /// the accent; iOS 27 draws every button on the grey capsule, cancel bold, in the primary colour.
+    /// the accent; iOS 27 draws every button on the grey capsule in the primary colour, medium
+    /// (ios/alert/basic: the ink of both buttons is SF Pro Medium's).
     var cancelFilled = true
     var plainIsAccent = true
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.platformProfile) private var profile
 
     package func makeBody(configuration: Configuration) -> some View {
+        let dark = colorScheme == .dark
+        let destructive = dark ? profile.metrics.alertDarkDestructiveColor : self.destructive
+        let plain = dark ? Color.white.opacity(profile.metrics.alertDarkButtonFillAlpha) : Color.black.opacity(fillAlpha)
         let cancel = configuration.role == .cancel && !dialog
         let filled = cancel && cancelFilled
         let color: Color = configuration.role == .destructive ? Color(red: destructive.red, green: destructive.green, blue: destructive.blue)
             : filled ? .white : dialog || !plainIsAccent ? .primary : .accentColor
         return configuration.label
-            .font(.system(size: size, weight: cancel ? .semibold : .regular))
+            .font(.system(size: size, weight: filled ? .semibold : plainIsAccent ? .regular : .medium))
             .foregroundStyle(color)
             .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
-            .background(Capsule().fill(filled ? Color.accentColor : Color.black.opacity(fillAlpha)))
+            .background(Capsule().fill(filled ? Color.accentColor : plain))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }

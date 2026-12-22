@@ -466,7 +466,7 @@ package final class PresentationNode: ViewNode {
         let m = metrics
         let iOS = environment.platformProfile.isIOS
         if isModal && !(kind == .dialog && m.dialogsArePopovers) && !options.fullScreen {
-            list.append(.fillRect(context.absoluteRect(CGRect(origin: .zero, size: runtime.layoutSize)), RGBA(red: 0, green: 0, blue: 0, alpha: m.presentationDimAlpha)))
+            list.append(.fillRect(context.absoluteRect(CGRect(origin: .zero, size: runtime.layoutSize)), RGBA(red: 0, green: 0, blue: 0, alpha: kind == .alert && environment.colorScheme == .dark ? m.presentationDarkDimAlpha ?? m.presentationDimAlpha : m.presentationDimAlpha)))
         }
         let rect = context.absoluteRect(panel)
         if kind == .sheet && options.fullScreen {
@@ -476,7 +476,7 @@ package final class PresentationNode: ViewNode {
             // iOS: the large card's top corners only (it runs off the window), the medium card
             // in the glass fill with the grabber when asked for.
             if floatingDetentHeight != nil {
-                list.append(.fillRRect(rect, cornerRadius: m.sheetCornerRadius, m.presentationGlassFill))
+                list.append(.fillRRect(rect, cornerRadius: m.sheetCornerRadius, environment.colorScheme == .dark ? m.sheetDarkFill : m.presentationGlassFill))
                 if options.dragIndicator == .visible {
                     let grabber = CGRect(x: rect.midX - m.sheetGrabberSize.width / 2, y: rect.minY + m.sheetGrabberTop, width: m.sheetGrabberSize.width, height: m.sheetGrabberSize.height)
                     list.append(.fillRRect(grabber, cornerRadius: m.sheetGrabberSize.height / 2, black(m.sheetGrabberAlpha)))
@@ -497,12 +497,23 @@ package final class PresentationNode: ViewNode {
         if iOS && (kind == .alert || (kind == .dialog && m.dialogsArePopovers)) {
             // iOS: a glass card; the dialog with its arrow and a soft shadow around, no border.
             let dialog = kind == .dialog
-            let fill = dialog ? m.dialogGlassFill : (m.alertFill ?? m.presentationGlassFill)
+            let dark = environment.colorScheme == .dark
+            let fill = dark ? m.alertDarkFill : dialog ? m.dialogGlassFill : (m.alertFill ?? m.presentationGlassFill)
             let radius = dialog ? m.dialogCornerRadius : m.alertCornerRadius
             for (spread, alpha) in [(3.0, 0.03), (8.0, 0.02), (16.0, 0.012), (28.0, 0.008)] {
                 list.append(.fillRRect(rect.insetBy(dx: -spread, dy: -spread).offsetBy(dx: 0, dy: spread / 4), cornerRadius: radius + spread, black(alpha)))
             }
-            list.append(.fillRRect(rect, cornerRadius: radius, fill))
+            if dark {
+                // The glass's lit edge, fading inwards.
+                for (step, color) in m.alertDarkRim.enumerated() {
+                    let inset = CGFloat(step) / 3
+                    list.append(.fillRRect(rect.insetBy(dx: inset, dy: inset), cornerRadius: radius - inset, color))
+                }
+                list.append(.fillRRect(rect.insetBy(dx: 1, dy: 1), cornerRadius: radius - 1, m.alertDarkInnerRim))
+                list.append(.fillRRect(rect.insetBy(dx: 2, dy: 2), cornerRadius: radius - 2, fill))
+            } else {
+                list.append(.fillRRect(rect, cornerRadius: radius, fill))
+            }
             if let arrow {
                 let h = m.dialogArrowHeight, w = m.dialogArrowWidth / 2
                 let tip = CGPoint(x: context.origin.x + arrow.tip.x, y: context.origin.y + arrow.tip.y)
