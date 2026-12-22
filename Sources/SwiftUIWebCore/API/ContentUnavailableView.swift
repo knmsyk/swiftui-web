@@ -74,7 +74,8 @@ struct _UnavailableColumn<Label: View, Description: View, Actions: View>: View {
             }
             if hasActions {
                 // iOS sets the actions small (iOS 27 Simulator: a prominent button is a 28 pt capsule).
-                HStack { actions }.controlSize(platform.isIOS ? .small : .regular).padding(.top, PlatformMetrics.unavailableActionsGap)
+                HStack { actions }.controlSize(platform.isIOS ? .small : .regular)
+                    .padding(.top, Description.self == EmptyView.self ? PlatformMetrics.unavailableLabelActionsGap ?? PlatformMetrics.unavailableActionsGap : PlatformMetrics.unavailableActionsGap)
             }
         }
         .padding(.top, inListRow ? PlatformMetrics.unavailableListTopPadding ?? PlatformMetrics.unavailableTopPadding : PlatformMetrics.unavailableTopPadding)
