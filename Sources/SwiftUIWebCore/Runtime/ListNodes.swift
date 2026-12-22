@@ -279,15 +279,22 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
             case .header, .footer:
                 let pad = PlatformMetrics.listSectionHeaderPadding
                 let size = element.node.sizeThatFits(ProposedViewSize(width: contentWidth, height: nil))
-                element.contentFrame = CGRect(x: profile.margin, y: y + pad, width: contentWidth, height: size.height)
-                element.frame = CGRect(x: 0, y: y, width: width, height: size.height + 2 * pad)
+                // A header of up to one line keeps 6 above and below it (a 28 pt cell for a 16 pt line); a
+                // taller one keeps 4 above and below, its content centred (macOS 27: a title over a
+                // summary line sits 4 below the list's top and 4 above the separator).
+                var height = size.height + 2 * pad
+                if element.kind == .header {
+                    height = max(min(height, PlatformMetrics.listSectionHeaderMinimumHeight), size.height + 2 * PlatformMetrics.listSectionHeaderTallPadding)
+                }
+                element.contentFrame = CGRect(x: profile.margin, y: y + (height - size.height) / 2, width: contentWidth, height: size.height)
+                element.frame = CGRect(x: 0, y: y, width: width, height: height)
                 element.separator = profile.showsSeparators && index != last && !element.isHidden
                 // `listSectionSeparator(.hidden)` on the section hides its header's line (list/separators).
                 let (sectionVisibility, sectionEdges) = element.node.layoutValue(for: ListSectionSeparatorKey.self)
                 if element.kind == .header, sectionVisibility == .hidden, sectionEdges.contains(.top) { element.separator = false }
                 // The pinned first header's slot sits where the pinned title is drawn, so its
                 // probe reads the title's place (list/prominence).
-                if element.isHidden { element.contentFrame.origin.y = PlatformMetrics.listPinnedHeaderTextTop }
+                if element.isHidden { element.contentFrame.origin.y = (height - size.height) / 2 }
             case .row:
                 var insets = rowInsets(element.node)
                 insets.leading += outlineIndent(element, hasOutline: outline)

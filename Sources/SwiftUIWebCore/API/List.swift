@@ -579,8 +579,10 @@ struct _ListPinnedHeader: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.leading, profile.margin)
-                    .padding(.top, PlatformMetrics.listPinnedHeaderTextTop)
-                    .frame(maxWidth: .infinity, minHeight: PlatformMetrics.listPinnedHeaderHeight - PlatformMetrics.listPinnedHeaderLine, alignment: .top)
+                    // One line sits 6 down in the strip; a taller header keeps 4 above it, centred.
+                    .padding(.top, PlatformMetrics.listSectionHeaderTallPadding)
+                    .padding(.bottom, PlatformMetrics.listPinnedHeaderBottomPadding)
+                    .frame(maxWidth: .infinity, minHeight: PlatformMetrics.listPinnedHeaderHeight - PlatformMetrics.listPinnedHeaderLine, alignment: .center)
                     .fixedSize(horizontal: false, vertical: true)
                 Color.black.opacity(PlatformMetrics.listPinnedHeaderShadowAlpha).frame(height: PlatformMetrics.listPinnedHeaderLine)
                 Color.black.opacity(PlatformMetrics.listPinnedHeaderLineAlpha).frame(height: PlatformMetrics.listPinnedHeaderLine)

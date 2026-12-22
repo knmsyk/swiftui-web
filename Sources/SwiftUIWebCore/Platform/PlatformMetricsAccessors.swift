@@ -106,6 +106,9 @@ extension PlatformMetrics {
     package static var listSidebarBackground: Color { current.listSidebarBackground }
     package static var listSidebarForeground: Color { current.listSidebarForeground }
     package static var listSectionHeaderPadding: CGFloat { current.listSectionHeaderPadding }
+    package static var listSectionHeaderMinimumHeight: CGFloat { current.listSectionHeaderMinimumHeight }
+    package static var listSectionHeaderTallPadding: CGFloat { current.listSectionHeaderTallPadding }
+    package static var listPinnedHeaderBottomPadding: CGFloat { current.listPinnedHeaderBottomPadding }
     package static var listSectionSpacing: CGFloat { current.listSectionSpacing }
     package static var listSeparatorThickness: CGFloat { current.listSeparatorThickness }
     package static var listSeparatorAlpha: Double { current.listSeparatorAlpha }

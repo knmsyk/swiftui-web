@@ -148,6 +148,8 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var listSidebarBackground = Color(storage: .dynamic(light: RGBA(r: 240, g: 240, b: 240), dark: RGBA(r: 40, g: 40, b: 40)))
     package var listSidebarForeground = Color(storage: .dynamic(light: RGBA(r: 0, g: 0, b: 0, a: 0.7), dark: RGBA(r: 255, g: 255, b: 255, a: 0.7)))
     package var listSectionHeaderPadding: CGFloat = 6
+    package var listSectionHeaderMinimumHeight: CGFloat = 28          // a one-line header's cell (6 + 16 + 6)
+    package var listSectionHeaderTallPadding: CGFloat = 4              // above and below a taller header's content
     package var listSectionSpacing: CGFloat = 20
     package var listSidebarSectionSpacing: CGFloat = 10
     package var listSeparatorThickness: CGFloat = 1
@@ -156,6 +158,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var listSelectionCornerRadius: CGFloat = 7                 // approximate
     package var listSelectionAlpha = 35.0 / 255
     package var listPinnedHeaderHeight: CGFloat = 27
+    package var listPinnedHeaderBottomPadding: CGFloat = 2             // a tall pinned header's content to its shadow line (4 + content + 2)
     package var listPinnedHeaderTextTop: CGFloat = 6                    // list/prominence: the pinned title's line starts 6 down
     package var listAlternateRowFill: RGBA = RGBA(r: 244, g: 245, b: 245)   // list/alternating: every other row, no separators
     package var listOutlineIndent: CGFloat = 9                          // list/outline: rows move in for the chevron column
