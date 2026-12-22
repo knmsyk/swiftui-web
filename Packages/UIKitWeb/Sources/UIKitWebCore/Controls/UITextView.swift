@@ -719,10 +719,17 @@ open class UITextView: UIScrollView, HostTextInput, UITextInput, UITextPasteConf
         return layout.lines.count > 1 ? layout.lines.count : max(1, Int((layout.size.height / pitch).rounded()))
     }
 
+    /// The height of `lines` lines: unlike a UILabel, a text view gives every line its leading,
+    /// last line included (iOS 27.3: body 22.33 a line, 44.33 for two, 66.33 for three, against a
+    /// label's 20.33 for one; with the system font's zero leading the two agree).
+    private func linesHeight(_ lines: Int, scale: CGFloat) -> CGFloat {
+        ((layoutFont.lineHeight + layoutFont.leading) * CGFloat(lines)).roundedUp(to: scale)
+    }
+
     /// The text's height in a view `width` wide: the label height for the lines plus the insets.
     open func contentHeight(for width: CGFloat) -> CGFloat {
         let lines = lineCount(of: layout(width: containerWidth(for: width)))
-        return layoutFont.labelHeight(lines: lines, scale: UIScreen.main.scale) + textContainerInset.top + textContainerInset.bottom
+        return linesHeight(lines, scale: UIScreen.main.scale) + textContainerInset.top + textContainerInset.bottom
     }
 
     /// The used width plus the insets (not the padding) by the height for the lines at the
@@ -732,7 +739,7 @@ open class UITextView: UIScrollView, HostTextInput, UITextInput, UITextPasteConf
         let proposed = size.width > 0 && size.width < CGFloat.greatestFiniteMagnitude ? size.width : bounds.width
         let layout = layout(width: containerWidth(for: proposed))
         let used = (layout?.size.width ?? 0).roundedUp(to: scale)
-        let height = layoutFont.labelHeight(lines: lineCount(of: layout), scale: scale)
+        let height = linesHeight(lineCount(of: layout), scale: scale)
         return CGSize(width: used + textContainerInset.left + textContainerInset.right,
                       height: height + textContainerInset.top + textContainerInset.bottom)
     }
@@ -755,7 +762,7 @@ open class UITextView: UIScrollView, HostTextInput, UITextInput, UITextPasteConf
         let width = containerWidth(for: bounds.width)
         let lines = lineCount(of: layout(width: width))
         return CGRect(x: textContainerInset.left + padding, y: textContainerInset.top, width: width,
-                      height: layoutFont.labelHeight(lines: lines, scale: UIScreen.main.scale))
+                      height: linesHeight(lines, scale: UIScreen.main.scale))
     }
 
     /// The first baseline: the top inset plus the ascender, rounded up to the pixel (24.5 for
