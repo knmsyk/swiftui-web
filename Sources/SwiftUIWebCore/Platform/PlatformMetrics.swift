@@ -715,6 +715,8 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     /// + actions 153.5, all three 193.5).
     package var unavailableIconSize: CGFloat = 36
     package var unavailableIconGap: CGFloat = 24
+    package var unavailableTitleFont: Font = .title3
+    package var unavailableDescriptionFont: Font = .title3
     package var unavailableDescriptionGap: CGFloat = 6
     package var unavailableDescriptionBottom: CGFloat = 12
     package var unavailableDescriptionInset: CGFloat = 0     // iOS 27: the description's side insets

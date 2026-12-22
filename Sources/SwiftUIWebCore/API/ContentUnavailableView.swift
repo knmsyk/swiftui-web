@@ -67,7 +67,7 @@ struct _UnavailableColumn<Label: View, Description: View, Actions: View>: View {
             label.labelStyle(_UnavailableLabelStyle(showsIcon: showsIcon))
                 .frame(maxWidth: PlatformMetrics.unavailableTextMaxWidth)
             if Description.self != EmptyView.self {
-                description.font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                description.font(PlatformMetrics.unavailableDescriptionFont).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     .frame(maxWidth: PlatformMetrics.unavailableTextMaxWidth)
                     .padding(.horizontal, PlatformMetrics.unavailableDescriptionInset)
                     .padding(.top, PlatformMetrics.unavailableDescriptionGap).padding(.bottom, PlatformMetrics.unavailableDescriptionBottom)
@@ -97,7 +97,7 @@ struct _UnavailableLabelStyle: LabelStyle {
                     .foregroundStyle(PlatformMetrics.unavailableIconIsSecondary ? HierarchicalShapeStyle.secondary : HierarchicalShapeStyle.tertiary)
             }
             // iOS draws the title in the primary colour (ios/unavailable/basic); macOS dims it.
-            configuration.title.font(.title3).fontWeight(.bold)
+            configuration.title.font(PlatformMetrics.unavailableTitleFont).fontWeight(.bold)
                 .foregroundStyle(PlatformMetrics.unavailableTitleIsPrimary ? HierarchicalShapeStyle.primary : HierarchicalShapeStyle.secondary)
                 .multilineTextAlignment(.center)
         }

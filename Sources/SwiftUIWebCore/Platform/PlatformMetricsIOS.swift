@@ -212,19 +212,24 @@ extension PlatformMetricsTable {
         t.searchPresentedTopInset = 36                                 // iOS 27: the content 36 below the status band, no scope bar
         t.searchShowsScopeBar = false
         t.unavailableTitleIsPrimary = true                             // ios/unavailable/basic: a black title
-        // iOS 27 (ios/unavailable/wide, iPhone 17e): a larger symbol (the tray 56.33 x 40.33), the
-        // title 20 below it and the description 3 below the title.
-        t.unavailableIconSize = 40.33
-        t.unavailableIconGap = 20
+        // iOS 27.3 (iPhone 17e probe): the tray 67.33 x 49, the title (title2) 15 below it, the
+        // description (subheadline) 3 below the title, the actions 20 below the text, and the column
+        // centred with nothing more above than below it (iOS 27.0, the ios/unavailable goldens: a
+        // 40.33 tray, title3, 20 and 24 beneath the description).
+        t.unavailableIconSize = 49
+        t.unavailableIconGap = 15
+        t.unavailableTitleFont = .title2
+        t.unavailableDescriptionFont = .subheadline
         t.unavailableDescriptionGap = 3
-        t.unavailableDescriptionBottom = 24                            // the column sits 6 higher than with 12
+        t.unavailableDescriptionBottom = 0
+        t.unavailableActionsGap = 20
+        t.unavailableBottomPadding = 20
         // In a list row (ios/unavailable/in-list, basic `inList`): 16⅙ above, 16⅙ below actions,
         // 19⅙ below a title alone.
         t.unavailableListTopPadding = 97.0 / 6
         t.unavailableListActionsBottomPadding = 97.0 / 6
         t.unavailableListBottomPadding = 115.0 / 6
         t.unavailableIconIsSecondary = true
-        t.unavailableLabelOnlyBottomPadding = 23                       // a label alone: 3 more than with actions, as in a list row (fitted on one app screen)
         t.unavailableTextMaxWidth = nil
         t.unavailableLabelActionsGap = nil
         t.unavailableDescriptionInset = 32                             // the description wraps 32 in from each side (289 of 390)
