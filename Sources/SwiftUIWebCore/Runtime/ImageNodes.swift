@@ -163,11 +163,12 @@ package final class ImageNode: LeafNode<Image>, _FrameSubscriber, _ImageNodeMark
         let size = computeSizeThatFits(proposal)
         guard let symbolSize, symbolSize.height > 0 else { return ViewDimensions(size: size) }
         let baseline = size.height - symbolSize.descent * (size.height / symbolSize.height)
-        // Labels centre a symbol half a cap height above its baseline, the cap height taken to
-        // the half point (4.5 above at 13 pt, 7.75 at 22 pt: symbol/basic `labelIcon`).
+        // Labels centre a symbol half a cap height above its baseline, the cap height taken down
+        // to the half point (4.5 above at 13 pt, 7.75 at 22 pt: symbol/basic `labelIcon`; 3.75 at
+        // 11 pt, macOS 27 list rows).
         let font = environment._resolvedFont
         let measured = environment.platformProfile.systemFontMetrics(for: font).capHeight
-        let capHeight = ((measured > 0 ? measured : font.size * 0.7046) * 2).rounded() / 2
+        let capHeight = ((measured > 0 ? measured : font.size * 0.7046) * 2).rounded(.down) / 2
         return ViewDimensions(size: size, explicit: [
             VerticalAlignment.firstTextBaseline.key: baseline,
             VerticalAlignment.lastTextBaseline.key: baseline,
