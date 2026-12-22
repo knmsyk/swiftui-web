@@ -1,6 +1,7 @@
 // Painting an SF Symbol stand-in glyph (`SystemSymbolGlyphs`) into a rectangle, shared by the
 // image node and text with inline images (`Text(Image(systemName:))`).
 
+@MainActor
 package enum _SymbolPainter {
     /// Draws `symbol` fitted into `bounds` (absolute coordinates) in `color`, stroked at a width
     /// that follows the font weight.
@@ -8,6 +9,9 @@ package enum _SymbolPainter {
     /// outline's `unitsPerEm`); others are fitted to the frame.
     package static func paint(_ symbol: (glyph: SymbolGlyph, outline: SymbolGlyphOutline), in bounds: CGRect, weight: Int, color: RGBA, gradient: DisplayGradient? = nil, emSize: CGFloat? = nil, into list: inout DisplayList) {
         guard bounds.width > 0, bounds.height > 0 else { return }
+        var symbol = symbol
+        // A host's glyph font has the symbol drawn for each weight (a semibold arrow is a thicker drawing).
+        if symbol.glyph.mode == 3, let weighted = SystemSymbolGlyphs.suppliedAtWeight?(symbol.glyph.icon, weight) { symbol.outline = weighted }
         let (x0, y0, x1, y1) = symbol.outline.bounds
         let outlineWidth = CGFloat(x1 - x0), outlineHeight = CGFloat(y1 - y0)
         guard outlineWidth > 0, outlineHeight > 0 else { return }

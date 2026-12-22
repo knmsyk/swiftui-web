@@ -21,9 +21,15 @@ package enum SystemSymbolMetrics {
 
     private static let semiboldIndex = 8, boldIndex = 9, smallIndex = 10, largeIndex = 11, bodyIndex = 3
 
+    /// A symbol's small and large drawings against its medium one: the median over SF Pro's own
+    /// symbols, alike in width and height at every weight. The 13 pt frames, measured to the half
+    /// point, put a large circle at 1.33.
+    private static let smallRatio: CGFloat = 0.791, largeRatio: CGFloat = 1.277
+
     /// The size of `name` at `pointSize`, `weight` and `scale`, or nil when the symbol was not
     /// measured. Exact at the measured variants; other sizes scale the nearest measured size at
-    /// or below linearly, other weights and scales apply the 13 pt ratios, all to the half point.
+    /// or below linearly, other weights apply the 13 pt ratios and other scales their drawings'
+    /// (`smallRatio`, `largeRatio`), all to the half point.
     package static func size(named name: String, pointSize: CGFloat, weight: Font.Weight, scale: Image.Scale, legacy: Bool = false, extended: [String: [Double]] = [:]) -> Size? {
         guard let values = SystemSymbolMetricsTable.values(named: name, legacy: legacy, extended: extended), values.count >= 36 else { return nil }
         return size(values: values, pointSize: pointSize, weight: weight, scale: scale)
@@ -66,7 +72,12 @@ package enum SystemSymbolMetrics {
                 height *= (1 + semibold.height / body.height) / 2
             }
         }
-        if let scaleIndex { apply(entry(scaleIndex)) }
+        if let scaleIndex {
+            let ratio = scaleIndex == smallIndex ? smallRatio : largeRatio
+            width *= ratio
+            height *= ratio
+            descent += (entry(scaleIndex).descent - body.descent) * factor
+        }
         func half(_ v: CGFloat) -> CGFloat { (v * 2).rounded() / 2 }
         return Size(width: half(width), height: half(height), descent: half(descent))
     }
