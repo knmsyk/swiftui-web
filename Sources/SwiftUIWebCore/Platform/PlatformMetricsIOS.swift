@@ -254,7 +254,7 @@ extension PlatformMetricsTable {
         t.tabBarRimHighlight = 0.9
         t.navigationBarImageScale = .large
         t.navigationBarViewPadding = 6
-        t.listGroupedContentInset = 16                                 // iOS 27 (ios/list goldens on the 17e): a row's content 16 in from its card
+        t.listGroupedContentInset = 20                                 // iOS 27.3 (iPhone 17e probe): a row's content 20 in from its card, in a navigation stack or not (iOS 27.0, the ios/list goldens: 16)
         t.listEmptyFooterHeight = 32.0 / 3                             // iOS 27 (17e capture): an empty footer stack, 45.67 to the next card
         t.listEmptyHeaderHeight = 8                                    // iOS 27 (17e capture): a first header of an empty stack, its card 28 below the title area
         // iOS 27 (17e, iPad A16): symbols 53 to 57 apart, 30 between their frames and 11.5 from the
