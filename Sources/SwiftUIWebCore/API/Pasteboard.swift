@@ -56,10 +56,16 @@ extension View {
 }
 
 /// A button that pastes the pasteboard's values of a type; disabled while there are none.
+///
+/// iOS draws the system paste control: a tinted button with a white label, the whole control at
+/// a quarter of its opacity while there is nothing to paste (iOS 27 Simulator: an icon-only small
+/// capsule 41 × 34 pt reads its tint at 25 % over white with the glyph near white).
 public struct PasteButton<T: Transferable>: View {
     package let onPaste: ([T]) -> Void
     @Environment(\._pasteboardGeneration) private var generation
     @Environment(\._pasteboardProbe) private var probe
+    @Environment(\.platformProfile) private var profile
+    @Environment(\._tint) private var tint
 
     public init(payloadType: T.Type = T.self, onPaste: @escaping ([T]) -> Void) {
         self.onPaste = onPaste
@@ -67,13 +73,29 @@ public struct PasteButton<T: Transferable>: View {
 
     public var body: some View {
         let available = probe.items().compactMap { $0.load(as: T.self) }
-        Button {
-            onPaste(available)
-        } label: {
-            Label("Paste", systemImage: "doc.on.clipboard")
+        if profile.isIOS {
+            Button {
+                onPaste(available)
+            } label: {
+                Label("Paste", systemImage: "doc.on.clipboard")
+                    .foregroundStyle(Color.white)
+                    .padding(.horizontal, 11)
+                    .frame(minHeight: 34)
+                    .background(Capsule().fill(tint ?? Color.accentColor))
+            }
+            .buttonStyle(.plain)
+            .opacity(available.isEmpty ? 0.25 : 1)
+            .allowsHitTesting(!available.isEmpty)
+            .id(generation)
+        } else {
+            Button {
+                onPaste(available)
+            } label: {
+                Label("Paste", systemImage: "doc.on.clipboard")
+            }
+            .disabled(available.isEmpty)
+            .id(generation)
         }
-        .disabled(available.isEmpty)
-        .id(generation)
     }
 }
 
