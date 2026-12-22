@@ -45,6 +45,9 @@ public struct TextLayoutOptions: Hashable, Sendable {
     /// Whether Japanese text wrapping to two lines evens them out at a word when the second is
     /// under half the first (centered text on Apple platforms; leading text keeps its wrap).
     public var balancesJapaneseTwoLines = false
+    /// Whether a Japanese paragraph's last line starts at a word rather than inside one (iOS;
+    /// on macOS only centred text does, leading text keeps the character wrap).
+    public var startsJapaneseLastLineAtWord = true
     /// Added to the font's line pitch between consecutive lines (an iOS list footer sets its
     /// footnote 2 pt tighter than the style's own pitch).
     public var linePitchAdjustment: CGFloat = 0

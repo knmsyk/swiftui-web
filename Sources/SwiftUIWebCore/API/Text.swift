@@ -491,6 +491,7 @@ extension EnvironmentValues {
         // iOS evens a centred two-line paragraph; macOS keeps the plain wrap (macOS 27: a centred
         // label wraps to a full first line and a short second one).
         options.balancesJapaneseTwoLines = options.japaneseWordBreaks && multilineTextAlignment == .center && platformProfile.isIOS
+        options.startsJapaneseLastLineAtWord = platformProfile.isIOS || multilineTextAlignment == .center
         options.linePitchAdjustment = _linePitchAdjustment
         return options
     }

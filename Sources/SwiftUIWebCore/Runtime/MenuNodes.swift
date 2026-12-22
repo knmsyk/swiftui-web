@@ -29,6 +29,10 @@ package final class MenuButtonNode: LayoutNode<_MenuHost>, _Interactive {
     /// macOS: a menu in the window's toolbar is an item like a button there, its label in the
     /// bar's 36 pt capsule platter (`_ToolbarButtonStyle`, `_ToolbarPlatter`) with no indicator.
     private var inToolbar: Bool { !plainLabel && environment._automaticLabelContext == .toolbar }
+    /// macOS: a `.borderlessButton` menu is its label in the tint with a small chevron after it,
+    /// no box (macOS 27: the label at the menu's leading edge, the chevron 4.5 pt after the text).
+    private var borderless: Bool { !plainLabel && !inToolbar && !view.bordered }
+    private var borderlessTint: Color { environment._tint ?? Color.accentColor }
 
     private func labelEnvironment() -> EnvironmentValues {
         var environment = environment
@@ -42,7 +46,12 @@ package final class MenuButtonNode: LayoutNode<_MenuHost>, _Interactive {
             return environment
         }
         if !inToolbar { environment.font = .system(size: PlatformMetrics.buttonLabelSize) }
-        if !enabled { environment.foregroundColor = Color.black.opacity(PlatformMetrics.popUpDisabledTextAlpha) }
+        if !enabled {
+            environment.foregroundColor = Color.black.opacity(PlatformMetrics.popUpDisabledTextAlpha)
+        } else if !plainLabel && !inToolbar && !view.bordered {
+            environment.foregroundColor = environment._tint ?? Color.accentColor
+            environment._labelIconToTitleSpacing = PlatformMetrics.borderlessMenuIconSpacing
+        }
         return environment
     }
 
@@ -69,6 +78,11 @@ package final class MenuButtonNode: LayoutNode<_MenuHost>, _Interactive {
         if inToolbar {
             let size = CGSize(width: max(36, labelSize.width + 16), height: 36)
             return Plan(size: size, label: CGRect(x: (size.width - labelSize.width) / 2, y: (36 - labelSize.height) / 2, width: labelSize.width, height: labelSize.height), dividerX: nil)
+        }
+        if borderless {
+            let trailing = view.indicator ? PlatformMetrics.borderlessMenuChevronGap + PlatformMetrics.popUpChevronWidth : 0
+            let size = CGSize(width: labelSize.width + trailing, height: labelSize.height)
+            return Plan(size: size, label: CGRect(origin: .zero, size: labelSize), dividerX: nil)
         }
         let trailing: CGFloat
         var dividerX: CGFloat?
@@ -130,6 +144,20 @@ package final class MenuButtonNode: LayoutNode<_MenuHost>, _Interactive {
             ring.addRoundedRect(in: bounds.insetBy(dx: 0.25, dy: 0.25), cornerSize: CGSize(width: radius - 0.25, height: radius - 0.25))
             list.append(.strokePath(ring, style: StrokeStyle(lineWidth: 0.5), black(0.21)))
             if let target { target.paint(into: &list, context: context.child(at: target.presentedFrame)) }
+            return
+        }
+        if borderless {
+            if let target { target.paint(into: &list, context: context.child(at: target.presentedFrame)) }
+            if view.indicator {
+                let ink: RGBA = enabled ? borderlessTint.resolve(in: environment) : black(PlatformMetrics.popUpDisabledTextAlpha)
+                let halfWidth = PlatformMetrics.popUpChevronWidth / 2, rise = PlatformMetrics.borderlessMenuChevronHalfHeight
+                let centerX = bounds.maxX - halfWidth, midY = bounds.minY + labelFrame.midY
+                var chevron = Path()
+                chevron.move(to: CGPoint(x: centerX - halfWidth, y: midY - rise))
+                chevron.addLine(to: CGPoint(x: centerX, y: midY + rise))
+                chevron.addLine(to: CGPoint(x: centerX + halfWidth, y: midY - rise))
+                list.append(.strokePath(chevron, style: StrokeStyle(lineWidth: PlatformMetrics.popUpChevronStroke, lineCap: .round, lineJoin: .round), ink))
+            }
             return
         }
         if view.bordered {

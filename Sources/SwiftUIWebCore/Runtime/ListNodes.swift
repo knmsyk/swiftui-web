@@ -534,9 +534,10 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                 if focusedSelection {
                     list.append(.fillRRect(cell, cornerRadius: PlatformMetrics.listFocusedSelectionCornerRadius, PlatformMetrics.listFocusedSelectionFill))
                 } else {
-                    // An inactive Mac window shows its selection fainter (macOS 27: a sidebar's selected row
-                    // 231 over the 242 ground).
-                    let alpha = environment.appearsActive ? PlatformMetrics.listSelectionAlpha : PlatformMetrics.listInactiveSelectionAlpha
+                    // An inactive Mac window shows a sidebar's selection fainter (macOS 27: its selected row
+                    // 231 over the 242 ground); a content list keeps the unemphasised 220 over white.
+                    let faint = !environment.appearsActive && profile.name == "sidebar"
+                    let alpha = faint ? PlatformMetrics.listInactiveSelectionAlpha : PlatformMetrics.listSelectionAlpha
                     list.append(.fillRRect(cell, cornerRadius: PlatformMetrics.listSelectionCornerRadius, PlatformMetrics.listSelectionFill ?? environment._ink(alpha)))
                 }
                 if card != nil { list.append(.restore) }

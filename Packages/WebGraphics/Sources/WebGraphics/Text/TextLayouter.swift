@@ -353,7 +353,8 @@ public struct TextLayouter {
         }
         // Japanese text wraps by character, but when the last line would start inside a word,
         // that last break moves back to the word's start (measured iOS 27: ContentUnavailableView
-        // descriptions end on whole words while earlier lines break mid-word).
+        // descriptions end on whole words while earlier lines break mid-word). macOS leading text
+        // keeps the character wrap (macOS 27: a list item may end …しま | した).
         // Title text styles do not split a Japanese word between lines at all (iOS 17+: "UIKit
         // prevents such splitting for title text styles"). Its words are finer than phrases: a
         // katakana run is a word of its own, so a line may end between a kanji compound and the
@@ -374,7 +375,7 @@ public struct TextLayouter {
         } else {
             pieces = breakPieces { _ in true }
         }
-        if let wordStarts, maxWidth != nil, pieces.count >= 2, let last = pieces.last, !last.truncated,
+        if let wordStarts, options.startsJapaneseLastLineAtWord, maxWidth != nil, pieces.count >= 2, let last = pieces.last, !last.truncated,
            last.lo < chars.count, !wordStarts.contains(last.lo), chars[last.lo - 1] != "\n", !isSpace(chars[last.lo - 1]) {
             let previousStart = pieces[pieces.count - 2].lo
             let snapped = breakPieces { $0 <= previousStart || wordStarts.contains($0) }
@@ -434,7 +435,7 @@ public struct TextLayouter {
                                 let breaksAtWord = wordStarts.contains(second.lo) && !(afterOneKanji && isHiragana(chars[second.lo]))
                                 let secondIsOneJapaneseWord = (secondIsKanji || !breaksAtWord)
                                     && !(second.lo + 1 ..< ink2).contains { wordStarts.contains($0) && breakable($0) }
-                                if secondIsOneJapaneseWord, let split = wordStarts.filter({ $0 > first.lo && $0 < ink1 && breakable($0) }).max() {
+                                if options.startsJapaneseLastLineAtWord, secondIsOneJapaneseWord, let split = wordStarts.filter({ $0 > first.lo && $0 < ink1 && breakable($0) }).max() {
                                     let newWidth1 = raw(first.lo, inkEnd(first.lo, split)), newWidth2 = raw(split, ink2)
                                     if half(newWidth2) <= maxWidth, abs(newWidth1 - newWidth2) < abs(width1 - width2) {
                                         pieces[start] = plainPiece(first.lo, split, limit: maxWidth)

@@ -289,6 +289,7 @@ struct _PlatformButtonBody: View {
     @Environment(\.isEnabled) private var isEnabled
 
     @Environment(\._iOSBarItem) private var iOSBarItem
+    @Environment(\._foregroundIsExplicit) private var foregroundIsExplicit
 
     var body: some View {
         if profile.isIOS, iOSBarItem, kind == .bordered || kind == .prominent {
@@ -307,9 +308,15 @@ struct _PlatformButtonBody: View {
             case .automatic, .bordered: _MacBorderedButtonBody(configuration: configuration)
             case .prominent: _MacProminentButtonBody(configuration: configuration)
             case .borderless:
-                configuration.label
-                    .foregroundStyle((_macButtonLabel(configuration.role, enabled: isEnabled, metrics: profile.metrics) ?? Color.accentColor)
-                        .opacity(configuration.isPressed ? 0.6 : 1))
+                // A foreground style set on the button or above it wins over the accent colour
+                // (`.buttonStyle(.borderless).foregroundStyle(.secondary)` draws grey); a disabled one still dims.
+                if foregroundIsExplicit && isEnabled {
+                    configuration.label.opacity(configuration.isPressed ? 0.6 : 1)
+                } else {
+                    configuration.label
+                        .foregroundStyle((_macButtonLabel(configuration.role, enabled: isEnabled, metrics: profile.metrics) ?? Color.accentColor)
+                            .opacity(configuration.isPressed ? 0.6 : 1))
+                }
             }
         }
     }

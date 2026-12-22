@@ -184,6 +184,9 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var popUpHeight: CGFloat = 24
     package var popUpBaseline: CGFloat = 16.75                          // the pop-up's first text baseline (a LabeledContent row puts it 2.75 above an 18.5 label line, label/corners)
     package var popUpTextInset: CGFloat = 12
+    package var borderlessMenuIconSpacing: CGFloat = 4                 // a borderless menu's label icon to its title (approximate)
+    package var borderlessMenuChevronGap: CGFloat = 4.5               // its text to the chevron
+    package var borderlessMenuChevronHalfHeight: CGFloat = 1.75
     package var popUpTextLeading: CGFloat? = nil                    // where the value starts when not at the inset (the width keeps the inset)
     package var popUpChevronGap: CGFloat = 18                           // widest option to chevron
     package var popUpChevronWidth: CGFloat = 7
