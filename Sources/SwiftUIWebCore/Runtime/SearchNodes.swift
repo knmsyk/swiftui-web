@@ -478,12 +478,12 @@ struct _IOSSearchBarView: View {
 
 /// The search field in a navigation bar's drawer (iOS 27, iPhone 17e captures of a sheet's
 /// `navigationBarDrawer(displayMode: .always)`: a 44.33 pt field right under the bar, 16 from the
-/// screen's sides, a list's first section 45.67 under the field).
+/// screen's sides, a list's first section 45 under the field).
 enum _IOSSearchDrawer {
     static let fieldTop: CGFloat = 0
     static let fieldHeight: CGFloat = 133.0 / 3
     static let sideInset: CGFloat = 16
-    static let bottomGap: CGFloat = 31.0 / 3
+    static let bottomGap: CGFloat = 10
     static var bandHeight: CGFloat { fieldTop + fieldHeight + bottomGap }
 }
 
