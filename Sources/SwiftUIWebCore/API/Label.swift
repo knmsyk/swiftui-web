@@ -228,7 +228,9 @@ package struct _TitleAndIconLabel: View {
             let body = Font.body.resolve(profile: profile, dynamicTypeSize: dynamicTypeSize).size
             let factor = body > 0 ? size / body : 1
             HStack(alignment: ._iconCenter, spacing: iconSpacing ?? iconLayout.spacing * factor) {
-                icon.frame(width: reservedIconWidth ?? iconLayout.iconWidth * factor)
+                // iOS 27 (17e): the icon's slot narrows with the font once more (a semibold subheadline
+                // label's icon centred 8.5 pt in, its title 34 pt in); the Mac keeps the scaled slot.
+                icon.frame(width: reservedIconWidth ?? iconLayout.iconWidth * factor * (profile.isIOS ? factor : 1))
                 _IconAlignedTitle(content: configuration.title)
             }
         } else if let iconLayout {
