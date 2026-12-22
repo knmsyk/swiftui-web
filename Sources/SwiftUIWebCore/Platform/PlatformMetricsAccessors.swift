@@ -116,6 +116,7 @@ extension PlatformMetrics {
     package static var listSelectionInset: CGFloat { current.listSelectionInset }
     package static var listSelectionCornerRadius: CGFloat { current.listSelectionCornerRadius }
     package static var listSelectionAlpha: Double { current.listSelectionAlpha }
+    package static var listInactiveSelectionAlpha: Double { current.listInactiveSelectionAlpha }
     package static var listPinnedHeaderHeight: CGFloat { current.listPinnedHeaderHeight }
     package static var listPinnedHeaderTextTop: CGFloat { current.listPinnedHeaderTextTop }
     package static var listAlternateRowFill: RGBA { current.listAlternateRowFill }

@@ -158,6 +158,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var listSelectionInset: CGFloat = 10
     package var listSelectionCornerRadius: CGFloat = 7                 // approximate
     package var listSelectionAlpha = 35.0 / 255
+    package var listInactiveSelectionAlpha = 12.0 / 255
     package var listPinnedHeaderHeight: CGFloat = 27
     package var listPinnedHeaderBottomPadding: CGFloat = 2             // a tall pinned header's content to its shadow line (4 + content + 2)
     package var listPinnedHeaderTextTop: CGFloat = 6                    // list/prominence: the pinned title's line starts 6 down

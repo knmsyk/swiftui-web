@@ -534,7 +534,10 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                 if focusedSelection {
                     list.append(.fillRRect(cell, cornerRadius: PlatformMetrics.listFocusedSelectionCornerRadius, PlatformMetrics.listFocusedSelectionFill))
                 } else {
-                    list.append(.fillRRect(cell, cornerRadius: PlatformMetrics.listSelectionCornerRadius, PlatformMetrics.listSelectionFill ?? environment._ink(PlatformMetrics.listSelectionAlpha)))
+                    // An inactive Mac window shows its selection fainter (macOS 27: a sidebar's selected row
+                    // 231 over the 242 ground).
+                    let alpha = environment.appearsActive ? PlatformMetrics.listSelectionAlpha : PlatformMetrics.listInactiveSelectionAlpha
+                    list.append(.fillRRect(cell, cornerRadius: PlatformMetrics.listSelectionCornerRadius, PlatformMetrics.listSelectionFill ?? environment._ink(alpha)))
                 }
                 if card != nil { list.append(.restore) }
             }
