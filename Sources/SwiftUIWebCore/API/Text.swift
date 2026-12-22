@@ -488,7 +488,9 @@ extension EnvironmentValues {
         // start inside a word starts at the word instead (一覧に表示 | されます), elsewhere a last
         // line of one character takes one more (まだありま | せん。).
         options.japaneseWordBreaks = locale.identifier.hasPrefix("ja")
-        options.balancesJapaneseTwoLines = options.japaneseWordBreaks && multilineTextAlignment == .center
+        // iOS evens a centred two-line paragraph; macOS keeps the plain wrap (macOS 27: a centred
+        // label wraps to a full first line and a short second one).
+        options.balancesJapaneseTwoLines = options.japaneseWordBreaks && multilineTextAlignment == .center && platformProfile.isIOS
         options.linePitchAdjustment = _linePitchAdjustment
         return options
     }
