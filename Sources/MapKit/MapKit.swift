@@ -556,10 +556,14 @@ public struct Map<Content: MapContent>: View {
         var items: [_MapItem] = []
         content._collect(into: &items)
         let region = binding?.wrappedValue.region ?? regionBinding?.wrappedValue ?? self.region ?? Self.automaticRegion(for: items)
+        // The map paints on under the bars around it (iOS 27 Simulator capture: under the
+        // navigation bar and the search field), its region centred in the safe area.
         return GeometryReader { geometry in
-            _MapTiles(region: region, size: geometry.size, items: items)
+            let insets = geometry._safeAreaExtension
+            _MapTiles(region: region, size: geometry.size, items: items, insets: insets)
+                .clipped()
+                .offset(x: -insets.leading, y: -insets.top)
         }
-        .clipped()
     }
 
     /// A region fitting the items (a 2 km region around a single one; a world view with none).
@@ -620,7 +624,12 @@ package struct _MapTiles: View {
     package let region: MKCoordinateRegion
     package let size: CGSize
     package let items: [_MapItem]
-    package init(region: MKCoordinateRegion, size: CGSize, items: [_MapItem]) { self.region = region; self.size = size; self.items = items }
+    @Environment(\.colorScheme) private var colorScheme
+    /// How far the map paints beyond `size` on each side.
+    package let insets: EdgeInsets
+    package init(region: MKCoordinateRegion, size: CGSize, items: [_MapItem], insets: EdgeInsets = EdgeInsets()) {
+        self.region = region; self.size = size; self.items = items; self.insets = insets
+    }
 
     static let tileSize: CGFloat = 256
     static let tileURL = "https://tile.openstreetmap.org"
@@ -649,14 +658,16 @@ package struct _MapTiles: View {
         let level = Int(z.rounded(.down))
         let tileScale = _pow2(z - Double(level))   // tiles of the integer level scaled up to the fractional zoom
         let center = Self.worldPoint(region.center, zoom: z)
-        let origin = CGPoint(x: center.x - Double(size.width) / 2, y: center.y - Double(size.height) / 2)
+        let full = CGSize(width: size.width + insets.leading + insets.trailing, height: size.height + insets.top + insets.bottom)
+        let origin = CGPoint(x: center.x - Double(size.width) / 2 - Double(insets.leading), y: center.y - Double(size.height) / 2 - Double(insets.top))
         let scaledTile = Double(Self.tileSize) * tileScale
         let count = Int(_pow2(Double(level)))
-        let firstX = Int((origin.x / scaledTile).rounded(.down)), lastX = Int(((origin.x + Double(size.width)) / scaledTile).rounded(.down))
-        let firstY = Int((origin.y / scaledTile).rounded(.down)), lastY = Int(((origin.y + Double(size.height)) / scaledTile).rounded(.down))
+        let firstX = Int((origin.x / scaledTile).rounded(.down)), lastX = Int(((origin.x + Double(full.width)) / scaledTile).rounded(.down))
+        let firstY = Int((origin.y / scaledTile).rounded(.down)), lastY = Int(((origin.y + Double(full.height)) / scaledTile).rounded(.down))
         // Every child is positioned, so the stack stays the view's size whatever the tiles cover.
         ZStack {
-            Color(red: 0.93, green: 0.93, blue: 0.91)
+            // The ground until the tiles are in; the dark one is Apple's dark sea (iOS 27 Simulator capture).
+            colorScheme == .dark ? Color(red: 36 / 255, green: 53 / 255, blue: 118 / 255) : Color(red: 0.93, green: 0.93, blue: 0.91)
             ForEach(firstY...max(firstY, lastY), id: \.self) { ty in
                 ForEach(firstX...max(firstX, lastX), id: \.self) { tx in
                     if ty >= 0 && ty < count {
@@ -673,7 +684,7 @@ package struct _MapTiles: View {
                     .position(x: point.x - origin.x, y: point.y - origin.y)
             }
         }
-        .frame(width: size.width, height: size.height)
+        .frame(width: full.width, height: full.height)
     }
 }
 

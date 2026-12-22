@@ -385,7 +385,7 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
 
     /// The ground of the column beside the sidebar: the last opaque fill among the commands from
     /// `start` on that covers nearly all of `area` (a list's or a page's background).
-    private static func ground(of area: CGRect, in list: DisplayList, from start: Int) -> RGBA? {
+    fileprivate static func ground(of area: CGRect, in list: DisplayList, from start: Int) -> RGBA? {
         for command in list.commands[start...].reversed() {
             let fill: (rect: CGRect, color: RGBA)
             switch command {
@@ -425,8 +425,12 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
             if environment.platformProfile.isIOS, !isCompact, !dark { panelCommand = list.commands.count }
             list.append(.fillRRect(context.absoluteRect(panel), cornerRadius: PlatformMetrics.sidebarCornerRadius, fill))
             if PlatformMetrics.sidebarDividerThickness > 0 {
-                let line = CGRect(x: panel.maxX, y: panel.minY, width: PlatformMetrics.sidebarDividerThickness, height: panel.height)
-                list.append(.fillRect(context.absoluteRect(line), dark ? PlatformMetrics.sidebarDividerColorDark : PlatformMetrics.sidebarDividerColor))
+                // An inactive window's line is the column's last half point, a tenth of ink over its
+                // grey (macOS 27.3 captures: 218 over 242, dark 63 over 37), as under the toolbar.
+                let line = CGRect(x: panel.maxX - (inactive ? PlatformMetrics.sidebarDividerThickness : 0), y: panel.minY,
+                                  width: PlatformMetrics.sidebarDividerThickness, height: panel.height)
+                list.append(.fillRect(context.absoluteRect(line), inactive ? environment._ink(PlatformMetrics.columnEdgeAlpha)
+                    : dark ? PlatformMetrics.sidebarDividerColorDark : PlatformMetrics.sidebarDividerColor))
             }
             for node in sidebar.layoutChildren { node.paint(into: &list, context: context.child(at: node.presentedFrame)) }
         }
@@ -445,6 +449,28 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
             list.commands[panelCommand] = .fillRRect(context.absoluteRect(panel), cornerRadius: PlatformMetrics.sidebarCornerRadius,
                                                      Self.sidebarGlass(over: ground, accent: Color.accentColor.resolve(in: environment)))
         }
+    }
+}
+
+/// The ground of an iPad's inspector column: the sidebar's glass over the page before it, with no
+/// line between them (iPadOS 27 captures: the inspector and the sidebar share one shade).
+package struct _InspectorGlass: View {
+    package typealias Body = Never
+    package static func _makeNode(_ context: _NodeContext<_InspectorGlass>) -> TypedNode<_InspectorGlass> { InspectorGlassNode(context) }
+}
+
+@MainActor
+package final class InspectorGlassNode: LeafNode<_InspectorGlass> {
+    override package func computeSizeThatFits(_ proposal: ProposedViewSize) -> CGSize {
+        CGSize(width: proposal.width ?? 0, height: proposal.height ?? 0)
+    }
+
+    override package func paintSelf(into list: inout DisplayList, context: PaintContext) {
+        let bounds = absoluteBounds(context)
+        let page = CGRect(x: 0, y: bounds.minY, width: bounds.minX, height: bounds.height)
+        let ground = NavigationSplitViewNode.ground(of: page, in: list, from: 0) ?? environment._controlBackground
+        list.append(.fillRect(bounds, environment._isDark ? PlatformMetrics.sidebarPanelColorDark
+            : NavigationSplitViewNode.sidebarGlass(over: ground, accent: Color.accentColor.resolve(in: environment))))
     }
 }
 

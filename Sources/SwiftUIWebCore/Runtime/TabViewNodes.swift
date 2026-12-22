@@ -139,8 +139,9 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
             let text: AnyView
             if bottomBar {
                 // The selected tab takes `tint(_:)` when set, as UIKit's tab bar takes tintColor.
-                let tint: Color = selected ? (environment._tint ?? .accentColor) : .primary
-                text = AnyView(Text(result[index].title).font(.system(size: PlatformMetrics.tabLabelSize, weight: .medium)).foregroundStyle(tint))
+                let tint: Color = selected ? (environment._tint ?? .accentColor) : .primary.opacity(PlatformMetrics.tabUnselectedAlpha)
+                // iOS 27: medium labels, the selected one semibold (ios/tabs/four).
+                text = AnyView(Text(result[index].title).font(.system(size: PlatformMetrics.tabLabelSize, weight: selected ? .semibold : .medium)).foregroundStyle(tint))
                 // iOS tab bars draw the filled variant of each symbol (a house is `house.fill`).
                 let icon = AnyView(Image(systemName: result[index].symbol ?? "").font(.system(size: PlatformMetrics.tabIconSize)).symbolVariant(.fill).foregroundStyle(tint))
                 if index < icons.count {
@@ -297,7 +298,7 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
         }
     }
 
-    /// iOS: the symbol centred 21.5 below the pill's top and the label on its baseline 44 below it, both
+    /// iOS: the symbol centred `tabIconCenter` below the pill's top and the label on its baseline `tabLabelBaseline` below it, both
     /// centred in the slot; the content fills the area above the bar's region.
     private func layoutBottomBar() {
         let plan = planBottomBar(size: frame.size)
@@ -430,7 +431,8 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
 
     /// One glass shape of the bar: the capsule or a set-apart tab's circle.
     private func paintGlass(_ shape: CGRect, into list: inout DisplayList, context: PaintContext) {
-        let barRect = context.absoluteRect(shape)
+        // Off the pixel grid: the capsule's edges fall on half points (iOS 27 at 3x).
+        let barRect = shape.offsetBy(dx: context.origin.x, dy: context.origin.y)
         let radius = shape.height / 2
         // The shadow: a few rings below the capsule, fading out over 20 pt (approximate: the real
         // one is blurred; iOS 27 is fainter, ios/tabs/four: one to three levels under white).
@@ -451,10 +453,18 @@ package final class TabViewNode: LayoutNode<_TabViewPrimitive>, _Interactive, _K
         // sides; drawn evenly).
         if background.visibility != .hidden, PlatformMetrics.tabBarRimAlpha > 0 {
             let rim = barRect.insetBy(dx: 0.25, dy: 0.25)
-            let edge = black(PlatformMetrics.tabBarRimAlpha), side = black(max(PlatformMetrics.tabBarRimAlpha, PlatformMetrics.glassRimSideAlpha))
+            let edge = black(PlatformMetrics.tabBarRimAlpha), side = black(max(PlatformMetrics.tabBarRimAlpha, PlatformMetrics.tabBarRimSideAlpha))
             let gradient = DisplayGradient(kind: .linear(start: CGPoint(x: rim.midX, y: rim.minY), end: CGPoint(x: rim.midX, y: rim.maxY)),
                                            stops: [.init(location: 0, color: edge), .init(location: 0.5, color: side), .init(location: 1, color: edge)])
             list.append(.strokeGradient(Path(roundedRect: rim, cornerRadius: rim.height / 2), style: StrokeStyle(lineWidth: 0.5), gradient))
+            // Inside it a white line along the top and bottom, gone where the ends turn vertical.
+            if PlatformMetrics.tabBarRimHighlight > 0, !environment._isDark {
+                let inner = barRect.insetBy(dx: 5.0 / 6, dy: 5.0 / 6)
+                let white = RGBA(red: 1, green: 1, blue: 1, alpha: PlatformMetrics.tabBarRimHighlight), clear = RGBA(red: 1, green: 1, blue: 1, alpha: 0)
+                let highlight = DisplayGradient(kind: .linear(start: CGPoint(x: inner.midX, y: inner.minY), end: CGPoint(x: inner.midX, y: inner.maxY)),
+                                                stops: [.init(location: 0, color: white), .init(location: 0.35, color: clear), .init(location: 0.65, color: clear), .init(location: 1, color: white)])
+                list.append(.strokeGradient(Path(roundedRect: inner, cornerRadius: inner.height / 2), style: StrokeStyle(lineWidth: 2.0 / 3), highlight))
+            }
         }
     }
 

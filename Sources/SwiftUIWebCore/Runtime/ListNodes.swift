@@ -64,7 +64,7 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
         environment._lazyContainerAxis = .vertical
         if let font = profile.rowFont { environment.font = font }
         if let color = profile.rowForeground { environment.foregroundColor = color }
-        environment._sectionStyling = _SectionStyling(font: profile.headerFont ?? .subheadline.weight(.semibold), foreground: .secondary, footerFont: profile.footerFont,
+        environment._sectionStyling = _SectionStyling(font: profile.headerFont ?? .subheadline.weight(.semibold), foreground: profile.headerForeground ?? .secondary, footerFont: profile.footerFont,
                                                       footerLinePitchAdjustment: environment.platformProfile.isIOS ? -2 : 0)
         let metrics = environment.platformProfile.metrics   // read explicitly: updates run outside a profile selection
         environment._labelIconLayout = _LabelIconLayout(iconWidth: profile.labelIconWidth ?? metrics.listLabelIconWidth, spacing: profile.labelIconSpacing ?? metrics.listLabelIconSpacing,

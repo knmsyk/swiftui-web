@@ -72,14 +72,17 @@ public struct HierarchicalShapeStyle: ShapeStyle, Hashable, Sendable {
     package var opacity: Double { [1, 0.5, 0.35, 0.25, 0.18][min(level, 4)] }
 
     /// The colour a level below the first resolves to when no foreground colour is set: the
-    /// secondary label, then on macOS the primary faded by the level; on an iPhone the tertiary
+    /// secondary label, then on macOS the label colour at the system's tertiary and quaternary
+    /// levels (macOS 27.3 captures: a 35 % quaternary fill is 235 over 242); on an iPhone the tertiary
     /// and quaternary labels are the secondary at half and 0.3 (ios/color/system: (60, 60, 67)
     /// at 60 %, 30 % and 18 %).
     package func color(foreground: Color?, isIOS: Bool) -> Color {
         if let foreground { return foreground.opacity(opacity) }
         if level == 1 { return Color.secondary }
         if isIOS { return Color.secondary.opacity(level == 2 ? 0.5 : 0.3) }
-        return Color.primary.opacity(opacity)
+        if level == 0 { return Color.primary }
+        let alpha = [0.255, 0.085, 0.0425][min(level, 4) - 2]
+        return Color(storage: .dynamic(light: RGBA(r: 0, g: 0, b: 0, a: alpha), dark: RGBA(r: 255, g: 255, b: 255, a: alpha)))
     }
 }
 

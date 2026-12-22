@@ -54,6 +54,9 @@ approximate; `frameworks/map` is frames-only in the pixel tiers). Tiles load thr
 network under the host's user agent; OpenStreetMap's usage policy applies to apps that ship
 this (heavy use needs a tile provider of one's own; `_MapTiles.tileURL`).
 
+The map paints on under the bars and the screen's edges next to it, as Apple's does, with its
+region centred in the safe area (iOS 27 Simulator capture).
+
 | API | Status |
 |---|---|
 | `Map(initialPosition:)`, `Map(position: Binding)`, `Map(coordinateRegion:)`, `MapCameraPosition.region/.camera/.automatic/.item`, `MKCoordinateRegion` (span or metres), `MKCoordinateSpan`, `MapCamera` (distance) | implemented: the region fits the view; `.automatic` fits the markers (2 km around one, the world with none) |

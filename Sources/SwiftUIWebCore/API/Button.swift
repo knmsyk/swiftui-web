@@ -435,8 +435,8 @@ public struct _PlainSpacingModifier: ViewModifier {
     }
 }
 
-/// macOS: the label's colour for a role and state: red for a destructive role (unverified: the
-/// inactive window of button/looks shows the label colour), dimmed when disabled.
+/// macOS: the label's colour for a role and state: red for a destructive role (an inactive
+/// window's callers pass none: it shows the label colour), dimmed when disabled.
 func _macButtonLabel(_ role: ButtonRole?, enabled: Bool, metrics: PlatformMetricsTable) -> Color? {
     guard enabled else { return Color.primary.opacity(metrics.buttonDisabledLabelAlpha) }
     guard role == .destructive, metrics.buttonDestructiveTintsLabel else { return nil }
@@ -447,6 +447,7 @@ func _macButtonLabel(_ role: ButtonRole?, enabled: Bool, metrics: PlatformMetric
 struct _MacBorderedButtonBody: View {
     let configuration: ButtonStyleConfiguration
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.appearsActive) private var appearsActive
     @Environment(\.controlSize) private var controlSize
     @Environment(\.platformProfile) private var profile
 
@@ -455,7 +456,7 @@ struct _MacBorderedButtonBody: View {
         let fill = configuration.isPressed ? PlatformMetrics.buttonPressedFill : PlatformMetrics.buttonFill
         configuration.label
             .font(size.font)
-            .foregroundColor(_macButtonLabel(configuration.role, enabled: isEnabled, metrics: profile.metrics))
+            .foregroundColor(_macButtonLabel(appearsActive ? configuration.role : nil, enabled: isEnabled, metrics: profile.metrics))
             .padding(.horizontal, size.horizontal)
             .padding(.vertical, size.vertical)
             .frame(minHeight: size.height)

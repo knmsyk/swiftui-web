@@ -22308,6 +22308,12 @@
       "lastBaseline" : 9.6666666666666679,
       "width" : 23.666666666666664
     },
+    "system:10:600:default||Home" : {
+      "firstBaseline" : 9.6666666666666661,
+      "height" : 12,
+      "lastBaseline" : 9.6666666666666679,
+      "width" : 29.333333333333332
+    },
     "system:10:600:default||Max" : {
       "firstBaseline" : 9.6666666666666661,
       "height" : 12,
@@ -22319,6 +22325,12 @@
       "height" : 12,
       "lastBaseline" : 9.6666666666666679,
       "width" : 18.333333333333332
+    },
+    "system:10:600:default||Search" : {
+      "firstBaseline" : 9.6666666666666661,
+      "height" : 12,
+      "lastBaseline" : 9.6666666666666679,
+      "width" : 35
     },
     "system:10:600:default|0.0|Apple" : {
       "firstBaseline" : 9.6666666666666643,
@@ -22344,6 +22356,12 @@
       "lastBaseline" : 57.666666666666657,
       "width" : 0
     },
+    "system:10:600:default|0.0|Home" : {
+      "firstBaseline" : 9.6666666666666643,
+      "height" : 48,
+      "lastBaseline" : 45.666666666666657,
+      "width" : 0
+    },
     "system:10:600:default|0.0|Max" : {
       "firstBaseline" : 9.6666666666666643,
       "height" : 36,
@@ -22354,6 +22372,12 @@
       "firstBaseline" : 9.6666666666666643,
       "height" : 36,
       "lastBaseline" : 33.666666666666664,
+      "width" : 0
+    },
+    "system:10:600:default|0.0|Search" : {
+      "firstBaseline" : 9.6666666666666643,
+      "height" : 71.666666666666657,
+      "lastBaseline" : 69.666666666666657,
       "width" : 0
     },
     "system:10:700:default||Fr" : {

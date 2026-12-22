@@ -109,14 +109,15 @@ package final class ImageNode: LeafNode<Image>, _FrameSubscriber, _ImageNodeMark
             let name = candidates.first { SystemSymbolGlyphs.glyph(named: $0) != nil && measure($0) != nil }
                 ?? candidates.first { SystemSymbolGlyphs.glyph(named: $0) != nil }
                 ?? candidates.first { measure($0) != nil } ?? base
-            let measured = measure(name)
+            let localized = environment._localizedSymbol(for: name)
+            let measured = measure(name).map { localized?.size(from: $0, font: font, scale: environment.imageScale) ?? $0 }
             // Until a host that can load the full table has, a name outside the built-in set is
             // pending: sized like the star and drawn as the dashed square. Once the table is in
             // (or no host loads it), a catalog symbol without a stand-in glyph of its own draws
             // the dashed square and an unknown name nothing (sw-symbols).
             let pending = measured == nil && runtime.onNeedsSymbolMetrics != nil && !runtime.isSymbolMetricsExtended
             if pending { runtime.requestSymbolMetrics() }
-            symbol = SystemSymbolGlyphs.glyph(named: name) ?? (measured != nil || pending ? SystemSymbolGlyphs.glyph(named: "square.dashed") : nil)
+            symbol = localized?.glyph ?? SystemSymbolGlyphs.glyph(named: name) ?? (measured != nil || pending ? SystemSymbolGlyphs.glyph(named: "square.dashed") : nil)
             if let measured {
                 symbolSize = measured
             } else if symbol != nil {
@@ -335,7 +336,8 @@ extension ImageNode {
         let name = environment.symbolVariants.names(for: base).first { SystemSymbolGlyphs.supplied[$0] != nil } ?? base
         guard let medium = SystemSymbolMetrics.size(named: name, pointSize: font.size, weight: font.weight, scale: .medium, legacy: environment.platformProfile.isIOS, extended: runtime.extendedSymbolMetrics),
               medium.height > 0 else { return font.size }
-        return font.size * bounds.height / medium.height
+        let height = environment._localizedSymbol(for: name)?.size(from: medium, font: font, scale: .medium).height ?? medium.height
+        return font.size * bounds.height / height
     }
 }
 

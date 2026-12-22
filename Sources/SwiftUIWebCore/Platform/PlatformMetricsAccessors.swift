@@ -155,6 +155,7 @@ extension PlatformMetrics {
     package static var popUpDisabledTextAlpha: Double { current.popUpDisabledTextAlpha }
     package static var segmentPadding: CGFloat { current.segmentPadding }
     package static var segmentedHeight: CGFloat { current.segmentedHeight }
+    package static var segmentedPaintedExtra: CGFloat { current.segmentedPaintedExtra }
     package static var segmentedFill: Double { current.segmentedFill }
     package static var segmentedSelectedFill: Double { current.segmentedSelectedFill }
     package static var segmentedCornerRadius: CGFloat { current.segmentedCornerRadius }
@@ -284,6 +285,9 @@ extension PlatformMetrics {
     package static var tabIconSize: CGFloat { current.tabIconSize }
     package static var tabIconCenter: CGFloat { current.tabIconCenter }
     package static var tabBarRimAlpha: Double { current.tabBarRimAlpha }
+    package static var tabBarRimSideAlpha: Double { current.tabBarRimSideAlpha }
+    package static var tabBarRimHighlight: Double { current.tabBarRimHighlight }
+    package static var tabUnselectedAlpha: Double { current.tabUnselectedAlpha }
     package static var glassRimSideAlpha: Double { current.glassRimSideAlpha }
     package static var tabBarShadowScale: Double { current.tabBarShadowScale }
     package static var tabLabelSize: CGFloat { current.tabLabelSize }
@@ -568,6 +572,7 @@ extension PlatformMetrics {
     package static var sidebarPanelColor: RGBA { current.sidebarPanelColor }
     package static var sidebarDividerColor: RGBA { current.sidebarDividerColor }
     package static var sidebarPanelColorDark: RGBA { current.sidebarPanelColorDark }
+    package static var columnEdgeAlpha: Double { current.columnEdgeAlpha }
     package static var sidebarInactivePanelColor: RGBA { current.sidebarInactivePanelColor }
     package static var sidebarInactivePanelColorDark: RGBA { current.sidebarInactivePanelColorDark }
     package static var sidebarDividerColorDark: RGBA { current.sidebarDividerColorDark }

@@ -108,6 +108,10 @@ extension EnvironmentValues {
     package var _windowBackground: RGBA { platformProfile.resolve(.windowBackground, scheme: colorScheme) }
     package var _knob: RGBA { platformProfile.resolve(.knob, scheme: colorScheme) }
     package var _isDark: Bool { colorScheme == .dark }
+    /// Whether label colours are a grey panel's: in an inactive Mac window's inspector the
+    /// primary label is the full ink and the secondary 42 % (macOS 27.3 captures: 0 and 140 over
+    /// the 242 ground, where the page beside it keeps 39 and 127 over white).
+    package var _usesPanelInk: Bool { _inInspectorColumn && !appearsActive && !platformProfile.isIOS }
 }
 
 extension Color {
@@ -128,6 +132,8 @@ extension Color {
             // when it has one, the platform's blue otherwise.
             base = environment.assetCatalog.color(named: "AccentColor", scheme: environment.colorScheme, idiom: environment.assetIdiom)
                 ?? environment.platformProfile.resolve(.accentColor, scheme: environment.colorScheme)
+        case .system(let system) where (system == .primary || system == .secondary) && environment._usesPanelInk:
+            base = environment._ink(system == .primary ? 1 : 0.42)
         case .system(let system):
             base = environment.platformProfile.resolve(system, scheme: environment.colorScheme)
         case .named(let name):

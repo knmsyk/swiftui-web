@@ -65,11 +65,12 @@ public struct List<SelectionValue: Hashable, Content: View>: View {
             profile.labelIconWidth = PlatformMetrics.listSidebarMacIconWidth
             profile.labelIconScale = .large
             if sidebarUnderToolbar { profile.topInset = 0 }
-            // An inactive window's sidebar: titles at half the ink (129 over the 242 ground),
-            // icons at a fifth (192); colours a row sets itself stay.
+            // An inactive window's sidebar (macOS 27.3 captures over the 242 ground, dark 38):
+            // titles 140 (dark 129), headers 166 (89), icons 204 (104); colours a row sets itself stay.
             if !appearsActive {
-                profile.rowForeground = Color(storage: .dynamic(light: RGBA(r: 0, g: 0, b: 0, a: 0.5), dark: RGBA(r: 255, g: 255, b: 255, a: 0.5)))
-                profile.labelIconInk = Color(storage: .dynamic(light: RGBA(r: 0, g: 0, b: 0, a: 0.2), dark: RGBA(r: 255, g: 255, b: 255, a: 0.2)))
+                profile.rowForeground = Color(storage: .dynamic(light: RGBA(r: 0, g: 0, b: 0, a: 0.42), dark: RGBA(r: 255, g: 255, b: 255, a: 0.42)))
+                profile.labelIconInk = Color(storage: .dynamic(light: RGBA(r: 0, g: 0, b: 0, a: 0.157), dark: RGBA(r: 255, g: 255, b: 255, a: 0.3)))
+                profile.headerForeground = Color(storage: .dynamic(light: RGBA(r: 0, g: 0, b: 0, a: 0.314), dark: RGBA(r: 255, g: 255, b: 255, a: 0.235)))
             }
         }
         // `scrollContentBackground(.hidden)` shows what is behind the list (list/background);
@@ -256,6 +257,8 @@ public struct _ListProfile: Equatable, Sendable {
     package var labelIconScale: Image.Scale? = nil
     /// A label row's icon ink, where it differs from the row's ink.
     package var labelIconInk: Color? = nil
+    /// The section headers' ink, where it is not the secondary label's.
+    package var headerForeground: Color? = nil
 
     /// An iPad's sidebar column (ipad/splitview/basic): no cards, 52 pt rows with content 32 pt
     /// in, 44 pt header blocks 10 pt below the previous section, a transparent ground.

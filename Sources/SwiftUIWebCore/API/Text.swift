@@ -1006,6 +1006,9 @@ package final class TextNode: LeafNode<Text>, _HoverTracking, _PointerStyled, _I
         }
         let name = candidates.first { SystemSymbolGlyphs.glyph(named: $0) != nil && measure($0) != nil }
             ?? candidates.first { SystemSymbolGlyphs.glyph(named: $0) != nil } ?? candidates.first { measure($0) != nil } ?? base
+        if let localized = environment._localizedSymbol(for: name), let size = measure(name) {
+            return (localized.glyph, localized.size(from: size, font: font, scale: environment.imageScale))
+        }
         let glyph = SystemSymbolGlyphs.glyph(named: name) ?? (measure(name) != nil ? SystemSymbolGlyphs.glyph(named: "square.dashed") : nil)
         if let size = measure(name) { return (glyph, size) }
         let star = SystemSymbolMetricsTable.values(named: "star", legacy: legacy) ?? []

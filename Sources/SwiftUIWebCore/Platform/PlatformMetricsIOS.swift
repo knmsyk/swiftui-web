@@ -98,13 +98,16 @@ extension PlatformMetricsTable {
         t.popUpChevronStroke = 1.33
         t.segmentedHeight = 31
         t.segmentedFill = 31.0 / 255
-        t.segmentedCornerRadius = 15.5
+        t.segmentedCornerRadius = 16
         t.segmentedSelectedInset = CGSize(width: 2, height: 2)             // ios/picker/basic (iOS 26 and 27): the thumb 2 in from its segment
         t.segmentedSelectedIsWhite = true
         t.segmentedTextAlpha = 221.0 / 255
         t.segmentedSelectedTextAlpha = 216.0 / 255
-        t.segmentedFontWeight = 500
-        t.segmentedSelectedFontWeight = 600
+        // iOS 27 (ios/picker/basic: "Medium" 47 wide unselected and 48 selected; iPhone 17e
+        // captures at 3x): regular, the selected segment medium.
+        t.segmentedFontWeight = 400
+        t.segmentedSelectedFontWeight = 500
+        t.segmentedPaintedExtra = 1                                    // iOS 27: drawn 32 tall from the 31 pt frame's top
         t.segmentedTextTop = 8.33                                       // iOS 27 (17e): label ink 11 below the control top
         // Lists and forms: inset grouped cards on a grey ground, 56 pt rows (ios/list/basic, ios/form/basic).
         t.listRowMinimumHeight = 56
@@ -245,7 +248,9 @@ extension PlatformMetricsTable {
         // iOS 27 (ios/tabs/four): the tab capsule's hairline rim, its shadow nearly gone.
         t.tabBarShadowScale = 0.17
         t.glassRimSideAlpha = 0.25                                     // iOS 27 (17e captures): glass rims a quarter black at the sides
-        t.tabBarRimAlpha = 0.06                                        // the tab capsule's rim along its top and bottom
+        t.tabBarRimAlpha = 0.11                                        // the tab capsule's rim along its top and bottom
+        t.tabBarRimSideAlpha = 0.31                                    // and at its sides
+        t.tabBarRimHighlight = 0.9
         t.navigationBarImageScale = .large
         t.navigationBarIconPadding = 6
         t.listGroupedContentInset = 16                                 // iOS 27 (ios/list goldens on the 17e): a row's content 16 in from its card

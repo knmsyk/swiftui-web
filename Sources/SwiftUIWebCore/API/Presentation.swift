@@ -849,10 +849,13 @@ extension _InspectorColumn: ViewModifier {
             HStack(spacing: 0) {
                 content.frame(maxWidth: .infinity, maxHeight: .infinity)
                 if isPresented.wrappedValue {
-                    Divider()
+                    // The column starts where the page ends; on macOS its first half point is a line.
                     inspector.make().environment(\._inInspectorColumn, true)
                         .frame(maxHeight: .infinity)
                         .background(_InspectorGround())
+                        .overlay(alignment: .leading) {
+                            if !profile.isIOS { Color.primary.opacity(PlatformMetrics.columnEdgeAlpha).frame(width: 0.5) }
+                        }
                 }
             }
         }
@@ -861,7 +864,7 @@ extension _InspectorColumn: ViewModifier {
 
 /// The inspector column's ground: on macOS the sidebar's panel shade (a captured macOS 27
 /// window's inspector is 251 against the content's white, 242 when the window is inactive, as the
-/// sidebar), nothing on iPadOS.
+/// sidebar), on iPadOS the sidebar's glass.
 struct _InspectorGround: View {
     @Environment(\.platformProfile) private var profile
     @Environment(\.colorScheme) private var colorScheme
@@ -869,7 +872,7 @@ struct _InspectorGround: View {
 
     var body: some View {
         if profile.isIOS {
-            Color.clear
+            _InspectorGlass().ignoresSafeArea()
         } else if !appearsActive {
             Color(colorScheme == .dark ? PlatformMetrics.sidebarInactivePanelColorDark : PlatformMetrics.sidebarInactivePanelColor)
         } else {

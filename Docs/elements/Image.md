@@ -30,6 +30,7 @@ the painter loads it. Fixtures draw from `Fixtures/Assets.xcassets` (generated b
 | `Image.Scale`, `View.imageScale(_:)`, `EnvironmentValues.imageScale` | implemented for symbols (measured at 13 pt, scaled elsewhere) |
 | `View.fontWeight(_:)`, `View.bold(_:)` | implemented: weigh text and symbols in the environment |
 | `symbolVariant(_:)`, `SymbolVariants` (`none`, `circle`, `square`, `rectangle`, `fill`, `slash`, combinable), `symbolVariants` environment | implemented: variants accumulate through ancestors (`.none` resets) and resolve to the named variant symbol, most specific first (`bell.slash.circle.fill`, then without the fill, the shape, the slash), preferring a candidate with a glyph and a measured size, else the base name |
+| Localized symbols (`textformat` is "あぁ" in Japanese) | implemented where the host supplies the glyph as `<name>.<language>`: used under that language's `locale`, framed with the base symbol's margins; the stand-ins have none |
 | `symbolRenderingMode(_:)` on views and images, `SymbolRenderingMode`, `foregroundStyle(_:_:)` and `(_:_:_:)` | accepted: the single-layer stand-ins draw with the first foreground colour under every mode (measured 2026-10-11: `.hierarchical` draws a symbol's secondary layer at 50 %, `.palette` the layers in the given colours, `.multicolor` the symbol's own; the stand-ins have one layer) |
 | `symbolEffect` | missing |
 | `View.aspectRatio(_ ratio: CGFloat?, contentMode:)`, `aspectRatio(_ size: CGSize, contentMode:)`, `scaledToFit()`, `scaledToFill()`, `ContentMode` | implemented |

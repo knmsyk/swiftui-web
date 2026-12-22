@@ -60,6 +60,12 @@ public struct GeometryProxy {
         return MainActor.assumeIsolated { node.safeAreaOverlap }
     }
 
+    /// How far a view that ignores the safe area would reach past the reader's frame on each side.
+    package var _safeAreaExtension: EdgeInsets {
+        let node = self.node
+        return MainActor.assumeIsolated { node.safeAreaExtension }
+    }
+
     /// Returns the container view's bounds rectangle, converted to a defined coordinate space.
     public func frame(in coordinateSpace: CoordinateSpace) -> CGRect {
         let node = self.node

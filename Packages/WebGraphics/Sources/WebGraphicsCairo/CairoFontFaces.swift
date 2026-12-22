@@ -127,6 +127,13 @@ public enum CairoFontFaces {
     /// The installed family that sets kana, kanji and CJK punctuation for the system fonts.
     public static var cjkFamily = "Noto Sans CJK JP"
 
+    /// The installed family of the substitute's medium weight ("Noto Sans CJK JP Medium"), and
+    /// the weights that take it. nil draws only regular and bold. Apple's Japanese face has a
+    /// medium of its own on iOS 27 (tab labels at 3x: the ink of Noto's medium, not its bold),
+    /// and macOS 27 draws the regular weight about as heavy as Noto's medium.
+    public static var cjkMediumFamily: String?
+    public static var cjkMediumWeights: ClosedRange<Int> = 450...550
+
     /// One run in one face, glyph by glyph: each glyph's offset from the pen and its advance,
     /// as the engine measures and the painter places them. `context` has the face selected.
     static func glyphs(_ context: OpaquePointer, _ text: String, face: CairoFontFace, size: CGFloat,
@@ -178,9 +185,10 @@ public enum CairoFontFaces {
         switch family {
         case "system", "system-rounded":
             if cjk {
-                // Apple's Japanese faces come in two weights (W3, W6) and medium already takes
-                // the heavier one (iOS 27: a medium list header in Japanese reads as bold).
-                var face = CairoFontFace(family: cjkFamily, bold: weight >= 500, proportional: cjkEm == nil)
+                // Regular and bold, medium taking the heavier, unless the host names a family
+                // for the weights in between.
+                let medium = cjkMediumFamily.flatMap { cjkMediumWeights.contains(weight) ? $0 : nil }
+                var face = CairoFontFace(family: medium ?? cjkFamily, bold: medium == nil && weight >= 500, proportional: cjkEm == nil)
                 face.scale = cjkEm ?? 1
                 face.cjk = true
                 return face

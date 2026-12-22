@@ -46,5 +46,21 @@ import SwiftUIWebHeadless
         let commands = runtime.render(scale: 2).commands.map(\.description)
         #expect(commands.contains { $0.hasPrefix("fillPath") && $0.contains("#FF383C") })
     }
+
+    @Test func aSuppliedLocalizedGlyphIsUsedUnderItsLanguage() throws {
+        // Boxes in place of the font's outlines: the Japanese form is 200 units (2 pt at 10 pt) wider.
+        func box(_ width: Double) -> (SymbolGlyph, SymbolGlyphOutline) {
+            (SymbolGlyph(icon: "box", mode: 3),
+             SymbolGlyphOutline(firstElement: 0, bounds: (0, 0, width, 700), ops: [0, 0, 0, 1, width, 0, 1, width, 700, 1, 0, 700, 3], unitsPerEm: 1000))
+        }
+        let previous = SystemSymbolGlyphs.supplied
+        defer { SystemSymbolGlyphs.supplied = previous }
+        SystemSymbolGlyphs.supplied = ["star": box(800), "star.ja": box(1000)]
+        let symbol = Image(systemName: "star").font(.system(size: 10))._probe("symbol")
+        let english = try #require(frame(symbol.environment(\.locale, Locale(identifier: "en_US"))))
+        let japanese = try #require(frame(symbol.environment(\.locale, Locale(identifier: "ja_JP"))))
+        #expect(japanese.width == english.width + 2)
+        #expect(japanese.height == english.height)
+    }
 }
 #endif

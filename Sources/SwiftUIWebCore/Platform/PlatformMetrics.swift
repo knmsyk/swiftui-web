@@ -205,10 +205,10 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var segmentPadding: CGFloat = 21                             // segment = widest option + 21
     package var segmentedHeight: CGFloat = 24
     package var segmentedFill = 20.0 / 255
-    package var segmentedSelectedFill = 50.0 / 255
+    package var segmentedSelectedFill = 31.0 / 255                 // macOS 27.3 captures: 207 over the control's 236
     package var segmentedCornerRadius: CGFloat = 6
-    package var segmentedTextAlpha = 137.0 / 255
-    package var segmentedSelectedTextAlpha = 152.0 / 255
+    package var segmentedTextAlpha = 216.0 / 255                       // the label colour, selected or not (macOS 27.3 captures)
+    package var segmentedSelectedTextAlpha = 216.0 / 255
     package var segmentedDividerAlpha = 43.0 / 255
     package var segmentedDividerInset: CGFloat = 6                       // approximate
     // Picker: radio group
@@ -334,31 +334,35 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var tabBarContentBottomInset: CGFloat = 83            // iOS: the content area ends 83 above the window's bottom
     // iOS 27 (iPhone 17e: ios/tabs/basic, ios/tabs/badges): the capsule fits its tabs, 86 pt
     // slots and 8.5 at each end (275 for three), up to 20.5 from the window's sides, where five
-    // share the width less 14.25 at each end; 62 tall, 21 above the window's bottom.
+    // share the width less 14.25 at each end; 63 tall, 20.5 above the window's bottom (iOS 27.3
+    // captures at 3x and ios/tabs/four agree: the rim's outer edge is 63 apart).
     package var tabBarCapsuleMinSideInset: CGFloat = 20.5
     package var tabBarSlotWidth: CGFloat = 86
     package var tabBarSlotPadding: CGFloat = 8.5
     package var tabBarCrowdedPadding: CGFloat = 14.25
     package var tabBarCrowdedLabelPadding: CGFloat = 9.5      // iOS 27: a crowded bar's long label keeps this much each side
-    package var tabPillLabelPadding: CGFloat = 20            // iOS 27: the pill reaches this far past a long label
-    package var tabBarCapsuleBottomInset: CGFloat = 21
+    package var tabPillLabelPadding: CGFloat = 19.25         // iOS 27: the pill reaches this far past a long label
+    package var tabBarCapsuleBottomInset: CGFloat = 20.5
     package var tabBarApartGap: CGFloat = 12                      // between the capsule and a set-apart tab's circle (unverified: the capsule is at its natural width)
-    package var tabBarCapsuleHeight: CGFloat = 62
+    package var tabBarCapsuleHeight: CGFloat = 63
     /// The capsule's tint over its blurred ground: white at 31 % (251 over white;
     /// ios/representable/hostingsafearea-tabs over yellow). The glass's refraction is not drawn.
     package var tabBarCapsuleFill: RGBA = RGBA(red: 1, green: 1, blue: 1, alpha: 0.31)
     /// The blur under the capsule (2026-10-09: the UIKit platters' glass, Docs/elements/UIKit/UIView.md).
     package var tabBarGlassSigma: CGFloat = 20
     package var tabBarRimAlpha: Double = 0                        // the capsule's hairline rim
+    package var tabBarRimSideAlpha: Double = 0                    // the rim where the capsule's ends turn vertical
+    package var tabBarRimHighlight: Double = 0                    // the white line inside the rim's top and bottom
     package var tabBarShadowScale: Double = 1                     // the shadow rings' alphas scaled
-    package var tabPillSize: CGSize = CGSize(width: 93.5, height: 57.5)   // the selected tab's pill, 2.25 below the capsule's top
-    package var tabPillSlotExtra: CGFloat = 18.5                  // in narrow slots the pill is the slot and this (80 for 61.5 pt slots)
-    package var tabPillTop: CGFloat = 2.25
+    package var tabPillSize: CGSize = CGSize(width: 94, height: 54)       // the selected tab's pill, 4.5 below the capsule's top (iOS 27)
+    package var tabPillSlotExtra: CGFloat = 20                    // in narrow slots the pill is the slot and this (79.67 for 59.5 pt slots)
+    package var tabPillTop: CGFloat = 4.5
     package var tabPillAlpha = 22.0 / 255                         // (233) over the capsule's 252
-    package var tabIconSize: CGFloat = 24                         // the symbol's point size (a house is 26.5 × 23.5)
-    package var tabIconCenter: CGFloat = 21.5                     // the symbol's centre from the pill's top: symbols of any height share it (iOS 27: ios/tabs/four ink centres)
+    package var tabIconSize: CGFloat = 23.2                       // the symbol's point size (a house is 27 × 23.75)
+    package var tabIconCenter: CGFloat = 19.85                    // the symbol's centre from the pill's top: symbols of any height share it (iOS 27: ios/tabs/four ink centres)
     package var tabLabelSize: CGFloat = 10
-    package var tabLabelBaseline: CGFloat = 139.0 / 3             // from the pill's top (iOS 27: ios/tabs/four, 1.67 above iOS 26's 48)
+    package var tabLabelBaseline: CGFloat = 44.58                 // from the pill's top (iOS 27: ios/tabs/four)
+    package var tabUnselectedAlpha = 241.0 / 255                  // an unselected tab's symbol and label in the label colour (14 of 255 over the glass)
     package var datePills = false                                 // iOS: the compact picker's values sit in tinted pills
     package var datePillPadding: CGFloat = 13.5                   // each side of the text
     package var datePillCornerRadius: CGFloat = 8
@@ -683,7 +687,8 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     // hairline (its rows' fainter ink is the sidebar list's; the toolbar's items are greyed
     // by the bar).
     package var sidebarInactivePanelColor = RGBA(r: 242, g: 242, b: 243)
-    package var sidebarInactivePanelColorDark = RGBA(r: 36, g: 38, b: 43)
+    package var sidebarInactivePanelColorDark = RGBA(r: 37, g: 38, b: 43)
+    package var columnEdgeAlpha = 0.1                             // the half-point line at a sidebar's or inspector's edge
     package var splitDividerAlpha = 25.0 / 255                    // the 1 pt divider after the content column; black, unverified hue
 
     // ContentUnavailableView (macOS 26.2: fixture unavailable/basic, Docs/elements/ContentUnavailableView.md)
@@ -838,6 +843,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var segmentedFontSize: CGFloat = 13
     package var segmentedFontWeight = 400
     package var segmentedSelectedFontWeight = 400
+    package var segmentedPaintedExtra: CGFloat = 0                   // how much taller than its frame the control is drawn, at the bottom
     package var segmentedTextTop: CGFloat = 0                        // 0: centred in the segment
     package var popUpChevronRise: CGFloat = 0                        // 0: the macOS chevron pair
     package var popUpChevronSeparation: CGFloat = 1.25              // iOS: centre line to each chevron's base

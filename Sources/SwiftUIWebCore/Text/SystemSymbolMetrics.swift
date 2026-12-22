@@ -71,3 +71,37 @@ package enum SystemSymbolMetrics {
         return Size(width: half(width), height: half(height), descent: half(descent))
     }
 }
+
+/// A symbol's form for the page's language (`textformat` is "あぁ" in Japanese), when a host
+/// supplied one as `<name>.<language>`.
+package struct _LocalizedSymbol {
+    package let glyph: (SymbolGlyph, SymbolGlyphOutline)
+    package let base: (SymbolGlyph, SymbolGlyphOutline)?
+
+    /// The frame from the base form's measured one: it keeps the base's margins around the
+    /// outline, so it grows by what the outline does. The centre stays, so the descent grows by half.
+    package func size(from size: SystemSymbolMetrics.Size, font: ResolvedFont, scale: Image.Scale) -> SystemSymbolMetrics.Size {
+        guard let base, glyph.1.unitsPerEm > 0, base.1.unitsPerEm > 0 else { return size }
+        let imageScale: CGFloat = switch scale { case .small: 0.783; case .large: 1.29; default: 1 }
+        func extent(_ outline: SymbolGlyphOutline) -> (CGFloat, CGFloat) {
+            let b = outline.bounds, k = font.size * imageScale / CGFloat(outline.unitsPerEm)
+            return (CGFloat(b.2 - b.0) * k, CGFloat(b.3 - b.1) * k)
+        }
+        let own = extent(glyph.1), from = extent(base.1)
+        func half(_ value: CGFloat) -> CGFloat { (value * 2).rounded() / 2 }
+        let height = half(max(size.height + own.1 - from.1, 0))
+        return SystemSymbolMetrics.Size(width: half(max(size.width + own.0 - from.0, 0)), height: height,
+                                        descent: size.descent + (height - size.height) / 2)
+    }
+}
+
+extension EnvironmentValues {
+    /// The supplied form of the symbol `name` for the environment's language, if there is one.
+    @MainActor
+    package func _localizedSymbol(for name: String) -> _LocalizedSymbol? {
+        guard !SystemSymbolGlyphs.supplied.isEmpty,
+              let language = locale.identifier.split(whereSeparator: { $0 == "_" || $0 == "-" }).first,
+              let glyph = SystemSymbolGlyphs.supplied["\(name).\(language)"] else { return nil }
+        return _LocalizedSymbol(glyph: glyph, base: SystemSymbolGlyphs.supplied[name])
+    }
+}

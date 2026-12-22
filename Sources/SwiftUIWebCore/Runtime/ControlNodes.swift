@@ -144,7 +144,7 @@ package final class PickerNode: LayoutNode<_PickerHost>, _Interactive, _KeyHandl
                 // A search's scope bar (ios/search/active): 15 pt regular in the label colour.
                 font = .system(size: PlatformMetrics.searchScopeFontSize)
             } else if isIOS {
-                // iOS: 13 pt, medium; the selected segment semibold (ios/picker/basic).
+                // iOS: 13 pt, regular; the selected segment medium (ios/picker/basic).
                 font = .system(size: PlatformMetrics.segmentedFontSize,
                                weight: Font.Weight(selected ? PlatformMetrics.segmentedSelectedFontWeight : PlatformMetrics.segmentedFontWeight))
             }
@@ -485,12 +485,14 @@ package final class PickerNode: LayoutNode<_PickerHost>, _Interactive, _KeyHandl
         chevrons.move(to: CGPoint(x: x0, y: midY + (PlatformMetrics.popUpChevronOffset - 1.5) * k))
         chevrons.addLine(to: CGPoint(x: midX, y: midY + (PlatformMetrics.popUpChevronOffset + PlatformMetrics.popUpChevronHalfHeight - 1.5) * k))
         chevrons.addLine(to: CGPoint(x: x1, y: midY + (PlatformMetrics.popUpChevronOffset - 1.5) * k))
-        let style = StrokeStyle(lineWidth: PlatformMetrics.popUpChevronStroke, lineCap: .round, lineJoin: .round)
+        let style = StrokeStyle(lineWidth: PlatformMetrics.popUpChevronStroke * k, lineCap: .round, lineJoin: .round)
         list.append(.strokePath(chevrons, style: style, black(enabled ? PlatformMetrics.radioDotAlpha : PlatformMetrics.popUpDisabledTextAlpha)))
     }
 
     private func paintSegmented(into list: inout DisplayList, context: PaintContext) {
-        let control = context.absoluteRect(controlFrame)
+        let extra = inScopeBar ? 0 : PlatformMetrics.segmentedPaintedExtra
+        func drawn(_ frame: CGRect) -> CGRect { CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height + extra) }
+        let control = context.absoluteRect(drawn(controlFrame))
         let selectedIndex = options.firstIndex(where: isSelected)
         if inScopeBar {
             // A search's scope bar (ios/search/active): a near-white capsule, the selected segment
@@ -511,7 +513,7 @@ package final class PickerNode: LayoutNode<_PickerHost>, _Interactive, _KeyHandl
                                    .multiplyingAlpha(by: enabled ? PlatformMetrics.segmentedFill : PlatformMetrics.popUpDisabledFill)))
         if let selectedIndex {
             let inset = PlatformMetrics.segmentedSelectedInset
-            let cell = context.absoluteRect(options[selectedIndex].frame).insetBy(dx: inset.width, dy: inset.height)
+            let cell = context.absoluteRect(drawn(options[selectedIndex].frame)).insetBy(dx: inset.width, dy: inset.height)
             let fill = PlatformMetrics.segmentedSelectedIsWhite
                 ? (environment._isDark ? PlatformMetrics.segmentedSelectedDark : RGBA(r: 255, g: 255, b: 255)).multiplyingAlpha(by: enabled ? 1 : 0.6)
                 : black(enabled ? PlatformMetrics.segmentedSelectedFill : PlatformMetrics.segmentedSelectedFill / 2)
