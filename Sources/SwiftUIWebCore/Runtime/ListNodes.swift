@@ -84,13 +84,13 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
 
     private var profile: _ListProfile { view.profile }
 
-    /// Where a row's separator starts: on iOS the leading edge of the row's first text, so an
-    /// icon or a mark before it stays clear of the line (iOS 27 Simulator: a row of a symbol
-    /// and a label, or a radio circle and its option, rules from the text); elsewhere the
-    /// content's leading edge.
+    /// Where a row's separator starts: the leading edge of the row's first text, so an icon, a
+    /// mark or padding before it stays clear of the line (iOS 27 Simulator: a row of a symbol
+    /// and a label, or a radio circle and its option, rules from the text; macOS 27: an inset
+    /// list row padded on its leading edge rules from its title).
     private func separatorLeading(_ element: Element) -> CGFloat {
         let x = element.contentFrame.minX
-        guard environment.platformProfile.isIOS, element.kind == .row,
+        guard element.kind == .row,
               let text = element.node.descendants(where: { $0 is TextNode }).first else { return x }
         let leading = text.frameInRoot.minX - frameInRoot.minX
         return leading > x && leading < element.contentFrame.maxX ? leading : x
