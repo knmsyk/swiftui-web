@@ -602,8 +602,51 @@ func _firstSectionTitle<Content: View>(of content: Content) -> String? {
 /// The first section's header view, pinned at the top of a macOS list (any header view, not
 /// only a titled one: list/prominence).
 func _firstSectionHeader<Content: View>(of content: Content) -> AnyView? {
-    (content as? any _SectionHeaderProviding)?._headerView
-    ?? (content as? any _TupleHeadProviding)?._headView
+    if case .header(let view) = _listHead(of: content) { return view }
+    return nil
+}
+
+/// What the start of a list's content gives its pinned header: a section's header (nil when the
+/// section has none), nothing to look past (an empty `ForEach`, a nil optional), or a row.
+package enum _ListHead {
+    case header(AnyView?)
+    case nothing
+    case row
+}
+
+/// Content that looks through its parts for the list's first section (a `ForEach` of sections
+/// after an empty one: the first day's header of a list of days is pinned).
+package protocol _ListHeadWalking {
+    var _listHead: _ListHead { get }
+}
+
+func _listHead(of content: Any) -> _ListHead {
+    if let section = content as? any _SectionHeaderProviding { return .header(section._headerView) }
+    if let walking = content as? any _ListHeadWalking { return walking._listHead }
+    let mirror = Mirror(reflecting: content)
+    if mirror.displayStyle == .optional {
+        guard let wrapped = mirror.children.first?.value else { return .nothing }
+        return _listHead(of: wrapped)
+    }
+    return .row
+}
+
+extension TupleView: _ListHeadWalking {
+    package var _listHead: _ListHead {
+        for child in Mirror(reflecting: value).children {
+            let head = SwiftUIWebCore._listHead(of: child.value)
+            if case .nothing = head { continue }
+            return head
+        }
+        return .nothing
+    }
+}
+
+extension ForEach: _ListHeadWalking {
+    package var _listHead: _ListHead {
+        guard let first = data.first else { return .nothing }
+        return SwiftUIWebCore._listHead(of: content(first))
+    }
 }
 
 package protocol _SectionHeaderProviding {
