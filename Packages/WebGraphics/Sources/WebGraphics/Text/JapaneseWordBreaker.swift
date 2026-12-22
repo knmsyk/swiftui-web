@@ -97,3 +97,9 @@ enum JapaneseWordBreaker {
         return result
     }
 }
+
+/// The word starts of Japanese text, for word tokenizers outside the text layout (Natural
+/// Language's `NLTokenizer`): the indices `i` of `chars` where a word starts.
+public enum JapaneseWords {
+    public static func starts(_ chars: [Character]) -> Set<Int> { chars.count < 2 ? [] : JapaneseWordBreaker.boundaries(chars) }
+}

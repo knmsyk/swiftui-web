@@ -123,3 +123,41 @@ private extension NLLanguageRecognizer {
         return self
     }
 }
+
+// NLTokenizer: words, sentences and paragraphs of spaced and Japanese text.
+@Suite struct NLTokenizerTests {
+    private func tokens(_ text: String, _ unit: NLTokenUnit) -> [String] {
+        let tokenizer = NLTokenizer(unit: unit)
+        tokenizer.string = text
+        return tokenizer.tokens(for: text.startIndex..<text.endIndex).map { String(text[$0]) }
+    }
+
+    @Test func spacedWordsSkipPunctuation() {
+        #expect(tokens("Don't stop, it's 3.5 km away!", .word) == ["Don't", "stop", "it's", "3.5", "km", "away"])
+    }
+
+    @Test func japaneseWordsSplitInsideSentences() {
+        let words = tokens("設定を変更すると、次回の起動から新しい値が使われます。", .word)
+        // Never a whole sentence, never punctuation, and the words rebuild the text without it.
+        #expect(words.count > 5)
+        #expect(!words.contains { $0.contains("、") || $0.contains("。") })
+        #expect(words.joined() == "設定を変更すると次回の起動から新しい値が使われます")
+        // A script change starts a word; okurigana stays with its kanji.
+        #expect(tokens("カレンダーと予定", .word).first == "カレンダー")
+        #expect(words.contains { $0.hasPrefix("新し") })
+    }
+
+    @Test func sentencesAndParagraphs() {
+        #expect(tokens("朝は雨。午後は風です！ Then home.", .sentence) == ["朝は雨。", "午後は風です！ ", "Then home."])
+        #expect(tokens("one\n\ntwo\nthree", .paragraph) == ["one\n", "two\n", "three"])
+    }
+
+    @Test func enumerationStopsWhenAsked() {
+        let tokenizer = NLTokenizer(unit: .word)
+        let text = "a b c"
+        tokenizer.string = text
+        var seen = 0
+        tokenizer.enumerateTokens(in: text.startIndex..<text.endIndex) { _, _ in seen += 1; return seen < 2 }
+        #expect(seen == 2)
+    }
+}

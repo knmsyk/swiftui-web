@@ -275,7 +275,7 @@ let package = Package(
         .target(name: "CoreSpotlight", dependencies: [.product(name: "WebFoundation", package: "WebGraphics"), .product(name: "WebGraphics", package: "WebGraphics")],
                 swiftSettings: [.treatAllWarnings(as: .error)]),
         // The language of a text, told by its script and, for Latin text, by its common words.
-        .target(name: "NaturalLanguage", dependencies: [.product(name: "WebFoundation", package: "WebGraphics")],
+        .target(name: "NaturalLanguage", dependencies: [.product(name: "WebFoundation", package: "WebGraphics"), .product(name: "WebGraphics", package: "WebGraphics")],
                 swiftSettings: [.treatAllWarnings(as: .error)]),
         // The on-device language model's API (iOS 26): the model reports itself unavailable, as
         // a browser has none, and requests fail as on a device whose model isn't ready.
