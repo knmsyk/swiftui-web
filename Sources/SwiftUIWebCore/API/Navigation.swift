@@ -261,7 +261,7 @@ public struct NavigationLink<Label: View, Destination: View>: View {
             // A list row: the row itself is the press target (`ListContentNode`).
             label.layoutValue(key: NavigationLinkActivationKey.self, value: action)
         } else {
-            Button(action: action.run) { label }.disabled(!isEnabled)
+            Button(action: action.run) { _LinkLabel(label: label) }.disabled(!isEnabled)
         }
     }
 }
@@ -346,6 +346,15 @@ extension NavigationLink where Label == Text {
         self.init(destination: destination(), tag: tag, selection: selection) { Text(title) }
     }
 }
+
+/// A link's label in the button that draws it: an iOS bar sets it closer to its capsule's ends
+/// than a button's title.
+struct _LinkLabel<Label: View>: View {
+    let label: Label
+    var body: some View { label }
+}
+extension _LinkLabel: _IconLikeLabel where Label: _IconLikeLabel {}
+extension _LinkLabel: _TitledIconLabel where Label: _TitledIconLabel {}
 
 package struct NavigationLinkActivationKey: LayoutValueKey {
     package static let defaultValue: _ActionBox? = nil

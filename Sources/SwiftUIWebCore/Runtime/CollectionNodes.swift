@@ -261,6 +261,14 @@ package final class SectionNode<Parent: View, Content: View, Footer: View>:
         // to the tertiary label (iOS 27 captures: 187 over the 242 ground, a plain header 133).
         if !footer, environment.platformProfile.isIOS { styled._foregroundHierarchyBase = _HierarchyBase(color: styled.foregroundColor) }
         if footer { styled._linePitchAdjustment = styling.footerLinePitchAdjustment }
+        if !footer, environment.platformProfile.isIOS {
+            // The header's colour is what the levels inside it are of: `.secondary` text in a header
+            // is half the header's (iOS 27 Simulator: 187, 187, 193 on the grouped ground). A
+            // button in a header keeps the control's own font and plain label.
+            styled._foregroundHierarchyBase = _HierarchyBase(color: styled.foregroundColor)
+            styled._sectionHeaderFont = styled.font
+            styled._labelIconLayout = nil
+        }
         styled._sectionStyling = nil
         return styled
     }

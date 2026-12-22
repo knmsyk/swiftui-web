@@ -79,7 +79,7 @@ package final class MenuButtonNode: LayoutNode<_MenuHost>, _Interactive {
         let labelSize = target?.sizeThatFits(plainLabel ? proposal : .unspecified) ?? .zero
         if plainLabel { return Plan(size: labelSize, label: CGRect(origin: .zero, size: labelSize), dividerX: nil) }
         if inToolbar {
-            let size = CGSize(width: max(36, labelSize.width + 16), height: 36)
+            let size = CGSize(width: max(36, labelSize.width + 2 * _ToolbarPlatter.titlePadding), height: 36)
             return Plan(size: size, label: CGRect(x: (size.width - labelSize.width) / 2, y: (36 - labelSize.height) / 2, width: labelSize.width, height: labelSize.height), dividerX: nil)
         }
         if borderless {
@@ -141,11 +141,12 @@ package final class MenuButtonNode: LayoutNode<_MenuHost>, _Interactive {
             return
         }
         if inToolbar {
-            let radius = bounds.height / 2
-            list.append(.fillRRect(bounds, cornerRadius: radius, black(isOpen ? 0.15 : 0.016)))
+            let bounds = bounds.insetBy(dx: -_ToolbarPlatter.outset, dy: -_ToolbarPlatter.outset)
+            let radius = bounds.height / 2, active = environment.appearsActive
+            list.append(.fillRRect(bounds, cornerRadius: radius, _ToolbarPlatter.fill(pressed: isOpen, active: active).resolve(in: environment)))
             var ring = Path()
             ring.addRoundedRect(in: bounds.insetBy(dx: 0.25, dy: 0.25), cornerSize: CGSize(width: radius - 0.25, height: radius - 0.25))
-            list.append(.strokePath(ring, style: StrokeStyle(lineWidth: 0.5), black(0.21)))
+            list.append(.strokePath(ring, style: StrokeStyle(lineWidth: 0.5), _ToolbarPlatter.ring(active: active).resolve(in: environment)))
             if let target { target.paint(into: &list, context: context.child(at: target.presentedFrame)) }
             return
         }

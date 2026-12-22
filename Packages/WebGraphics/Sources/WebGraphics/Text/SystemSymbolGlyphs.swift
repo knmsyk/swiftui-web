@@ -45,6 +45,10 @@ public enum SystemSymbolGlyphs {
         didSet { suppliedNames = Set(supplied.keys) }
     }
 
+    /// A supplied glyph's outline at another font weight (100...900), for hosts whose glyph font
+    /// has a face per weight; nil draws the `supplied` outline at every weight.
+    public static var suppliedAtWeight: ((_ name: String, _ weight: Int) -> SymbolGlyphOutline?)?
+
     /// The names `supplied` holds, readable from any context (`UIImage(systemName:)`); set
     /// once by the host before views are made.
     nonisolated(unsafe) public private(set) static var suppliedNames: Set<String> = []

@@ -23,6 +23,7 @@ package protocol _ListGroundProviding: AnyObject {
 @MainActor
 package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Content>>, _Interactive, _KeyHandling, _ListGroundProviding, _DropTarget, _FrameSubscriber, _SwipeWheelReceiving {
     package var _groundColor: Color? { profile.cards && (_hasContent || !PlatformMetrics.listEmptyShowsWindow) ? profile.background : nil }
+    /// A section's header counts: a list with a titled section and no rows keeps its ground (iOS 27).
     package var _hasContent: Bool { !elements.isEmpty }
     package private(set) var child: TypedNode<Content>!
     private let identifier: Int
@@ -1268,7 +1269,14 @@ package struct SectionStylingKey: EnvironmentKey {
     package static let defaultValue: _SectionStyling? = nil
 }
 
+package struct SectionHeaderFontKey: EnvironmentKey { package static let defaultValue: Font? = nil }
+
 extension EnvironmentValues {
+    /// Inside an iOS section header: the font the header gives its text, which its buttons do not take.
+    package var _sectionHeaderFont: Font? {
+        get { self[SectionHeaderFontKey.self] }
+        set { self[SectionHeaderFontKey.self] = newValue }
+    }
     package var _sectionStyling: _SectionStyling? {
         get { self[SectionStylingKey.self] }
         set { self[SectionStylingKey.self] = newValue }

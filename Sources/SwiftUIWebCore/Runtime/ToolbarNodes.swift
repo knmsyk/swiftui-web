@@ -167,7 +167,7 @@ struct _ToolbarBarView: View {
     private var toggleButton: some View {
         Group {
             if let sidebarToggle {
-                Button(action: sidebarToggle) { Image(systemName: "sidebar.leading") }.accessibilityLabel(Text("Toggle Sidebar")).help("Toggle Sidebar")
+                Button(action: sidebarToggle) { Image(systemName: "sidebar.leading").modifier(_ToolbarSymbolWeight()) }.accessibilityLabel(Text("Toggle Sidebar")).help("Toggle Sidebar")
             }
         }
     }
@@ -203,9 +203,10 @@ struct _ToolbarBarView: View {
                     }
                     .padding(.leading, windowButtonsWidth)
                     .padding(.trailing, 8)
-                    .frame(width: sidebarWidth)
+                    // As tall as the bar, so that the clip leaves the platters' rings whole.
+                    .frame(width: sidebarWidth, height: Runtime.toolbarHeight)
                     .clipped()
-                    detailItems.padding(.leading, 10.5).padding(.trailing, 8)
+                    detailItems.padding(.leading, 8).padding(.trailing, 8)
                 }
             } else {
                 HStack(spacing: 8) {
@@ -219,8 +220,10 @@ struct _ToolbarBarView: View {
         .frame(height: Runtime.toolbarHeight)
         .buttonStyle(_ToolbarButtonStyle())
         .font(.system(size: 13, weight: .semibold))
-        // A title-and-icon label in the bar sets its title 4.5 pt after the symbol's ink (a
-        // captured macOS 27 window), closer than elsewhere.
+        // The bar draws its symbols large (macOS 27.3 window: a 13.5 pt plus, a 19.5 × 15 sidebar).
+        .imageScale(.large)
+        // A title-and-icon menu in the bar sets its title 4.5 pt after the symbol's ink (a
+        // captured macOS 27 window); a button's label keeps the usual gap (`_ToolbarButtonStyle`).
         .environment(\._labelIconToTitleSpacing, 3)
         // An inactive window's items are grey (178 over white); colours they set stay.
         .transformEnvironment(\.self) { environment in
@@ -250,7 +253,8 @@ struct _ToolbarBarView: View {
 struct _ToolbarButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .padding(.horizontal, 8)
+            .environment(\._labelIconToTitleSpacing, nil)   // macOS 27.3: 10 pt from ink to ink
+            .padding(.horizontal, configuration._labelIsIcon ? _ToolbarPlatter.symbolPadding : _ToolbarPlatter.titlePadding)
             .frame(minWidth: 36, minHeight: 36, maxHeight: 36)
             .background(_ToolbarPlatter(pressed: configuration.isPressed))
     }
@@ -259,15 +263,33 @@ struct _ToolbarButtonStyle: ButtonStyle {
 /// A toolbar item's platter: macOS 27's glass pill as a captured window shows it, a near-white
 /// capsule in a half-point ring (a 1.6 % ink fill, a 21 % ring), darker while pressed.
 struct _ToolbarPlatter: View {
+    /// Between the item's sides and its label: closer around a label with a symbol (macOS 27.3
+    /// window: the sidebar button 36 pt wide around a 19.5 pt symbol).
+    static let titlePadding: CGFloat = 7.5
+    static let symbolPadding: CGFloat = 6.25
+    /// The ring runs just outside the item's 36 pt frame.
+    static let outset: CGFloat = 0.5
+
+    /// An inactive window's platter is a grey capsule in a black ring in both appearances
+    /// (macOS 27.3 window: 240 in 212 over white, 59 in 26 over a dark bar of 39).
+    static func fill(pressed: Bool, active: Bool) -> Color {
+        pressed ? ink(0.15) : active ? ink(0.016) : Color(storage: .dynamic(light: RGBA(r: 0, g: 0, b: 0, a: 0.059), dark: RGBA(r: 255, g: 255, b: 255, a: 0.093)))
+    }
+    static func ring(active: Bool) -> Color {
+        active ? ink(0.21) : Color(storage: .dynamic(light: RGBA(r: 0, g: 0, b: 0, a: 0.165), dark: RGBA(r: 0, g: 0, b: 0, a: 0.33)))
+    }
+
+    private static func ink(_ alpha: Double) -> Color { Color.primary.opacity(alpha) }
+
     var pressed = false
     @Environment(\.appearsActive) private var appearsActive
     @Environment(\._toolbarPlatterHidden) private var hidden
     var body: some View {
-        // `sharedBackgroundVisibility(.hidden)` leaves the item bare. An inactive window's
-        // platters are a grey capsule in a darker ring (macOS 26.2: 240 in 191 over white).
+        // `sharedBackgroundVisibility(.hidden)` leaves the item bare.
         if !hidden {
-            Capsule().fill(Color.primary.opacity(pressed ? 0.15 : appearsActive ? 0.016 : 0.059))
-                .overlay(Capsule().strokeBorder(Color.primary.opacity(appearsActive ? 0.21 : 0.25), lineWidth: 0.5))
+            Capsule().fill(Self.fill(pressed: pressed, active: appearsActive))
+                .overlay(Capsule().strokeBorder(Self.ring(active: appearsActive), lineWidth: 0.5))
+                .padding(-Self.outset)
         }
     }
 }
@@ -628,11 +650,12 @@ struct _IOSBarItemsView: View {
         horizontalSizeClass == .regular ? PlatformMetrics.navigationBarRegularItemInset : PlatformMetrics.navigationBarItemInset
     }
 
-    private func item(_ data: _ToolbarItemData, sharedGlass: Bool = false) -> some View {
+    private func item(_ data: _ToolbarItemData, sharedGlass: Bool = false, outerGlass: Bool = false) -> some View {
         data.view
             .environment(\._iOSBarItem, true)
             .environment(\._iOSBarSharedGlass, sharedGlass)
-            .buttonStyle(_IOSBarButtonStyle(prominent: data.placement.isProminentOnIOS))
+            .environment(\._iOSBarOuterGlass, outerGlass)
+            .buttonStyle(_IOSBarButtonStyle(confirmation: data.placement.isProminentOnIOS))
             .font(.body)
             .imageScale(PlatformMetrics.navigationBarImageScale)
             .fixedSize(horizontal: true, vertical: false)
@@ -654,22 +677,31 @@ struct _IOSBarItemsView: View {
     }
 
     private func pills(_ group: ToolbarItemPlacement.Group) -> some View {
-        ForEach(Array(runs(group).enumerated()), id: \.offset) { entry in
-            if entry.element.count == 1, entry.element[0].isGroup, !entry.element[0].placement.isProminentOnIOS {
-                // A `ToolbarItemGroup`'s plain items share one capsule too (iOS 27: a search
-                // button and a "…" menu in one group sit in a single glass pill).
-                HStack(spacing: PlatformMetrics.navigationBarSharedItemSpacing) { item(entry.element[0], sharedGlass: true) }
-                    .padding(.horizontal, PlatformMetrics.navigationBarSharedInset)
-                    .background(_IOSBarGlass(prominent: false, isPressed: false))
-            } else if entry.element.count == 1 {
-                item(entry.element[0])
-            } else {
-                HStack(spacing: PlatformMetrics.navigationBarSharedItemSpacing) {
-                    ForEach(Array(entry.element.enumerated()), id: \.offset) { item($0.element, sharedGlass: true) }
+        let pills = Array(runs(group).enumerated())
+        return ForEach(pills, id: \.offset) { entry in
+            pill(entry.element).padding(.trailing, entry.offset < pills.count - 1 ? PlatformMetrics.navigationBarPillSpacing - PlatformMetrics.navigationBarItemSpacing : 0)
+        }
+    }
+
+    @ViewBuilder private func pill(_ run: [_ToolbarItemData]) -> some View {
+        if run.count == 1, run[0].isGroup, !run[0].placement.isProminentOnIOS {
+            // A `ToolbarItemGroup`'s plain items share one capsule too (iOS 27: a search
+            // button and a "…" menu in one group sit in a single glass pill).
+            HStack(spacing: PlatformMetrics.navigationBarSharedItemSpacing) { item(run[0], sharedGlass: true) }
+                .modifier(_IOSBarSharedCapsule())
+        } else if run.count == 1 {
+            // The capsule goes around the item as the bar gets it: a frame outside the button
+            // widens it (iPadOS and iOS 27: a "…" menu framed 44 wide in a 53 pt capsule).
+            item(run[0], outerGlass: true)
+                .frame(height: PlatformMetrics.navigationBarItemHeight)
+                .backgroundPreferenceValue(_IOSBarOuterGlassKey.self) { glass in
+                    if let glass { _IOSBarGlass(prominent: false, isPressed: glass.isPressed).opacity(glass.opacity) }
                 }
-                .padding(.horizontal, PlatformMetrics.navigationBarSharedInset)
-                .background(_IOSBarGlass(prominent: false, isPressed: false))
+        } else {
+            HStack(spacing: PlatformMetrics.navigationBarSharedItemSpacing) {
+                ForEach(Array(run.enumerated()), id: \.offset) { item($0.element, sharedGlass: true) }
             }
+            .modifier(_IOSBarSharedCapsule())
         }
     }
 
@@ -696,10 +728,52 @@ struct _IOSBarItemsView: View {
 /// action) in a 36 pt capsule of glass (approximate: a faint rim and a soft shadow over the
 /// bar, the interior a touch lighter than what is behind it), pressed darker.
 struct _IOSBarButtonStyle: ButtonStyle {
-    let prominent: Bool
+    /// A confirmation action's button: filled with the tint around a `Label`, plain glass around a
+    /// title, semibold, or a bare `Image` (iOS 27 Simulator; ios/sheet/nav's "Add"). The confirm
+    /// role fills it whatever it shows.
+    let confirmation: Bool
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.modifier(_IOSBarPill(prominentWhenEnabled: prominent, isPressed: configuration.isPressed, iconOnly: configuration._labelIsIcon))
+        let isIcon = configuration._labelIsIcon
+        configuration.label.modifier(_IOSBarPill(prominentWhenEnabled: configuration.role == .confirm || (confirmation && configuration._labelIsLabel),
+                                                 emphasized: confirmation, isPressed: configuration.isPressed, iconOnly: isIcon, titled: configuration._labelIsText))
     }
+}
+
+/// The one capsule around bar items that share it: as tall as any other, whatever its items ask
+/// for (iPadOS 27: two items framed 44 × 44 in a capsule 45 tall).
+struct _IOSBarSharedCapsule: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, PlatformMetrics.navigationBarSharedInset)
+            .frame(height: PlatformMetrics.navigationBarItemHeight)
+            .background(_IOSBarGlass(prominent: false, isPressed: false))
+    }
+}
+
+/// The title of a `Label` in a bar item whose label shows as a symbol by itself: a style set on it
+/// (`.labelStyle(.titleOnly)`) shows the title, which takes a title's room in the capsule.
+struct _IOSBarShownTitle: ViewModifier {
+    @Environment(\._iOSBarPadsShownTitles) private var pads
+
+    func body(content: Content) -> some View {
+        content.padding(.horizontal, pads ? PlatformMetrics.navigationBarItemPadding : 0)
+    }
+}
+
+package struct IOSBarPadsShownTitlesKey: EnvironmentKey { package static let defaultValue = false }
+extension EnvironmentValues {
+    /// Inside an iOS bar item's label that is a symbol unless it shows a title of its own.
+    package var _iOSBarPadsShownTitles: Bool {
+        get { self[IOSBarPadsShownTitlesKey.self] }
+        set { self[IOSBarPadsShownTitlesKey.self] = newValue }
+    }
+}
+
+/// How the glass drawn around a bar item looks, told by the button or menu inside it.
+struct _IOSBarOuterGlassKey: PreferenceKey {
+    struct Glass: Equatable { var opacity: Double; var isPressed: Bool }
+    static var defaultValue: Glass? { nil }
+    static func reduce(value: inout Glass?, nextValue: () -> Glass?) { value = value ?? nextValue() }
 }
 
 /// The glass pill of an iOS 26 bar item: buttons (through `_IOSBarButtonStyle`) and menus wear it.
@@ -707,14 +781,22 @@ struct _IOSBarPill: ViewModifier {
     /// A confirmation action: tinted glass while enabled; disabled, it is a plain item (iOS 27).
     let prominentWhenEnabled: Bool
     private var prominent: Bool { prominentWhenEnabled && isEnabled }
+    /// A confirmation action's title is semibold on plain glass too; a symbol keeps its weight
+    /// in either (iOS 27 Simulator: a checkmark on the tint).
+    var emphasized = false
     var isPressed = false
     var iconOnly = false
+    /// The label is a title; one built of several views sits closer to the capsule's ends.
+    var titled = true
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\._tint) private var tint
+    @Environment(\._iOSBarOuterGlass) private var outerGlass
+
+    private var opacity: Double { isPressed ? 0.7 : isEnabled ? 1 : PlatformMetrics.disabledBarItemOpacity }
 
     func body(content: Content) -> some View {
         glass(content
-            .fontWeight(prominent ? .semibold : nil)
+            .fontWeight(!iconOnly && (prominent || (emphasized && isEnabled)) ? .semibold : nil)
             // Bar items are drawn in the label colour; a confirmation action is prominent glass on iOS 26: white on the tint.
             // A disabled item dims its label like other controls and fades the whole pill
             // (iOS 27: the label about 11% black over white).
@@ -722,18 +804,53 @@ struct _IOSBarPill: ViewModifier {
                              : !isEnabled ? AnyShapeStyle(Color.primary.opacity(isSystemEditButton ? PlatformMetrics.disabledEditButtonLabelOpacity : PlatformMetrics.disabledBarItemLabelOpacity))
                              // An explicit `tint` colours the item (iOS 27 captures of a tinted app); otherwise the label colour.
                              : tint.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.primary))
-            .padding(.horizontal, iconOnly ? PlatformMetrics.navigationBarIconPadding : PlatformMetrics.navigationBarItemPadding)
+            .modifier(_IOSBarItemPadding(iconOnly: iconOnly, titled: titled, shared: sharedGlass))
             .frame(minWidth: PlatformMetrics.navigationBarItemHeight, minHeight: PlatformMetrics.navigationBarItemHeight, maxHeight: PlatformMetrics.navigationBarItemHeight))
         // The glass reaches `navigationBarGlassOutset` past the item's frame (iOS 27: a 36 pt
         // item in a 44 pt capsule, ios/search/empty-list).
-        .opacity(isPressed ? 0.7 : isEnabled ? 1 : PlatformMetrics.disabledBarItemOpacity)
+        .opacity(opacity)
+        .preference(key: _IOSBarOuterGlassKey.self, value: outerGlass && !prominent ? .init(opacity: opacity, isPressed: isPressed) : nil)
     }
 
     @Environment(\._iOSBarSharedGlass) private var sharedGlass
     @Environment(\._isSystemEditButton) private var isSystemEditButton
 
     @ViewBuilder private func glass(_ content: some View) -> some View {
-        if sharedGlass { content } else { content.background(_IOSBarGlass(prominent: prominent, isPressed: isPressed)) }
+        if sharedGlass || (outerGlass && !prominent) { content } else { content.background(_IOSBarGlass(prominent: prominent, isPressed: isPressed)) }
+    }
+}
+
+/// The sides of a bar item's label inside its capsule (iOS 27): 12 pt for a title, 6 for a label
+/// built of several views (a title and a chevron, 95 wide in a 103 pt capsule) or a link's. A
+/// symbol alone has none, unless a style of its own shows its title (26 and 28 pt symbols fill the same 44 pt circle as a plus); beside
+/// another in one capsule it has 7.5, less when it is framed wider than 28: a frame of 44 takes 43.
+struct _IOSBarItemPadding: ViewModifier {
+    let iconOnly: Bool
+    let titled: Bool
+    let shared: Bool
+
+    func body(content: Content) -> some View {
+        if iconOnly, shared {
+            _SymbolSides { content.environment(\._iOSBarPadsShownTitles, true) }
+        } else if iconOnly {
+            content.environment(\._iOSBarPadsShownTitles, true)
+        } else {
+            content.padding(.horizontal, (titled ? PlatformMetrics.navigationBarItemPadding : PlatformMetrics.navigationBarViewPadding)
+                + (shared ? PlatformMetrics.navigationBarSharedTitlePadding : 0))
+        }
+    }
+
+    struct _SymbolSides: Layout {
+        private func side(_ width: CGFloat) -> CGFloat { min(PlatformMetrics.navigationBarSharedIconPadding, max(-0.5, (43 - width) / 2)) }
+
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+            let size = subviews.first?.sizeThatFits(proposal) ?? .zero
+            return CGSize(width: size.width + 2 * side(size.width), height: size.height)
+        }
+
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+            subviews.first?.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: proposal)
+        }
     }
 }
 
@@ -741,11 +858,18 @@ struct _IOSBarPill: ViewModifier {
 struct _IOSBarGlass: View {
     let prominent: Bool
     let isPressed: Bool
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\._tint) private var tint
+
+    /// Dark glass lifts the ground as the back button's does.
+    private var plainAlpha: Double {
+        colorScheme == .dark ? PlatformMetrics.navigationBackFillDark.alpha * (isPressed ? 1.5 : 1) : isPressed ? 0.3 : 0.45
+    }
 
     var body: some View {
         Capsule()
-            .fill(prominent ? AnyShapeStyle(Color.accentColor.opacity(isPressed ? 0.7 : 1))
-                            : AnyShapeStyle(Color(.sRGB, white: 1, opacity: isPressed ? 0.3 : 0.45)))
+            .fill(prominent ? AnyShapeStyle((tint ?? Color.accentColor).opacity(isPressed ? 0.7 : 1))
+                            : AnyShapeStyle(Color(.sRGB, white: 1, opacity: plainAlpha)))
             .shadow(color: Color(.sRGB, white: 0, opacity: 0.08), radius: 4, y: 2)
             .overlay(_IOSGlassRim(alpha: PlatformMetrics.navigationBarGlassRimAlpha))
             .padding(-PlatformMetrics.navigationBarGlassOutset)
@@ -757,11 +881,12 @@ struct _IOSBarGlass: View {
 /// and the tab capsule read about a quarter black at their sides, a tenth on top).
 struct _IOSGlassRim: View {
     let alpha: Double
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let side = max(alpha, PlatformMetrics.glassRimSideAlpha)
-        if side == alpha {
-            Capsule().strokeBorder(Color(.sRGB, white: 0, opacity: alpha), lineWidth: 0.5)
+        if colorScheme == .dark || side == alpha {
+            Capsule().strokeBorder(Color(.sRGB, white: colorScheme == .dark ? 1 : 0, opacity: alpha), lineWidth: 0.5)
         } else {
             Capsule().strokeBorder(LinearGradient(stops: [.init(color: Color(.sRGB, white: 0, opacity: alpha), location: 0),
                                                           .init(color: Color(.sRGB, white: 0, opacity: side), location: 0.5),
@@ -782,6 +907,15 @@ extension EnvironmentValues {
     }
 }
 
+package struct IOSBarOuterGlassKey: EnvironmentKey { package static let defaultValue = false }
+extension EnvironmentValues {
+    /// Inside an iOS bar item whose capsule the bar draws around the whole item.
+    package var _iOSBarOuterGlass: Bool {
+        get { self[IOSBarOuterGlassKey.self] }
+        set { self[IOSBarOuterGlassKey.self] = newValue }
+    }
+}
+
 /// An iOS screen's bottom toolbar (`ToolbarItem(placement: .bottomBar)`): the items in a row
 /// across the bottom of the navigation stack, each in the bar's glass pills; an item that
 /// spaces itself (`HStack { Spacer(); Button }`) takes the row's free width. Unmeasured: the
@@ -793,7 +927,7 @@ struct _IOSBottomBarItemsView: View {
         HStack(spacing: PlatformMetrics.navigationBarItemSpacing) {
             ForEach(Array(items.enumerated()), id: \.offset) { entry in
                 entry.element.view
-                    .buttonStyle(_IOSBarButtonStyle(prominent: entry.element.placement.isProminentOnIOS))
+                    .buttonStyle(_IOSBarButtonStyle(confirmation: entry.element.placement.isProminentOnIOS))
                     .font(.body)
                     .modifier(_ToolbarItemEnvironment(captured: entry.element.environment))
             }

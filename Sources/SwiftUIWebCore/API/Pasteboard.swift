@@ -57,15 +57,25 @@ extension View {
 
 /// A button that pastes the pasteboard's values of a type; disabled while there are none.
 ///
-/// iOS draws the system paste control: a tinted button with a white label, the whole control at
-/// a quarter of its opacity while there is nothing to paste (iOS 27 Simulator: an icon-only small
-/// capsule 41 × 34 pt reads its tint at 25 % over white with the glyph near white).
+/// iOS draws the system paste control: a regular button's size whatever the control size, in the
+/// tint with a white label and a small-scale symbol, the whole at a quarter of its opacity while
+/// disabled or with nothing to paste. Its corners are 6 pt; a capsule or circle border shape
+/// makes it a capsule (iOS 27 Simulator: icon only 41 × 34⅓ pt, title and icon 108⅔ × 34⅓).
 public struct PasteButton<T: Transferable>: View {
     package let onPaste: ([T]) -> Void
     @Environment(\._pasteboardGeneration) private var generation
     @Environment(\._pasteboardProbe) private var probe
     @Environment(\.platformProfile) private var profile
     @Environment(\._tint) private var tint
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.buttonBorderShape) private var borderShape
+
+    private var shape: AnyShape {
+        switch borderShape.kind {
+        case .capsule, .circle: AnyShape(Capsule())
+        case .automatic, .roundedRectangle: AnyShape(RoundedRectangle(cornerRadius: 6))
+        }
+    }
 
     public init(payloadType: T.Type = T.self, onPaste: @escaping ([T]) -> Void) {
         self.onPaste = onPaste
@@ -77,14 +87,17 @@ public struct PasteButton<T: Transferable>: View {
             Button {
                 onPaste(available)
             } label: {
-                Label("Paste", systemImage: "doc.on.clipboard")
+                Label("Paste", systemImage: "doc.on.clipboard.fill")
+                    .font(.body)
+                    .imageScale(.small)
                     .foregroundStyle(Color.white)
-                    .padding(.horizontal, 11)
-                    .frame(minHeight: 34)
-                    .background(Capsule().fill(tint ?? Color.accentColor))
+                    .padding(.horizontal, PlatformMetrics.buttonHorizontalPadding)
+                    .frame(minHeight: PlatformMetrics.buttonHeight)
+                    .background(shape.fill(tint ?? Color.accentColor))
+                    .compositingGroup()
+                    .opacity(available.isEmpty || !isEnabled ? 0.25 : 1)
             }
-            .buttonStyle(.plain)
-            .opacity(available.isEmpty ? 0.25 : 1)
+            .buttonStyle(_PasteButtonStyle())
             .allowsHitTesting(!available.isEmpty)
             .id(generation)
         } else {
@@ -96,6 +109,13 @@ public struct PasteButton<T: Transferable>: View {
             .disabled(available.isEmpty)
             .id(generation)
         }
+    }
+}
+
+/// The paste control draws its own look, disabled or not.
+struct _PasteButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 

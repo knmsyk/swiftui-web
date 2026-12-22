@@ -253,15 +253,20 @@ extension PlatformMetricsTable {
         t.tabBarRimSideAlpha = 0.31                                    // and at its sides
         t.tabBarRimHighlight = 0.9
         t.navigationBarImageScale = .large
-        t.navigationBarIconPadding = 6
+        t.navigationBarViewPadding = 6
         t.listGroupedContentInset = 16                                 // iOS 27 (ios/list goldens on the 17e): a row's content 16 in from its card
         t.listEmptyFooterHeight = 32.0 / 3                             // iOS 27 (17e capture): an empty footer stack, 45.67 to the next card
         t.listEmptyHeaderHeight = 8                                    // iOS 27 (17e capture): a first header of an empty stack, its card 28 below the title area
-        t.navigationBarSharedItemSpacing = 17                         // iOS 27 (17e capture): three large-scale icon items about 55 apart in a 159 pt capsule
-        t.navigationBarSharedInset = 2
+        // iOS 27 (17e, iPad A16): symbols 53 to 57 apart, 30 between their frames and 11.5 from the
+        // capsule's ends; two framed 44 wide 58 apart in 109. Titles keep the room they had.
+        t.navigationBarSharedItemSpacing = 15
+        t.navigationBarSharedIconPadding = 7.5
+        t.navigationBarSharedTitlePadding = 2
+        t.navigationBarSharedInset = 0
         t.listEmptyShowsWindow = true                                  // ios/search/empty-list: white behind an empty grouped list
         t.navigationBarGlassRimAlpha = 0.1
         t.navigationBackFill = RGBA(r: 255, g: 255, b: 255, a: 0.38)  // iOS 27 (17e): the back circle lifts the grouped ground 242 → 247
+        t.navigationBackFillDark = RGBA(r: 255, g: 255, b: 255, a: 0.1216)  // iOS 27 (17e): black → 31
         t.disabledBarItemLabelOpacity = 0.32
         t.disabledEditButtonLabelOpacity = 0.24                        // iOS 27 (ios/nav/bar-items): a disabled EditButton is lighter (179 over 243)
         t.searchFieldFill = RGBA(r: 252, g: 253, b: 255, a: 0.67)      // (248) over the grouped ground

@@ -772,6 +772,10 @@ public enum SystemSymbolGlyphs {{
     /// outline filled, nonzero winding, no stroke). Empty unless a host fills it.
     public static var supplied: [String: (SymbolGlyph, SymbolGlyphOutline)] = [:]
 
+    /// A supplied glyph's outline at another font weight (100...900), for hosts whose glyph font
+    /// has a face per weight; nil draws the `supplied` outline at every weight.
+    public static var suppliedAtWeight: ((_ name: String, _ weight: Int) -> SymbolGlyphOutline?)?
+
     public static func glyph(named name: String) -> (SymbolGlyph, SymbolGlyphOutline)? {{
         if let own = supplied[name] {{ return own }}
         guard let glyph = table[name], let outline = outline(for: glyph.icon) else {{ return nil }}
