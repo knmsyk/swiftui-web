@@ -860,14 +860,18 @@ extension _InspectorColumn: ViewModifier {
 }
 
 /// The inspector column's ground: on macOS the sidebar's panel shade (a captured macOS 27
-/// window's inspector is 251 against the content's white), nothing on iPadOS.
+/// window's inspector is 251 against the content's white, 242 when the window is inactive, as the
+/// sidebar), nothing on iPadOS.
 struct _InspectorGround: View {
     @Environment(\.platformProfile) private var profile
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appearsActive) private var appearsActive
 
     var body: some View {
         if profile.isIOS {
             Color.clear
+        } else if !appearsActive {
+            Color(colorScheme == .dark ? PlatformMetrics.sidebarInactivePanelColorDark : PlatformMetrics.sidebarInactivePanelColor)
         } else {
             Color(colorScheme == .dark ? PlatformMetrics.sidebarPanelColorDark : PlatformMetrics.sidebarPanelColor)
         }
