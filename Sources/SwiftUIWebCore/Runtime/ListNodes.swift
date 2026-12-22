@@ -111,7 +111,9 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                     element.isSectionStart = start; start = false
                     result.append(element)
                 }
-                walk(section._contentNode, id: id, owner: owner, offset: offset, sectionStart: &start, wrap: wrap)
+                if !section._isCollapsed {
+                    walk(section._contentNode, id: id, owner: owner, offset: offset, sectionStart: &start, wrap: wrap)
+                }
                 for footer in section._footerNode.layoutChildren {
                     var element = Element(kind: .footer, node: wrap(footer), id: nil)
                     element.isSectionStart = start; start = false
@@ -205,6 +207,10 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
             if index > 0, element.isSectionStart || (emptyFooters.contains(index - 1) && element.kind == .row) {
                 if !iOSLayout {
                     y += PlatformMetrics.listSectionSpacing
+                } else if element.kind == .footer, index > 0, elements[index - 1].kind != .header {
+                    // iOS: a section of only a footer sits a section's gap below the card above
+                    // (iOS 27, 17e capture: its text 52 below that card, not 8).
+                    y += profile.sectionGap ?? profile.topInset
                 } else if element.kind == .row, previousIsRow {
                     // iOS: a card without a header sits the top inset (35) below the previous
                     // card (ios/representable/form); headers and footers carry their own gaps.
@@ -214,11 +220,16 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                     if let top = element.node.environment._listSectionMargins?.top {
                         y += top
                     } else {
-                        switch environment._listSectionSpacing {
-                        case .custom(let spacing)?: y += spacing
-                        case .compact?: y += PlatformMetrics.listGroupedCompactSectionSpacing
-                        default: y += profile.sectionGap ?? profile.topInset
+                        // Each section brings half of its own spacing: a `.compact` section after a
+                        // default one is (35 + 12) / 2 below it (iOS 27, 17e capture).
+                        func spacing(_ node: ViewNode) -> CGFloat {
+                            switch node.environment._listSectionSpacing ?? environment._listSectionSpacing {
+                            case .custom(let spacing)?: spacing
+                            case .compact?: PlatformMetrics.listGroupedCompactSectionSpacing
+                            default: profile.sectionGap ?? profile.topInset
+                            }
                         }
+                        y += (spacing(elements[index - 1].node) + spacing(element.node)) / 2
                     }
                 }
             } else if iOSLayout, index > 0, element.kind == .row, elements[index - 1].kind == .row, let spacing = environment._listRowSpacing {
@@ -235,7 +246,7 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                 let afterFooter = index > 0 && elements[index - 1].kind == .footer
                 var top = index == 0 ? profile.firstHeaderTop : afterFooter ? PlatformMetrics.listGroupedFooterToHeader : profile.headerTop
                 if index > 0, !afterFooter {
-                    switch environment._listSectionSpacing {
+                    switch element.node.environment._listSectionSpacing ?? environment._listSectionSpacing {
                     case .custom(let spacing)?: top = spacing + PlatformMetrics.listGroupedHeaderPadding
                     case .compact?: top = PlatformMetrics.listGroupedCompactHeaderTop
                     default: break
@@ -243,7 +254,10 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                 }
                 // `listSectionMargins(.top, length)`: the header text starts that far below.
                 if let margin = element.node.environment._listSectionMargins?.top { top = margin }
-                let size = element.node.sizeThatFits(ProposedViewSize(width: nil, height: nil))
+                // A header wider than the card's content wraps there, and its slot is as tall as the wrapped text.
+                var size = element.node.sizeThatFits(ProposedViewSize(width: contentWidth - 2 * profile.contentInset, height: nil))
+                // A header that draws nothing (an empty stack) still keeps a slot.
+                if size == .zero { size.height = PlatformMetrics.listEmptyHeaderHeight }
                 element.contentFrame = CGRect(x: profile.margin + profile.contentInset, y: y + top,
                                               width: min(size.width, contentWidth - 2 * profile.contentInset), height: size.height)
                 element.frame = CGRect(x: 0, y: y, width: width, height: top + size.height + profile.headerBottom)
@@ -385,6 +399,12 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
         var current: CGRect?
         let spaced = environment._listRowSpacing != nil
         for element in elements {
+            // A row with a clear `listRowBackground` shows the grouped background, no card.
+            if element.kind == .row, element.node.layoutValue(for: ListRowBackgroundKey.self)?.isClear == true {
+                if let card = current { cards.append(card) }
+                current = nil
+                continue
+            }
             if element.kind == .row, !(element.isSectionStart && current != nil), !(spaced && current != nil) {
                 current = current.map { $0.union(element.frame) } ?? element.frame
             } else {
@@ -1226,6 +1246,8 @@ package protocol _SectionNodeProviding: AnyObject {
     var _headerNode: ViewNode { get }
     var _contentNode: ViewNode { get }
     var _footerNode: ViewNode { get }
+    /// A collapsible section (`Section(isExpanded:)`) that is collapsed: its content isn't shown.
+    var _isCollapsed: Bool { get }
 }
 
 /// Type-erased access to a `ForEach`'s entries.

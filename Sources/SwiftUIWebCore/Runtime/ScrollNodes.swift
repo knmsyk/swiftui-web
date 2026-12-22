@@ -589,7 +589,15 @@ package final class ScrollNode<Content: View>: LayoutNode<ScrollView<Content>>, 
     private func targetRect(id: AnyHashable) -> CGRect? {
         if let target = targets.first(where: { $0.id == id }) { return target.rect }
         guard let node = identifiedNode(id) else { return nil }
-        let frames = node.layoutChildren.map(\.frameInRoot)
+        var children = node.layoutChildren
+        // iOS: an identified section of a list is its rows; its header is not scrolled to
+        // (UITableView scrolls to the row, the header stays above it, under the bar).
+        if environment.platformProfile.isIOS {
+            let rows = node.descendants(where: { $0 is _SectionNodeProviding })
+                .compactMap { ($0 as? _SectionNodeProviding)?._contentNode.layoutChildren }.flatMap { $0 }
+            if !rows.isEmpty { children = rows }
+        }
+        let frames = children.map(\.frameInRoot)
         guard var union = frames.first else { return nil }
         for frame in frames.dropFirst() { union = union.union(frame) }
         let origin = child.frameInRoot.origin

@@ -82,6 +82,8 @@ open class UIResponder: UIResponderBase {
     @objc open func copy(_ sender: Any?) {}
     @objc open func cut(_ sender: Any?) {}
     @objc open func paste(_ sender: Any?) {}
+    /// Pastes items an app hands over (`UIPasteConfigurationSupporting`): the default does nothing.
+    open func paste(itemProviders: [NSItemProvider]) {}
     @objc open func delete(_ sender: Any?) {}
     @objc open func select(_ sender: Any?) {}
     @objc open func selectAll(_ sender: Any?) {}
@@ -92,6 +94,8 @@ open class UIResponder: UIResponderBase {
     open func copy(_ sender: Any?) {}
     open func cut(_ sender: Any?) {}
     open func paste(_ sender: Any?) {}
+    /// Pastes items an app hands over (`UIPasteConfigurationSupporting`): the default does nothing.
+    open func paste(itemProviders: [NSItemProvider]) {}
     open func delete(_ sender: Any?) {}
     open func select(_ sender: Any?) {}
     open func selectAll(_ sender: Any?) {}

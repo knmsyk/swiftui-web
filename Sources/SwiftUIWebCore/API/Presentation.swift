@@ -751,17 +751,21 @@ extension View {
     /// The adaptations for compact widths and heights separately (see the one-argument form).
     nonisolated public func presentationCompactAdaptation(horizontal: PresentationAdaptation, vertical: PresentationAdaptation) -> some View { self }
 
-    /// An inspector: on iOS at compact width a sheet over the content while the binding is
-    /// true, which is how the runtime always shows it.
+    /// An inspector: a trailing column beside the content on macOS and at regular width, and
+    /// a sheet over the content on iOS at compact width, while the binding is true.
     nonisolated public func inspector<V: View>(isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> V) -> some View {
-        sheet(isPresented: isPresented, content: content)
+        modifier(_InspectorColumn(isPresented: isPresented) { AnyView(content()) })
     }
 
     /// The inspector column's width when it shows as a column; a sheet ignores it.
-    nonisolated public func inspectorColumnWidth(min: CGFloat? = nil, ideal: CGFloat, max: CGFloat? = nil) -> some View { self }
+    nonisolated public func inspectorColumnWidth(min: CGFloat? = nil, ideal: CGFloat, max: CGFloat? = nil) -> some View {
+        modifier(_InspectorColumnWidth(width: ideal))
+    }
 
     /// The inspector column's width when it shows as a column; a sheet ignores it.
-    nonisolated public func inspectorColumnWidth(_ width: CGFloat) -> some View { self }
+    nonisolated public func inspectorColumnWidth(_ width: CGFloat) -> some View {
+        modifier(_InspectorColumnWidth(width: width))
+    }
 
     /// Keeps the presentation this view is in from being dismissed by a press outside it or
     /// Escape (a swipe on iOS); programmatic dismissal still works.
@@ -820,4 +824,83 @@ extension View {
     /// Requests that the presentation have a specific corner radius. Stored only: the runtime's
     /// sheet keeps the platform's radius.
     nonisolated public func presentationCornerRadius(_ cornerRadius: CGFloat?) -> some View { self }
+}
+
+/// `inspector(isPresented:content:)`: a column with a leading divider after the content, or a
+/// sheet on iOS at compact width.
+package struct _InspectorColumn {
+    package let isPresented: Binding<Bool>
+    package let inspector: _PresentationContentBox
+    @Environment(\.platformProfile) private var profile
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    nonisolated package init(isPresented: Binding<Bool>, inspector: @escaping () -> AnyView) {
+        self.isPresented = isPresented
+        self.inspector = _PresentationContentBox(inspector)
+    }
+
+}
+
+extension _InspectorColumn: ViewModifier {
+    package func body(content: Content) -> some View {
+        if profile.isIOS, sizeClass != .regular {
+            content.modifier(_PresentationModifier(kind: .sheet, isPresented: isPresented, onDismiss: nil, content: inspector.make))
+        } else {
+            HStack(spacing: 0) {
+                content.frame(maxWidth: .infinity, maxHeight: .infinity)
+                if isPresented.wrappedValue {
+                    Divider()
+                    inspector.make().environment(\._inInspectorColumn, true)
+                        .frame(maxHeight: .infinity)
+                        .background(_InspectorGround())
+                }
+            }
+        }
+    }
+}
+
+/// The inspector column's ground: on macOS the sidebar's panel shade (a captured macOS 27
+/// window's inspector is 251 against the content's white), nothing on iPadOS.
+struct _InspectorGround: View {
+    @Environment(\.platformProfile) private var profile
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        if profile.isIOS {
+            Color.clear
+        } else {
+            Color(colorScheme == .dark ? PlatformMetrics.sidebarPanelColorDark : PlatformMetrics.sidebarPanelColor)
+        }
+    }
+}
+
+/// `inspectorColumnWidth`: the column's ideal width, when the view shows as a column.
+package struct _InspectorColumnWidth {
+    package let width: CGFloat
+    @Environment(\._inInspectorColumn) private var inColumn
+
+    nonisolated package init(width: CGFloat) { self.width = width }
+
+}
+
+extension _InspectorColumnWidth: ViewModifier {
+    package func body(content: Content) -> some View {
+        if inColumn {
+            content.frame(width: width).frame(maxHeight: .infinity, alignment: .top)
+        } else {
+            content
+        }
+    }
+}
+
+package struct InInspectorColumnKey: EnvironmentKey {
+    package static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Whether the view is an inspector shown as a column.
+    package var _inInspectorColumn: Bool {
+        get { self[InInspectorColumnKey.self] }
+        set { self[InInspectorColumnKey.self] = newValue }
+    }
 }

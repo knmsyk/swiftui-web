@@ -180,6 +180,24 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
         node.descendants(where: { $0 is any _SplitColumnWidthProviding }).compactMap { ($0 as? any _SplitColumnWidthProviding)?.columnWidth }.first
     }
 
+    /// The sidebar's trailing edge from the split's leading edge at a size, while it shows
+    /// beside the other columns.
+    package func sidebarEdge(in size: CGSize) -> CGFloat? {
+        guard !isCompact else { return nil }
+        return plan(size: size).sidebar?.maxX
+    }
+
+    /// Whether a node sits in the sidebar column.
+    package func isInSidebar(_ node: ViewNode) -> Bool {
+        var current: ViewNode? = node
+        while let n = current {
+            if n === sidebar { return true }
+            if n === self { return false }
+            current = n.parent
+        }
+        return false
+    }
+
     private struct Plan {
         var sidebar: CGRect?
         var content: CGRect?

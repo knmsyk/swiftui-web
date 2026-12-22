@@ -294,7 +294,7 @@ struct _PlatformButtonBody: View {
         if profile.isIOS, iOSBarItem, kind == .bordered || kind == .prominent {
             // In an iOS bar a bordered button is the bar's glass pill, a prominent one the tinted
             // pill (iOS 27: a `.borderedProminent` confirmation item is the full 44 pt semibold pill).
-            configuration.label.modifier(_IOSBarPill(prominent: kind == .prominent, isPressed: configuration.isPressed,
+            configuration.label.modifier(_IOSBarPill(prominentWhenEnabled: kind == .prominent, isPressed: configuration.isPressed,
                                                      iconOnly: configuration._labelIsIcon))
         } else if profile.isIOS {
             switch kind {
@@ -517,6 +517,36 @@ extension BorderlessButtonStyle: PrimitiveButtonStyle {
     }
 }
 
+/// The macOS link style: the label in the system link colour, with no border or padding.
+public struct LinkButtonStyle {
+    @preconcurrency nonisolated public init() {}
+}
+
+extension LinkButtonStyle: PrimitiveButtonStyle {
+    public func makeBody(configuration: Configuration) -> some View {
+        Button(configuration).buttonStyle(_LinkButtonBodyStyle())
+    }
+}
+
+/// NSColor.linkColor: (0, 104, 218) in the light appearance, (65, 156, 255) in the dark one;
+/// 70 % while pressed, 50 % while disabled like the plain style.
+struct _LinkButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.colorScheme) private var colorScheme
+    var body: some View {
+        configuration.label
+            .foregroundStyle(colorScheme == .dark ? Color(red: 65 / 255, green: 156 / 255, blue: 1) : Color(red: 0, green: 104 / 255, blue: 218 / 255))
+            .opacity(configuration.isPressed ? 0.7 : (isEnabled ? 1 : PlatformMetrics.buttonPlainDisabledAlpha))
+    }
+}
+
+struct _LinkButtonBodyStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        _LinkButtonBody(configuration: configuration)
+    }
+}
+
 /// A button style that doesn't style or decorate its content while idle.
 public struct PlainButtonStyle {
     @preconcurrency nonisolated public init() {}
@@ -567,6 +597,9 @@ extension PrimitiveButtonStyle where Self == BorderedProminentButtonStyle {
 }
 extension PrimitiveButtonStyle where Self == BorderlessButtonStyle {
     public static var borderless: BorderlessButtonStyle { BorderlessButtonStyle() }
+}
+extension PrimitiveButtonStyle where Self == LinkButtonStyle {
+    public static var link: LinkButtonStyle { LinkButtonStyle() }
 }
 extension PrimitiveButtonStyle where Self == PlainButtonStyle {
     public static var plain: PlainButtonStyle { PlainButtonStyle() }

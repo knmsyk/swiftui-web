@@ -206,6 +206,13 @@ public final class Runtime {
         didSet { if paintsWindowChrome != oldValue { requestFullLayout() } }
     }
     public var chromeShowsTitle = true
+    /// Whether the painted chrome draws the window's three buttons at the bar's leading end (a
+    /// host standing in for a whole window; a browser page and a real title bar have their own).
+    public var paintsWindowButtons = false {
+        didSet { if paintsWindowButtons != oldValue { requestFullLayout() } }
+    }
+    /// Where the bar splits at the sidebar's edge, while a split view's sidebar shows (macOS).
+    package var toolbarSidebarEdge: CGFloat?
     package var toolbarSources: [ToolbarSource] = []
     /// The `toolbar` items registered in the tree, for hosts that show them in their own bars
     /// (a `UIHostingController`'s navigation item).

@@ -100,6 +100,9 @@ public final class UIImage: UIObjectBase, @unchecked Sendable {
     /// (OscarWeather's `data.flatMap(UIImage.init(data:))`); a defaulted `scale:` wouldn't.
     public convenience init?(data: Data) { self.init(data: data, scale: 1) }
 
+    /// The pixel size of an image made from file bytes (zero for others), for `Image(uiImage:)`.
+    public var _pixelSize: CGSize { pixelSize }
+
     /// An image from the file at `path` (PNG, JPEG, GIF or WebP), at the scale its name gives
     /// ("icon@2x.png" is 2); nil when the file can't be read or isn't an image.
     public convenience init?(contentsOfFile path: String) {

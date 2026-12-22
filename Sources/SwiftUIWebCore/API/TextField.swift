@@ -118,6 +118,26 @@ public struct TextField<Label: View>: View {
         commitsOnSubmit = true
     }
 
+    /// Creates a text field for an optional value: nil shows the prompt, and an emptied field sets nil.
+    public init<F: ParseableFormatStyle>(_ titleKey: LocalizedStringKey, value: Binding<F.FormatInput?>, format: F, prompt: Text? = nil)
+    where F.FormatOutput == String, Label == Text {
+        self.init(text: Self.textBinding(value, format: format), prompt: prompt, isSecure: false) { Text(titleKey) }
+        commitsOnSubmit = true
+    }
+
+    @_disfavoredOverload
+    public init<S: StringProtocol, F: ParseableFormatStyle>(_ title: S, value: Binding<F.FormatInput?>, format: F, prompt: Text? = nil)
+    where F.FormatOutput == String, Label == Text {
+        self.init(text: Self.textBinding(value, format: format), prompt: prompt, isSecure: false) { Text(title) }
+        commitsOnSubmit = true
+    }
+
+    public init<F: ParseableFormatStyle>(value: Binding<F.FormatInput?>, format: F, prompt: Text? = nil, @ViewBuilder label: () -> Label)
+    where F.FormatOutput == String {
+        self.init(text: Self.textBinding(value, format: format), prompt: prompt, isSecure: false, label: label)
+        commitsOnSubmit = true
+    }
+
     /// Creates a text field that applies a formatter to a bound value.
     public init<V>(_ titleKey: LocalizedStringKey, value: Binding<V>, formatter: Formatter, prompt: Text? = nil) where Label == Text {
         self.init(text: Self.textBinding(value, formatter: formatter), prompt: prompt, isSecure: false) { Text(titleKey) }
@@ -145,6 +165,14 @@ public struct TextField<Label: View>: View {
     private static func textBinding<F: ParseableFormatStyle>(_ value: Binding<F.FormatInput>, format: F) -> Binding<String> where F.FormatOutput == String {
         Binding(get: { format.format(value.wrappedValue) },
                 set: { text in if let parsed = try? format.parseStrategy.parse(text) { value.wrappedValue = parsed } })
+    }
+
+    private static func textBinding<F: ParseableFormatStyle>(_ value: Binding<F.FormatInput?>, format: F) -> Binding<String> where F.FormatOutput == String {
+        Binding(get: { value.wrappedValue.map { format.format($0) } ?? "" },
+                set: { text in
+                    if text.isEmpty { value.wrappedValue = nil }
+                    else if let parsed = try? format.parseStrategy.parse(text) { value.wrappedValue = parsed }
+                })
     }
 
     private static func textBinding<V>(_ value: Binding<V>, formatter: Formatter) -> Binding<String> {

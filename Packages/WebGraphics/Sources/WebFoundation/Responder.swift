@@ -213,6 +213,24 @@ public final class NSItemProvider: @unchecked Sendable {
         completionHandler?(items[typeIdentifier] ?? (_textTypeIdentifiers.contains(typeIdentifier) ? _text : nil), nil)
     }
 
+    /// The item as a URL (a file or web address registered with it), delivered at once.
+    @discardableResult
+    public func loadObject(ofClass aClass: URL.Type, completionHandler: @escaping @Sendable (URL?, (any Error)?) -> Void) -> Progress {
+        let url = items.values.lazy.compactMap { $0 as? URL }.first
+        completionHandler(url, nil)
+        return Progress(totalUnitCount: 1)
+    }
+
+    /// The item as a string, delivered at once.
+    @discardableResult
+    public func loadObject(ofClass aClass: String.Type, completionHandler: @escaping @Sendable (String?, (any Error)?) -> Void) -> Progress {
+        completionHandler(_text, nil)
+        return Progress(totalUnitCount: 1)
+    }
+
+    public func canLoadObject(ofClass aClass: URL.Type) -> Bool { items.values.contains { $0 is URL } }
+    public func canLoadObject(ofClass aClass: String.Type) -> Bool { _text != nil }
+
     /// The string the item carries, if any.
     public var _text: String? {
         for identifier in registeredTypeIdentifiers where _textTypeIdentifiers.contains(identifier) {

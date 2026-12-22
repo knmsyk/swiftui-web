@@ -328,6 +328,10 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         let reservesTop = !PlatformMetrics.searchShowsScopeBar && environment.platformProfile.isIOS ? runtime.activeSearchScopes != nil : true
         var top: CGFloat = presented && !source.keepsBar && reservesTop ? PlatformMetrics.searchPresentedTopInset : 0
         if scopes != nil { top += PlatformMetrics.searchScopeBandHeight }
+        // iOS: a drawer's field at rest takes a band under the bar instead of one at the bottom.
+        if source.drawer && !presented && environment.platformProfile.isIOS {
+            return SearchChrome(source: source, presented: false, scopes: nil, top: top + _IOSSearchDrawer.bandHeight, bottom: 0)
+        }
         return SearchChrome(source: source, presented: presented, scopes: scopes, top: top,
                             bottom: presented ? PlatformMetrics.searchPresentedBandHeight : PlatformMetrics.searchBandHeight)
     }
@@ -350,7 +354,10 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         // On the window's bottom edge: under a home indicator's safe area the stack's frame ends
         // higher, and the field still sits 28 above the screen's edge (iOS 27).
         let bottomOverhang = environment.platformProfile.isIOS ? runtime.safeAreaInsets.bottom : 0
-        let band = CGRect(x: 0, y: frame.height + bottomOverhang - chrome.bottom, width: frame.width, height: chrome.bottom)
+        let inDrawer = chrome.source.drawer && !chrome.presented && environment.platformProfile.isIOS
+        let band = inDrawer
+            ? CGRect(x: 0, y: barHeight + chrome.top - _IOSSearchDrawer.bandHeight, width: frame.width, height: _IOSSearchDrawer.bandHeight)
+            : CGRect(x: 0, y: frame.height + bottomOverhang - chrome.bottom, width: frame.width, height: chrome.bottom)
         for node in searchBar?.layoutChildren ?? [] {
             node.place(at: band.origin, anchor: .topLeading, proposal: ProposedViewSize(band.size), by: self)
         }

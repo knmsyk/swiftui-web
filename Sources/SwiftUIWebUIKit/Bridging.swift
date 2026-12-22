@@ -28,6 +28,9 @@ extension Image {
         if let drawing = uiImage._mirroredDrawing ?? uiImage.drawing {
             let tint = uiImage.tint.map { Color(uiColor: $0) }
             image = Image(source: .drawing(_ImageDrawing(commands: drawing.commands, size: drawing.size, scale: drawing.scale, tint: tint)), label: nil)
+        } else if uiImage.name.hasPrefix("data:") {
+            // An image of file bytes (`UIImage(data:)`): drawn from its bytes at its own size.
+            image = Image(source: .url(uiImage.name, pixelSize: uiImage._pixelSize, scale: uiImage.scale), label: nil)
         } else {
             image = uiImage.isSystemSymbol ? Image(systemName: uiImage.name) : Image(uiImage.name)
         }

@@ -360,6 +360,14 @@ package final class PickerNode: LayoutNode<_PickerHost>, _Interactive, _KeyHandl
             dims.explicit[VerticalAlignment.firstTextBaseline.key] = plan.control.minY + PlatformMetrics.popUpBaseline
             dims.explicit[VerticalAlignment.lastTextBaseline.key] = plan.control.minY + PlatformMetrics.popUpBaseline
         }
+        // A segmented control's text baseline is its segments' titles' (macOS 27: a title next to
+        // it in a first-text-baseline stack sits on the segments' text).
+        if view.style == .segmented, !environment.platformProfile.isIOS, let shown = options.lazy.compactMap(\.shown).first {
+            let text = shown.dimensions(in: ProposedViewSize(width: nil, height: nil))
+            let top = PlatformMetrics.segmentedTextTop > 0 ? plan.control.minY + PlatformMetrics.segmentedTextTop : plan.control.midY - text.height / 2
+            dims.explicit[VerticalAlignment.firstTextBaseline.key] = top + text[VerticalAlignment.firstTextBaseline]
+            dims.explicit[VerticalAlignment.lastTextBaseline.key] = top + text[VerticalAlignment.lastTextBaseline]
+        }
         return dims
     }
 

@@ -554,13 +554,33 @@ public final class CairoPainter {
         } else {
             path = file
         }
-        let surface = cairo_image_surface_create_from_png(path)
+        let surface = file.hasPrefix("data:image/png;base64,") ? pngSurface(base64: file.dropFirst("data:image/png;base64,".count))
+            : cairo_image_surface_create_from_png(path)
         guard let surface, cairo_surface_status(surface) == CAIRO_STATUS_SUCCESS else {
             if let surface { cairo_surface_destroy(surface) }
             return nil
         }
         imageCache.surfaces[file] = surface
         return surface
+    }
+
+    /// A PNG given inline as a data URL's base64 bytes (an image made from file bytes).
+    private func pngSurface(base64: Substring) -> OpaquePointer? {
+        guard let data = Data(base64Encoded: String(base64)) else { return nil }
+        final class Reader { let bytes: [UInt8]; var offset = 0; init(_ bytes: [UInt8]) { self.bytes = bytes } }
+        let reader = Reader([UInt8](data))
+        let box = Unmanaged.passRetained(reader)
+        defer { box.release() }
+        return cairo_image_surface_create_from_png_stream({ closure, buffer, length in
+            let reader = Unmanaged<Reader>.fromOpaque(closure!).takeUnretainedValue()
+            let count = Int(length)
+            guard reader.offset + count <= reader.bytes.count, let buffer else { return CAIRO_STATUS_READ_ERROR }
+            reader.bytes.withUnsafeBufferPointer { source in
+                buffer.update(from: source.baseAddress! + reader.offset, count: count)
+            }
+            reader.offset += count
+            return CAIRO_STATUS_SUCCESS
+        }, box.toOpaque())
     }
 
     private func drawImage(_ context: OpaquePointer, _ draw: ImageDraw) {

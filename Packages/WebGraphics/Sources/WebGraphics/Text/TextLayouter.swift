@@ -106,10 +106,15 @@ public struct TextLayouter {
     /// brackets (the strict kinsoku rules Apple's Japanese line breaking follows).
     static func breaksBetween(_ before: Character, _ after: Character) -> Bool {
         guard before != " ", after != " ", before != "\n", after != "\n" else { return false }
+        // A word joiner (or zero-width no-break space) keeps its neighbours on one line.
+        guard !isJoiner(before), !isJoiner(after) else { return false }
         guard isIdeographic(before) || isIdeographic(after) else { return false }
         if noBreakBefore.contains(after) || noBreakAfter.contains(before) { return false }
         return true
     }
+
+    /// U+2060 WORD JOINER and U+FEFF: no width, no glyph, no break on either side.
+    static func isJoiner(_ character: Character) -> Bool { character == "\u{2060}" || character == "\u{FEFF}" }
 
     public static func isIdeographic(_ character: Character) -> Bool {
         guard let scalar = character.unicodeScalars.first else { return false }
@@ -173,7 +178,8 @@ public struct TextLayouter {
                 let run = runOf[start]
                 var end = start
                 while end < hi, runOf[end] == run { end += 1 }
-                result.append((String(chars[start..<end]), run))
+                // Joiners take no room and draw nothing.
+                result.append((String(chars[start..<end].filter { !Self.isJoiner($0) }), run))
                 start = end
             }
             return result
@@ -391,10 +397,24 @@ public struct TextLayouter {
                                 Self.breaksBetween(chars[split - 1], chars[split]) || isSpace(chars[split - 1])
                             }
                             if !options.balancesJapaneseTwoLines {
-                                // Leading text: a second line of one word takes the first line's last
-                                // word with it, as with spaced words (iOS 27: a verb's する moves down
-                                // to a last line of one two-kanji word).
-                                let secondIsOneJapaneseWord = !(second.lo + 1 ..< ink2).contains { wordStarts.contains($0) && breakable($0) }
+                                // Leading text: a last line starts at a word, so a second line that is the
+                                // tail of the first line's last word takes that word's start with it (iOS 27:
+                                // ここで | 見られます, not ここで見 | られます). A last line of one kanji word takes
+                                // the first line's last word too (保存 | する設定), one in kana stays alone
+                                // (色を青に | しました, 雨の日が | ある).
+                                func isKanji(_ character: Character) -> Bool {
+                                    character.unicodeScalars.first.map { (0x3400...0x9FFF).contains($0.value) || (0xF900...0xFAFF).contains($0.value) } ?? false
+                                }
+                                func isHiragana(_ character: Character) -> Bool {
+                                    character.unicodeScalars.first.map { (0x3041...0x309F).contains($0.value) } ?? false
+                                }
+                                let secondIsKanji = chars[second.lo..<ink2].allSatisfy(isKanji)
+                                // Kana after a one-kanji stem is its inflection (見 | られます), not a word of its own;
+                                // after a kanji compound it starts one (変更 | しますか, iOS 27).
+                                let afterOneKanji = isKanji(chars[second.lo - 1]) && (second.lo < 2 || !isKanji(chars[second.lo - 2]))
+                                let breaksAtWord = wordStarts.contains(second.lo) && !(afterOneKanji && isHiragana(chars[second.lo]))
+                                let secondIsOneJapaneseWord = (secondIsKanji || !breaksAtWord)
+                                    && !(second.lo + 1 ..< ink2).contains { wordStarts.contains($0) && breakable($0) }
                                 if secondIsOneJapaneseWord, let split = wordStarts.filter({ $0 > first.lo && $0 < ink1 && breakable($0) }).max() {
                                     let newWidth1 = raw(first.lo, inkEnd(first.lo, split)), newWidth2 = raw(split, ink2)
                                     if half(newWidth2) <= maxWidth, abs(newWidth1 - newWidth2) < abs(width1 - width2) {
@@ -444,6 +464,14 @@ public struct TextLayouter {
         // the second baseline 24.5 + 34.25 = 58.75 → 59; at accessibility4 66.17 + 66.17 → 132.5;
         // measured on `ios/text/dynamic-*`). Other fonts keep their rounded line (a bundled font's
         // four lines are four times its 26, `text/custom-font`); the general rule is unmeasured.
+        // macOS in a Japanese locale: a text style's line is its point size's line, without the
+        // style's extra leading (macOS 27, ja-JP window captures: a 15 pt title3 line is 19, not 22).
+        func lineMetrics(of font: ResolvedFont) -> SystemFontMetrics {
+            guard options.japaneseWordBreaks, font.profile == "macOS", font.textStyle != nil, font.sizeCategory == nil else { return metrics(font) }
+            var plain = font
+            plain.textStyle = nil
+            return metrics(plain)
+        }
         var lines: [TextLayout.Line] = []
         var top: CGFloat = 0
         var widest: CGFloat = 0
@@ -451,7 +479,7 @@ public struct TextLayouter {
         func halfUp(_ value: CGFloat) -> CGFloat { (value * 2 - 1e-9).rounded(.up) / 2 }
         for (index, piece) in pieces.enumerated() {
             let lineFonts = piece.runsShown.map { fonts.indices.contains($0) ? fonts[$0] : firstFont }
-            let lineMetrics = lineFonts.map(metrics)
+            let lineMetrics = lineFonts.map(lineMetrics(of:))
             let inlineHeight = piece.runsShown.compactMap { runs.indices.contains($0) ? runs[$0].inlineHeight : nil }.max() ?? 0
             let lineHeight = max(lineMetrics.map(\.lineHeight).max() ?? 0, inlineHeight)
             let scaledStyle = lineFonts.contains { $0.sizeCategory != nil }

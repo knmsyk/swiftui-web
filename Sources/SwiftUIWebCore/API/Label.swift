@@ -208,6 +208,10 @@ package struct _TitleAndIconLabel: View {
     @Environment(\.font) private var font
     @Environment(\.platformProfile) private var profile
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\._labelIconToTitleSpacing) private var iconSpacing
+    @Environment(\._labelReservedIconWidth) private var reservedIconWidth
+    /// A foreground style set around the label: its icon takes it rather than the container's tint (iOS).
+    @Environment(\.foregroundColor) private var foregroundColor
 
     package init(configuration: LabelStyleConfiguration) { self.configuration = configuration }
 
@@ -219,27 +223,61 @@ package struct _TitleAndIconLabel: View {
             let size = (font ?? .body).resolve(profile: profile, dynamicTypeSize: dynamicTypeSize).size
             let body = Font.body.resolve(profile: profile, dynamicTypeSize: dynamicTypeSize).size
             let factor = body > 0 ? size / body : 1
-            HStack(alignment: ._iconCenter, spacing: iconLayout.spacing * factor) {
-                icon.frame(width: iconLayout.iconWidth * factor)
+            HStack(alignment: ._iconCenter, spacing: iconSpacing ?? iconLayout.spacing * factor) {
+                icon.frame(width: reservedIconWidth ?? iconLayout.iconWidth * factor)
                 _IconAlignedTitle(content: configuration.title)
             }
         } else if let iconLayout {
-            HStack(alignment: ._iconCenter, spacing: iconLayout.spacing) {
+            let width = reservedIconWidth ?? iconLayout.iconWidth
+            HStack(alignment: ._iconCenter, spacing: iconSpacing ?? iconLayout.spacing) {
+                let tint = foregroundColor ?? iconLayout.tint
                 if let scale = iconLayout.scale {
-                    icon.imageScale(scale).foregroundStyle(iconLayout.tint).frame(width: iconLayout.iconWidth)
+                    icon.imageScale(scale).foregroundStyle(tint).frame(width: width)
                         .frame(height: iconLayout.iconOverflows ? 0 : nil)
                 } else {
-                    icon.foregroundStyle(iconLayout.tint).frame(width: iconLayout.iconWidth)
+                    icon.foregroundStyle(tint).frame(width: width)
                         .frame(height: iconLayout.iconOverflows ? 0 : nil)
                 }
                 _IconAlignedTitle(content: configuration.title)
             }
         } else {
-            HStack(alignment: ._iconCenter, spacing: PlatformMetrics.labelIconSpacing) {
-                icon
+            HStack(alignment: ._iconCenter, spacing: iconSpacing ?? PlatformMetrics.labelIconSpacing) {
+                if let reservedIconWidth {
+                    icon.frame(width: reservedIconWidth)
+                } else {
+                    icon
+                }
                 _IconAlignedTitle(content: configuration.title)
             }
         }
+    }
+}
+
+/// The space between a label's icon and its title, and the width its icon takes
+/// (`labelIconToTitleSpacing(_:)`, `labelReservedIconWidth(_:)`): unset, the style's or container's own.
+package struct LabelIconToTitleSpacingKey: EnvironmentKey { package static let defaultValue: CGFloat? = nil }
+package struct LabelReservedIconWidthKey: EnvironmentKey { package static let defaultValue: CGFloat? = nil }
+
+extension EnvironmentValues {
+    package var _labelIconToTitleSpacing: CGFloat? {
+        get { self[LabelIconToTitleSpacingKey.self] }
+        set { self[LabelIconToTitleSpacingKey.self] = newValue }
+    }
+    package var _labelReservedIconWidth: CGFloat? {
+        get { self[LabelReservedIconWidthKey.self] }
+        set { self[LabelReservedIconWidthKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// Sets the space between the icon and the title of the labels inside this view.
+    nonisolated public func labelIconToTitleSpacing(_ spacing: CGFloat) -> some View {
+        environment(\._labelIconToTitleSpacing, spacing)
+    }
+    /// Gives the icons of the labels inside this view a slot of this width, centring each icon in it,
+    /// so titles line up whatever the icons' own widths.
+    nonisolated public func labelReservedIconWidth(_ value: CGFloat) -> some View {
+        environment(\._labelReservedIconWidth, value)
     }
 }
 

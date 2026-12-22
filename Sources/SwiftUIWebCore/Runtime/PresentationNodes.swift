@@ -90,7 +90,7 @@ package final class PresentationNode: ViewNode {
     private func restingDetentHeight(window: CGSize) -> CGFloat? {
         guard !options.detents.contains(.large) else { return nil }
         let m = metrics
-        let largest = window.height - m.sheetTopInset
+        let largest = window.height - max(m.sheetTopInset, runtime.windowStatusBand)
         let context = PresentationDetent.Context(maxDetentValue: largest, environment: content.environment)
         let heights = options.detents.compactMap { detent -> CGFloat? in
             switch detent.kind {
@@ -249,7 +249,10 @@ package final class PresentationNode: ViewNode {
             if let height = floatingDetentHeight {
                 panel = CGRect(x: m.sheetMediumSideInset, y: window.height - height, width: window.width - 2 * m.sheetMediumSideInset, height: height - m.sheetMediumBottomInset)
             } else {
-                panel = CGRect(x: 0, y: m.sheetTopInset, width: window.width, height: window.height - m.sheetTopInset)
+                // Under a status band taller than the measured one (a notch or Dynamic Island), the card
+                // starts at the band's foot (iOS 27, iPhone 17e: 47).
+                let top = max(m.sheetTopInset, runtime.windowStatusBand)
+                panel = CGRect(x: 0, y: top, width: window.width, height: window.height - top)
             }
             arrow = nil
             let size = target.sizeThatFits(ProposedViewSize(panel.size))

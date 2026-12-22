@@ -96,7 +96,7 @@ private struct GroupedItems: ToolbarContent {
         #expect(runtime.probeFrames["content"] == CGRect(x: 0, y: 52, width: 400, height: 148))
         // The bar paints its background and hairline, then the platters and labels.
         let commands = runtime.render(scale: 2).commands.map(\.description)
-        #expect(commands.contains("fillRect(0, 0, 400, 52) #FFFFFF") && commands.contains("fillRect(0, 51.5, 400, 0.5) #000000@0.12"))
+        #expect(commands.contains("fillRect(0, 0, 400, 52) #FFFFFF") && commands.contains("fillRect(0, 52, 400, 0.5) #000000@0.12"))
         #expect(commands.contains { $0.hasPrefix("drawText(\"Title\"") } && commands.contains { $0.hasPrefix("drawText(\"Action\"") })
         // Leading item after the 8 pt margin, trailing items right-aligned 8 pt apart; 36 pt platters centred.
         let semantics = runtime.semanticsTree()
@@ -212,7 +212,7 @@ private struct GroupedItems: ToolbarContent {
         #expect(commands.contains { $0.hasPrefix("fillPath") && $0.hasSuffix("#0088FF") } && !commands.contains("fillRect(0, 0, 400, 52) #FFFFFF"), "\(commands.prefix(4))")
         let hidden = runtime(Color.red.navigationTitle("Title").toolbar { ToolbarItem { Button("Action") {} } }.toolbarBackground(.hidden))
         commands = hidden.render(scale: 2).commands.map(\.description)
-        #expect(!commands.contains("fillRect(0, 0, 400, 52) #FFFFFF") && !commands.contains("fillRect(0, 51.5, 400, 0.5) #000000@0.12"))
+        #expect(!commands.contains("fillRect(0, 0, 400, 52) #FFFFFF") && !commands.contains("fillRect(0, 52, 400, 0.5) #000000@0.12"))
         // The editor role: the title before the leading item.
         let editor = runtime(Color.red.navigationTitle("Title").toolbar { ToolbarItem(placement: .navigation) { Button("Back") {} } }.toolbarRole(.editor))
         let title = editor.semanticsTree().first { $0.label == "Title" }!.frame

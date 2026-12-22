@@ -174,6 +174,9 @@ public struct ScrollPosition: Equatable, @unchecked Sendable {
     /// Creates a new scroll position to be scrolled to the view with the given identity.
     public init<ID: Hashable>(id: ID, anchor: UnitPoint? = nil) { request = .id(AnyHashable(id), anchor) }
 
+    /// Creates a new scroll position with no target, the identity type named.
+    public init<ID: Hashable>(idType: ID.Type) {}
+
     /// Creates a new scroll position to be scrolled to the given edge, the identity type named.
     public init<ID: Hashable>(idType: ID.Type, edge: Edge) { request = .edge(edge) }
 
