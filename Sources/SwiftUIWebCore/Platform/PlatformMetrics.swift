@@ -25,21 +25,22 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var buttonPressedFill = Color(storage: .system(.controlInk), opacityMultiplier: 50.0 / 255)   // unverified
     /// A bordered button is its label plus 4 pt above and below (32 for a 24 pt Label, label/basic).
     package var buttonVerticalPadding: CGFloat = 4
-    // Control sizes (button/looks on macOS 26.6: mini 13, small 16, regular 20, large 28 tall, so
-    // the 26.2 regular's 24 shifts by the same amounts; the fonts are AppKit's control fonts;
-    // approximate). iOS overrides measure ios/button/looks.
-    package var buttonMiniHeight: CGFloat = 17
+    // Control sizes (macOS 27, a bordered button in an `NSHostingView` measured with
+    // `onGeometryChange`: mini 13, small 20, regular 24, large 28 tall in every locale and under any font set
+    // above the button; the labels are AppKit's control fonts, mini 9, small 11 and large 13 pt).
+    // iOS overrides measure ios/button/looks.
+    package var buttonMiniHeight: CGFloat = 13
     package var buttonSmallHeight: CGFloat = 20
-    package var buttonLargeHeight: CGFloat = 26                     // macOS 27 (ja-JP window capture): 26 tall, the 13 pt control font
-    package var buttonMiniFontSize: CGFloat = 10
+    package var buttonLargeHeight: CGFloat = 28
+    package var buttonMiniFontSize: CGFloat = 9
     package var buttonSmallFontSize: CGFloat = 11
     package var buttonLargeFontSize: CGFloat = 13
     package var buttonMiniHorizontalPadding: CGFloat = 8
     package var buttonSmallHorizontalPadding: CGFloat = 10
-    package var buttonLargeHorizontalPadding: CGFloat = 12
-    package var buttonMiniVerticalPadding: CGFloat = 2.5             // a 12 pt line in 17
-    package var buttonSmallVerticalPadding: CGFloat = 3.5            // a 13 pt line in 20
-    package var buttonLargeVerticalPadding: CGFloat = 5              // a 16 pt line in 26
+    package var buttonLargeHorizontalPadding: CGFloat = 14             // macOS 27: the label plus 28
+    package var buttonMiniVerticalPadding: CGFloat = 0               // the 9 pt line fills the 13
+    package var buttonSmallVerticalPadding: CGFloat = 3              // the 11 pt line's 14 in 20
+    package var buttonLargeVerticalPadding: CGFloat = 6              // a 16 pt line in 28
     package var buttonSmallUsesTextStyle = false                     // iOS: mini and small labels are the subheadline
     // The disabled look (button/looks: a 26.6 inactive window reads the label at 30 % and a
     // plain button's at 50 %; the bezel's fill is unverified). iOS overrides measure ios/button/looks.

@@ -110,9 +110,9 @@ private struct PrimitiveStyled<S: PrimitiveButtonStyle>: View {
             Button("Large") {}.controlSize(.large)._probe("large")
             Button("OK") {}.controlSize(.extraLarge)._probe("extra")
         })
-        #expect(runtime.probeFrames["mini"]?.height == 17 && runtime.probeFrames["mini"]?.width == 40 + 16)
+        #expect(runtime.probeFrames["mini"]?.height == 13 && runtime.probeFrames["mini"]?.width == 40 + 16)
         #expect(runtime.probeFrames["regular"]?.height == 24 && runtime.probeFrames["regular"]?.width == 64)
-        #expect(runtime.probeFrames["large"]?.height == 32 && runtime.probeFrames["large"]?.width == 64)
+        #expect(runtime.probeFrames["large"]?.height == 28 && runtime.probeFrames["large"]?.width == 40 + 28)
         // macOS has no extra large: the regular bezel.
         #expect(runtime.probeFrames["extra"]?.size == runtime.probeFrames["regular"]?.size)
     }
