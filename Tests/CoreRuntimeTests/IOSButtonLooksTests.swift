@@ -211,6 +211,21 @@ import SwiftUIWebHeadless
         #expect(back != nil && item != nil && abs((back ?? 0) - 16) < 0.01 && abs((item ?? 0) - 16) < 0.01, "\(String(describing: back)) \(String(describing: item))")
     }
 
+    @Test func aSelectedSidebarRowsIconShowsOnItsFill() {
+        var environment = EnvironmentValues()
+        environment.platformProfile = .iOS
+        environment.horizontalSizeClass = .regular
+        let runtime = Runtime(environment: environment)
+        runtime.textEngine = ProportionalTextEngine()
+        runtime.mount(NavigationSplitView {
+            List(selection: .constant(Int?.some(1))) { Label("Hi", systemImage: "star").tag(1); Label("There", systemImage: "star").tag(2) }
+        } detail: { Text("Detail") })
+        runtime.layout(in: CGSize(width: 1180, height: 820))
+        let drawn = commands(runtime)
+        let icons = drawn.filter { $0.hasPrefix("strokePath(26") }
+        #expect(icons.count == 2 && icons.first?.hasSuffix("#FFFFFF") == true && icons.last?.hasSuffix("#0088FF") == true, "\(drawn)")
+    }
+
     private func barGlass(_ runtime: Runtime) -> [CGRect] {
         runtime.render(scale: 3).commands.compactMap { command in
             switch command {

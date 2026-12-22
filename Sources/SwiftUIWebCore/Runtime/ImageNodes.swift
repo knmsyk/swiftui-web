@@ -257,7 +257,7 @@ package final class ImageNode: LeafNode<Image>, _FrameSubscriber, _ImageNodeMark
         }
         draw.smoothing = view.interpolation != .none
         if isTemplate {
-            draw.tint = (environment.foregroundColor ?? .primary).resolve(in: environment)
+            draw.tint = foreground(context)
             draw.tintGradient = environment.foregroundGradient?._resolveGradient(in: bounds, environment: environment)
         }
         list.append(.drawImage(draw))
@@ -277,6 +277,13 @@ extension ImageNode: _ImageDrawProviding {
 }
 
 extension ImageNode {
+    /// The colour a template image or symbol takes: a selected row's ink over the colour its
+    /// container gave it (iPadOS 27, iPad A16: ipad/splitview/basic, a white icon on the pill).
+    private func foreground(_ context: PaintContext) -> RGBA {
+        if let ink = context.foregroundOverride, environment.foregroundColor == nil || environment.foregroundColor == environment._containerIconTint { return ink }
+        return (environment.foregroundColor ?? .primary).resolve(in: environment)
+    }
+
     /// Draws the symbol's stand-in glyph: the outline (on Lucide's 24 × 24 grid) scaled uniformly
     /// to fit the frame and centred, stroked in the foreground colour with a width that follows
     /// the font weight; `.fill` symbols are filled too, `.circle.fill` symbols fill their first
@@ -300,7 +307,7 @@ extension ImageNode {
             list.append(.concat(CGAffineTransform(translationX: centre.x, y: centre.y).concatenating(effects.transform).concatenating(CGAffineTransform(translationX: -centre.x, y: -centre.y))))
         }
         defer { if effects.transform != .identity { list.append(.restore) } }
-        let color = (environment.foregroundColor ?? .primary).resolve(in: environment)
+        let color = foreground(context)
         let gradient = environment.foregroundGradient?._resolveGradient(in: bounds, environment: environment)
         let progress = symbolTransitionProgress
         if let outgoingSymbol, progress < 1 {

@@ -264,6 +264,7 @@ package struct _TitleAndIconLabel: View {
             // (ios/label/list: 61, 113 and 165 for both; a two-line title in a 17e capture).
             HStack(alignment: iconLayout.iconOverflows ? .center : ._iconCenter, spacing: iconSpacing ?? iconLayout.spacing) {
                 let tint = (foregroundIsExplicit ? nil : iconLayout.ink) ?? foregroundColor ?? iconLayout.tint
+                let icon = icon.environment(\._containerIconTint, foregroundIsExplicit || foregroundColor != nil ? nil : tint)
                 if let scale = iconLayout.scale {
                     icon.imageScale(scale).foregroundStyle(tint).frame(width: width)
                         .frame(height: iconLayout.iconOverflows ? 0 : nil)
@@ -291,7 +292,14 @@ package struct _TitleAndIconLabel: View {
 package struct LabelIconToTitleSpacingKey: EnvironmentKey { package static let defaultValue: CGFloat? = nil }
 package struct LabelReservedIconWidthKey: EnvironmentKey { package static let defaultValue: CGFloat? = nil }
 
+package struct ContainerIconTintKey: EnvironmentKey { package static let defaultValue: Color? = nil }
+
 extension EnvironmentValues {
+    /// The colour a container gave this icon, which a selected row's ink replaces; one the icon set itself stays.
+    package var _containerIconTint: Color? {
+        get { self[ContainerIconTintKey.self] }
+        set { self[ContainerIconTintKey.self] = newValue }
+    }
     package var _labelIconToTitleSpacing: CGFloat? {
         get { self[LabelIconToTitleSpacingKey.self] }
         set { self[LabelIconToTitleSpacingKey.self] = newValue }
