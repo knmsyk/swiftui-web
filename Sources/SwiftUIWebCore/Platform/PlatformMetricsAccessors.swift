@@ -137,6 +137,8 @@ extension PlatformMetrics {
     package static var popUpHeight: CGFloat { current.popUpHeight }
     package static var popUpBaseline: CGFloat { current.popUpBaseline }
     package static var popUpTextInset: CGFloat { current.popUpTextInset }
+    package static var popUpSmallScale: CGFloat { current.popUpSmallScale }
+    package static var popUpSmallFontSize: CGFloat { current.popUpSmallFontSize }
     package static var borderlessMenuIconSpacing: CGFloat { current.borderlessMenuIconSpacing }
     package static var borderlessMenuChevronGap: CGFloat { current.borderlessMenuChevronGap }
     package static var borderlessMenuChevronHalfHeight: CGFloat { current.borderlessMenuChevronHalfHeight }

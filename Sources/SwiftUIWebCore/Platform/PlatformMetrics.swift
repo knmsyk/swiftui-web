@@ -182,6 +182,8 @@ package final class PlatformMetricsTable: @unchecked Sendable {
 
     // Picker: pop-up button (fixtures picker/*)
     package var popUpHeight: CGFloat = 24
+    package var popUpSmallScale: CGFloat = 0.8125                      // a small pop-up against the regular (19.5 / 24)
+    package var popUpSmallFontSize: CGFloat = 11
     package var popUpBaseline: CGFloat = 16.75                          // the pop-up's first text baseline (a LabeledContent row puts it 2.75 above an 18.5 label line, label/corners)
     package var popUpTextInset: CGFloat = 12
     package var borderlessMenuIconSpacing: CGFloat = 4                 // a borderless menu's label icon to its title (approximate)
