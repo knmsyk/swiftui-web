@@ -98,6 +98,15 @@ public enum SystemFontMetricsTables {
     /// Metrics for a resolved font from the tables of the platform it was resolved for (the
     /// font's profile, not this one's: a page can hold subtrees of another platform);
     /// interpolated for unmeasured point sizes.
+    /// macOS 27's text-style lines as SwiftUI lays a `Text` out in a window, in every locale: one
+    /// line's height and the distance between lines (a largeTitle line is 31, two are 63; body
+    /// 16 and 32; measured with `onGeometryChange` in an `NSHostingView`).
+    public static let macOSStyleLines: [FontTextStyle: (line: CGFloat, pitch: CGFloat)] = [
+        .largeTitle: (31, 32), .title: (26, 26), .title2: (20.5, 22), .title3: (19, 20),
+        .headline: (16, 16), .body: (16, 16), .callout: (15, 15), .subheadline: (14, 14),
+        .footnote: (13, 13), .caption: (13, 13), .caption2: (13, 13),
+    ]
+
     /// Line metrics of the monospaced design where they differ from the default design's.
     static let macOSMonospacedStyleLines: [FontTextStyle: (lineHeight: CGFloat, linePitch: CGFloat, unrounded: CGFloat)] = [
         .title3: (23, 24, 21.66666666666667),

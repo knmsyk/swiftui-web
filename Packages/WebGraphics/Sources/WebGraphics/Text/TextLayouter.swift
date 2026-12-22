@@ -484,13 +484,20 @@ public struct TextLayouter {
         // the second baseline 24.5 + 34.25 = 58.75 → 59; at accessibility4 66.17 + 66.17 → 132.5;
         // measured on `ios/text/dynamic-*`). Other fonts keep their rounded line (a bundled font's
         // four lines are four times its 26, `text/custom-font`); the general rule is unmeasured.
-        // macOS in a Japanese locale: a text style's line is its point size's line, without the
-        // style's extra leading (macOS 27, ja-JP window captures: a 15 pt title3 line is 19, not 22).
+        // macOS 27: a text style's first line is about its point size's line, on the point size's
+        // baseline, and the lines after it sit the style's line height apart, in every locale
+        // (`SystemFontMetricsTables.macOSStyleLines`).
         func lineMetrics(of font: ResolvedFont) -> SystemFontMetrics {
-            guard options.japaneseWordBreaks, font.profile == "macOS", font.textStyle != nil, font.sizeCategory == nil else { return metrics(font) }
+            guard font.profile == "macOS", let style = font.textStyle, font.sizeCategory == nil else { return metrics(font) }
             var plain = font
             plain.textStyle = nil
-            return metrics(plain)
+            var line = metrics(plain)
+            if let measured = SystemFontMetricsTables.macOSStyleLines[style] {
+                line.lineHeight = measured.line
+                line.linePitch = measured.pitch
+                line.unroundedLineHeight = min(line.unroundedLineHeight, measured.pitch)
+            }
+            return line
         }
         var lines: [TextLayout.Line] = []
         var top: CGFloat = 0
