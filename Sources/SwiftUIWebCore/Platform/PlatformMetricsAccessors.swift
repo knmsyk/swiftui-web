@@ -756,6 +756,12 @@ extension PlatformMetrics {
     package static var disabledEditButtonLabelOpacity: Double { current.disabledEditButtonLabelOpacity }
     package static var sheetNavigationBarTopInset: CGFloat { current.sheetNavigationBarTopInset }
     package static var navigationBackButtonInset: CGFloat { current.navigationBackButtonInset }
+    package static var navigationBackButtonLeading: CGFloat { current.navigationBackButtonLeading }
+    package static var navigationBarGlassRimSideAlpha: Double { current.navigationBarGlassRimSideAlpha }
+    package static var navigationBarGlassShadowAlpha: Double { current.navigationBarGlassShadowAlpha }
+    package static var navigationBarGlassShadowRadius: CGFloat { current.navigationBarGlassShadowRadius }
+    package static var navigationBarGlassShadowOffset: CGFloat { current.navigationBarGlassShadowOffset }
+    package static var navigationBarGlassHighlight: Double { current.navigationBarGlassHighlight }
     package static var navigationBackButtonDiameter: CGFloat { current.navigationBackButtonDiameter }
     package static var navigationBackFill: RGBA { current.navigationBackFill }
     package static var navigationBackFillDark: RGBA { current.navigationBackFillDark }

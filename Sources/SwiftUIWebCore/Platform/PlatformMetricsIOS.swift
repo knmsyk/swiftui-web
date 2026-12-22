@@ -251,6 +251,7 @@ extension PlatformMetricsTable {
         // iOS 27 bar items (ios/search/empty-list): a 36 pt item in a 44 pt glass capsule with a
         // hairline rim; a disabled item's label about a third black, its glass unchanged.
         t.navigationBarGlassOutset = 4
+        t.navigationBackButtonLeading = 16                             // iOS 27 (17e): in line with the bar's leading items
         // iOS 27 (ios/tabs/four): the tab capsule's hairline rim, its shadow nearly gone.
         t.tabBarShadowScale = 0.17
         t.glassRimSideAlpha = 0.25                                     // iOS 27 (17e captures): glass rims a quarter black at the sides
@@ -269,8 +270,16 @@ extension PlatformMetricsTable {
         t.navigationBarSharedTitlePadding = 2
         t.navigationBarSharedInset = 0
         t.listEmptyShowsWindow = true                                  // ios/search/empty-list: white behind an empty grouped list
+        // iOS 27.3 (17e, iPad A16): the rim lies outside the 44 pt glass, a third black at its
+        // sides; inside, a white line along the top and bottom.
         t.navigationBarGlassRimAlpha = 0.1
-        t.navigationBackFill = RGBA(r: 255, g: 255, b: 255, a: 0.38)  // iOS 27 (17e): the back circle lifts the grouped ground 242 → 247
+        t.navigationBarGlassRimSideAlpha = 0.3
+        t.navigationBarGlassHighlight = 0.9
+        // Its shadow (17e): 252 below on white, gone 11 pt further, none above or beside it.
+        t.navigationBarGlassShadowAlpha = 0.02
+        t.navigationBarGlassShadowRadius = 6
+        t.navigationBarGlassShadowOffset = 6
+        t.navigationBackFill = RGBA(r: 246, g: 246, b: 246, a: 0.6)   // iOS 27.3 (17e): white → 249, 244 → 245, 248 → 246
         t.navigationBackFillDark = RGBA(r: 255, g: 255, b: 255, a: 0.1216)  // iOS 27 (17e): black → 31
         t.disabledBarItemLabelOpacity = 0.32
         t.disabledEditButtonLabelOpacity = 0.24                        // iOS 27 (ios/nav/bar-items): a disabled EditButton is lighter (179 over 243)

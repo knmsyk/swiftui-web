@@ -464,10 +464,17 @@ struct _IOSSearchBarView: View {
         .padding(.trailing, inBar ? PlatformMetrics.searchBarFieldTrailing : presented ? PlatformMetrics.searchClearTrailing : PlatformMetrics.searchMagnifierInset)
         .frame(maxWidth: .infinity)
         .frame(height: inBar ? PlatformMetrics.searchBarFieldHeight : inDrawer ? _IOSSearchDrawer.fieldHeight : PlatformMetrics.searchFieldHeight)
-        .background(Capsule().fill(Color(PlatformMetrics.searchFieldFill))
-            .shadow(color: Color.black.opacity(PlatformMetrics.searchFieldShadowAlpha),
-                    radius: PlatformMetrics.searchFieldShadowRadius, y: PlatformMetrics.searchFieldShadowOffset))
-        .overlay(_IOSGlassRim(alpha: PlatformMetrics.searchFieldRimAlpha))
+        .background {
+            if inBar {
+                // iPadOS 27.3 (iPad A16): a bar's field is the glass its items have.
+                _IOSBarGlass(prominent: false, isPressed: false, outset: 0)
+            } else {
+                Capsule().fill(Color(PlatformMetrics.searchFieldFill))
+                    .shadow(color: Color.black.opacity(PlatformMetrics.searchFieldShadowAlpha),
+                            radius: PlatformMetrics.searchFieldShadowRadius, y: PlatformMetrics.searchFieldShadowOffset)
+                    .overlay(_IOSGlassRim(alpha: PlatformMetrics.searchFieldRimAlpha))
+            }
+        }
     }
 
     private func cancel() {

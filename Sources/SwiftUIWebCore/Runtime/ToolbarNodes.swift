@@ -857,21 +857,31 @@ struct _IOSBarItemPadding: ViewModifier {
 struct _IOSBarGlass: View {
     let prominent: Bool
     let isPressed: Bool
+    var outset = PlatformMetrics.navigationBarGlassOutset
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\._tint) private var tint
 
-    /// Dark glass lifts the ground as the back button's does.
-    private var plainAlpha: Double {
-        colorScheme == .dark ? PlatformMetrics.navigationBackFillDark.alpha * (isPressed ? 1.5 : 1) : isPressed ? 0.3 : 0.45
+    /// The back button's glass.
+    private var plain: Color {
+        let fill = colorScheme == .dark ? PlatformMetrics.navigationBackFillDark : PlatformMetrics.navigationBackFill
+        return Color(.sRGB, red: fill.red, green: fill.green, blue: fill.blue, opacity: fill.alpha * (!isPressed ? 1 : colorScheme == .dark ? 1.5 : 2.0 / 3))
     }
 
     var body: some View {
         Capsule()
             .fill(prominent ? AnyShapeStyle((tint ?? Color.accentColor).opacity(isPressed ? 0.7 : 1))
-                            : AnyShapeStyle(Color(.sRGB, white: 1, opacity: plainAlpha)))
-            .shadow(color: Color(.sRGB, white: 0, opacity: 0.08), radius: 4, y: 2)
-            .overlay(_IOSGlassRim(alpha: PlatformMetrics.navigationBarGlassRimAlpha))
-            .padding(-PlatformMetrics.navigationBarGlassOutset)
+                            : AnyShapeStyle(plain))
+            .shadow(color: Color(.sRGB, white: 0, opacity: PlatformMetrics.navigationBarGlassShadowAlpha), radius: PlatformMetrics.navigationBarGlassShadowRadius, y: PlatformMetrics.navigationBarGlassShadowOffset)
+            .overlay {
+                if colorScheme != .dark, PlatformMetrics.navigationBarGlassHighlight > 0 {
+                    // Fainter over a coloured fill (17e: 171 on 147).
+                    let white = Color(.sRGB, white: 1, opacity: PlatformMetrics.navigationBarGlassHighlight * (prominent ? 0.25 : 1)), clear = Color(.sRGB, white: 1, opacity: 0)
+                    Capsule().strokeBorder(LinearGradient(stops: [.init(color: white, location: 0), .init(color: clear, location: 0.35), .init(color: clear, location: 0.65), .init(color: white, location: 1)],
+                                                          startPoint: .top, endPoint: .bottom), lineWidth: 2.0 / 3)
+                }
+            }
+            .overlay(_IOSGlassRim(alpha: PlatformMetrics.navigationBarGlassRimAlpha, side: PlatformMetrics.navigationBarGlassRimSideAlpha, isOutside: true))
+            .padding(-outset)
     }
 }
 
@@ -880,18 +890,28 @@ struct _IOSBarGlass: View {
 /// and the tab capsule read about a quarter black at their sides, a tenth on top).
 struct _IOSGlassRim: View {
     let alpha: Double
+    var side = PlatformMetrics.glassRimSideAlpha
+    /// Light glass has it around its edge rather than inside.
+    var isOutside = false
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        let side = max(alpha, PlatformMetrics.glassRimSideAlpha)
+        let side = max(alpha, side)
         if colorScheme == .dark || side == alpha {
             Capsule().strokeBorder(Color(.sRGB, white: colorScheme == .dark ? 1 : 0, opacity: alpha), lineWidth: 0.5)
         } else {
-            Capsule().strokeBorder(LinearGradient(stops: [.init(color: Color(.sRGB, white: 0, opacity: alpha), location: 0),
-                                                          .init(color: Color(.sRGB, white: 0, opacity: side), location: 0.5),
-                                                          .init(color: Color(.sRGB, white: 0, opacity: alpha), location: 1)],
-                                                  startPoint: .top, endPoint: .bottom), lineWidth: 0.5)
+            // The path is widened rather than the frame, which would snap to whole pixels.
+            _Edge(outset: isOutside ? 0.25 : -0.25)
+                .stroke(LinearGradient(stops: [.init(color: Color(.sRGB, white: 0, opacity: alpha), location: 0),
+                                               .init(color: Color(.sRGB, white: 0, opacity: side), location: 0.5),
+                                               .init(color: Color(.sRGB, white: 0, opacity: alpha), location: 1)],
+                                       startPoint: .top, endPoint: .bottom), lineWidth: 0.5)
         }
+    }
+
+    private struct _Edge: Shape {
+        let outset: CGFloat
+        func path(in rect: CGRect) -> Path { Capsule().path(in: rect.insetBy(dx: -outset, dy: -outset)) }
     }
 }
 

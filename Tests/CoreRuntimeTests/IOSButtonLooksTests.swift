@@ -156,24 +156,26 @@ import SwiftUIWebHeadless
     }
 
     @Test func aBarsCapsuleGoesAroundTheItemAndKeepsItsHeight() {
-        /// The capsules' sizes, widest first.
+        /// The capsules' sizes in thirds of a point, widest first.
         func capsules<T: ToolbarContent>(@ToolbarContentBuilder _ items: @escaping () -> T) -> [CGSize] {
             let screen = runtime(NavigationStack { Text("Hi").toolbar(content: items) })
-            return screen.render(scale: 2).commands.compactMap { command in
+            let sizes: [CGSize] = screen.render(scale: 3).commands.compactMap { command in
                 switch command {
                 case .fillPath(let path, _, _): path.boundingRect.size
                 case .fillRRect(let rect, _, _): rect.size
                 default: nil
                 }
-            }.filter { abs($0.height - 44) < 0.1 }.sorted { $0.width > $1.width }
+            }
+            let thirds: [CGSize] = sizes.map { CGSize(width: ($0.width * 3).rounded(), height: ($0.height * 3).rounded()) }
+            return thirds.filter { $0.height == 132 }.sorted { $0.width > $1.width }
         }
         // A plus and a wider symbol fill the same circle; a frame outside the menu widens it.
-        #expect(capsules { ToolbarItem { Button { } label: { Image(systemName: "plus") } } }.first?.width == 44)
-        #expect(capsules { ToolbarItem { Button { } label: { Image(systemName: "gearshape") } } }.first?.width == 44)
-        #expect(capsules { ToolbarItem { Menu { } label: { Image(systemName: "ellipsis") }.frame(minWidth: 44, minHeight: 44) } }.first?.width == 52)
+        #expect(capsules { ToolbarItem { Button { } label: { Image(systemName: "plus") } } }.first?.width == 132)
+        #expect(capsules { ToolbarItem { Button { } label: { Image(systemName: "gearshape") } } }.first?.width == 132)
+        #expect(capsules { ToolbarItem { Menu { } label: { Image(systemName: "ellipsis") }.frame(minWidth: 44, minHeight: 44) } }.first?.width == 156)
         // A label that shows its title takes a title's room.
         let title = capsules { ToolbarItem { Button("Cancel") {} } }.first?.width
-        #expect(title != 44 && title == capsules { ToolbarItem { Button { } label: { Label("Cancel", systemImage: "xmark").labelStyle(.titleOnly) } } }.first?.width)
+        #expect(title != 132 && title == capsules { ToolbarItem { Button { } label: { Label("Cancel", systemImage: "xmark").labelStyle(.titleOnly) } } }.first?.width)
         #expect(title == capsules { ToolbarItem { Button("Cancel", systemImage: "xmark") {}.labelStyle(.titleOnly) } }.first?.width)
         // A filled item stands 12 from its neighbour, and its symbol keeps its weight.
         let pair = runtime(NavigationStack {
@@ -189,7 +191,36 @@ import SwiftUIWebHeadless
                 Button { } label: { Image(systemName: "plus").frame(width: 44, height: 44) }
                 Button { } label: { Image(systemName: "star").frame(width: 44, height: 44) }
             }
-        }.first?.width == 109)
+        }.first?.width == 327)
+    }
+
+    @Test func theBackButtonIsInLineWithTheBarsLeadingItems() {
+        /// The leading edge of the bar's glass at rest: 16 in.
+        func edge<V: View>(_ screen: V) -> CGFloat? {
+            barGlass(runtime(screen)).map(\.minX).min()
+        }
+        let path = PathBox()
+        let pushed = runtime(NavigationStack(path: Binding(get: { path.path }, set: { path.path = $0 })) {
+            Text("Hi").navigationDestination(for: Int.self) { _ in Text("There") }
+        })
+        path.path = [1]
+        pushed.layout(in: CGSize(width: 390, height: 600))
+        pushed.advanceAnimations(elapsed: 1)
+        let back = barGlass(pushed).map(\.minX).min()
+        let item = edge(NavigationStack { Text("Hi").toolbar { ToolbarItem(placement: .topBarLeading) { Button("Go") {} } } })
+        #expect(back != nil && item != nil && abs((back ?? 0) - 16) < 0.01 && abs((item ?? 0) - 16) < 0.01, "\(String(describing: back)) \(String(describing: item))")
+    }
+
+    private func barGlass(_ runtime: Runtime) -> [CGRect] {
+        runtime.render(scale: 3).commands.compactMap { command in
+            switch command {
+            case .fillPath(let path, _, _): path.boundingRect
+            case .fillRRect(let rect, _, _): rect
+            default: nil
+            }
+        }.filter { $0.minY < 60 && abs($0.height - 44) < 0.1 }
     }
 }
+
+@Observable private final class PathBox: @unchecked Sendable { var path: [Int] = [] }
 #endif

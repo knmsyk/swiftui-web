@@ -935,6 +935,11 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var navigationBarGlassOutset: CGFloat = 0                  // the glass capsule's reach past the item's frame
     package var navigationBarImageScale: Image.Scale = .medium         // bar items' symbols (iOS 27: large, a 24 x 8.33 ellipsis)
     package var navigationBarGlassRimAlpha = 0.06                      // its hairline rim
+    package var navigationBarGlassRimSideAlpha = 0.0                   // and at its vertical ends (0: even)
+    package var navigationBarGlassShadowAlpha = 0.08                   // the shadow under it
+    package var navigationBarGlassShadowRadius: CGFloat = 4
+    package var navigationBarGlassShadowOffset: CGFloat = 2
+    package var navigationBarGlassHighlight = 0.0                      // the white line inside its top and bottom
     package var glassRimSideAlpha = 0.0                                // a glass rim at its vertical ends (0: even)
     package var disabledBarItemLabelOpacity = 0.3                      // a disabled bar item's label
     package var disabledEditButtonLabelOpacity = 0.3                   // a disabled EditButton's label
@@ -942,7 +947,8 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     // than at the window's top (the row under an inline untitled bar at 104.5 from the card's
     // top, under the large title at 122; 99 and 116.5 at the window's top).
     package var sheetNavigationBarTopInset: CGFloat = 0
-    package var navigationBackButtonInset: CGFloat = 10
+    package var navigationBackButtonInset: CGFloat = 10                // from the bar's top, and from its leading edge in a regular width
+    package var navigationBackButtonLeading: CGFloat = 10              // from the bar's leading edge in a compact width
     package var navigationBackButtonDiameter: CGFloat = 44
     package var navigationBackFill = RGBA(r: 246, g: 246, b: 246, a: 0.66)    // white → 249.5, the grey ground → 243
     package var navigationBackFillDark = RGBA(r: 70, g: 70, b: 70, a: 0.66)   // unmeasured

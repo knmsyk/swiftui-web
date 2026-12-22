@@ -461,7 +461,7 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
             titleBar = AnyView._makeNode(_NodeContext(view: view, parent: self, environment: environment))
         }
         // Clear of the leading and trailing pills (the back button's 44 pt circle and its inset).
-        let reserved = 2 * (PlatformMetrics.navigationBackButtonInset + 44 + PlatformMetrics.navigationBarItemSpacing)
+        let reserved = 2 * (environment._navigationBackLeading + 44 + PlatformMetrics.navigationBarItemSpacing)
         let available = max(0, frame.width - reserved)
         for node in titleBar?.layoutChildren ?? [] {
             let proposal = ProposedViewSize(width: renamingTitle ? available : nil, height: nil)
@@ -898,7 +898,7 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         backButton.isShown = (bars.last ?? nil)?.back ?? false
         if backButton.isShown {
             let inset = PlatformMetrics.navigationBackButtonInset
-            backButton.place(at: CGPoint(x: inset, y: inset + barTopInset), anchor: .topLeading, proposal: .unspecified, by: self)
+            backButton.place(at: CGPoint(x: environment._navigationBackLeading, y: inset + barTopInset), anchor: .topLeading, proposal: .unspecified, by: self)
         }
     }
 
@@ -1154,34 +1154,31 @@ package final class NavigationBackButtonNode: LeafNode<_NavigationBackButton>, _
     package func paintLook(into list: inout DisplayList, at barOrigin: CGPoint, opacity: Double = 1, context: PaintContext) {
         let inset = PlatformMetrics.navigationBackButtonInset
         let diameter = PlatformMetrics.navigationBackButtonDiameter
-        let circle = context.absoluteRect(CGRect(x: barOrigin.x - context.origin.x + inset, y: barOrigin.y - context.origin.y + inset, width: diameter, height: diameter))
+        let circle = context.absoluteRect(CGRect(x: barOrigin.x - context.origin.x + environment._navigationBackLeading, y: barOrigin.y - context.origin.y + inset, width: diameter, height: diameter))
         let fill = environment.colorScheme == .dark ? PlatformMetrics.navigationBackFillDark : PlatformMetrics.navigationBackFill
-        // The glass of a bar item (`_IOSBarGlass`): a soft shadow under the circle and a hairline
-        // rim, darker at its sides (iOS 27: the back circle reads as the trailing items' glass).
-        if environment.colorScheme != .dark {
-            // Only outside the circle: its glass is translucent and must not darken.
-            for (spread, alpha) in [(1.0, 0.03), (3.0, 0.02), (5.0, 0.012)] {
-                var ring = Path(ellipseIn: circle.insetBy(dx: -spread / 2, dy: -spread / 2).offsetBy(dx: 0, dy: 2))
-                ring.addEllipse(in: circle)
-                list.append(.fillPath(ring, RGBA(r: 0, g: 0, b: 0, a: alpha * opacity), eoFill: true))
-            }
+        // The glass of a bar item (`_IOSBarGlass`): its shadow, the fill, a hairline rim outside
+        // it, darker at the sides, and a white line inside its top and bottom.
+        let dark = environment.colorScheme == .dark
+        if !dark { list.append(.beginShadow(RGBA(r: 0, g: 0, b: 0, a: PlatformMetrics.navigationBarGlassShadowAlpha * opacity), radius: PlatformMetrics.navigationBarGlassShadowRadius, offset: CGSize(width: 0, height: PlatformMetrics.navigationBarGlassShadowOffset))) }
+        list.append(.fillRRect(circle, cornerRadius: circle.width / 2, fill.multiplyingAlpha(by: opacity)))
+        if !dark { list.append(.endGroup) }
+        func line(_ rect: CGRect, width: CGFloat, _ stops: [(Double, RGBA)]) {
+            let gradient = DisplayGradient(kind: .linear(start: CGPoint(x: rect.midX, y: rect.minY), end: CGPoint(x: rect.midX, y: rect.maxY)),
+                                           stops: stops.map { .init(location: $0.0, color: $0.1) })
+            list.append(.strokeGradient(Path(ellipseIn: rect), style: StrokeStyle(lineWidth: width), gradient))
         }
-        list.append(.fillRRect(circle, cornerRadius: diameter / 2, fill.multiplyingAlpha(by: opacity)))
         let rim = PlatformMetrics.navigationBarGlassRimAlpha
         if rim > 0 {
-            let ring = circle.insetBy(dx: 0.25, dy: 0.25)
-            list.append(.strokePath(Path(ellipseIn: ring), style: StrokeStyle(lineWidth: 0.5), environment._ink(rim * opacity)))
             // Dark glass keeps an even, faint rim (iOS 27: the sides read 36 on a fill of 31).
-            let side = environment.colorScheme == .dark ? 0 : max(rim, PlatformMetrics.glassRimSideAlpha) - rim
-            if side > 0 {
-                for start in [Angle.degrees(-40), Angle.degrees(140)] {
-                    var arc = Path()
-                    arc.addArc(center: CGPoint(x: ring.midX, y: ring.midY), radius: ring.width / 2, startAngle: start, endAngle: start + .degrees(80), clockwise: false)
-                    list.append(.strokePath(arc, style: StrokeStyle(lineWidth: 0.5), environment._ink(side * opacity)))
-                }
-            }
+            let edge = environment._ink(rim * opacity), side = dark ? edge : environment._ink(max(rim, PlatformMetrics.navigationBarGlassRimSideAlpha) * opacity)
+            let inset: CGFloat = dark ? 0.25 : -0.25
+            line(circle.insetBy(dx: inset, dy: inset), width: 0.5, [(0, edge), (0.5, side), (1, edge)])
         }
-        if isPressed { list.append(.fillRRect(circle, cornerRadius: diameter / 2, environment._ink(PlatformMetrics.navigationBackPressedAlpha * opacity))) }
+        if PlatformMetrics.navigationBarGlassHighlight > 0, !dark {
+            let white = RGBA(red: 1, green: 1, blue: 1, alpha: PlatformMetrics.navigationBarGlassHighlight * opacity), clear = RGBA(red: 1, green: 1, blue: 1, alpha: 0)
+            line(circle.insetBy(dx: 1.0 / 3, dy: 1.0 / 3), width: 2.0 / 3, [(0, white), (0.35, clear), (0.65, clear), (1, white)])
+        }
+        if isPressed { list.append(.fillRRect(circle, cornerRadius: circle.width / 2, environment._ink(PlatformMetrics.navigationBackPressedAlpha * opacity))) }
         let size = PlatformMetrics.navigationBackChevronSize
         let centre = CGPoint(x: circle.midX + PlatformMetrics.navigationBackChevronOffset.x, y: circle.midY + PlatformMetrics.navigationBackChevronOffset.y)
         var chevron = Path()
@@ -1190,6 +1187,13 @@ package final class NavigationBackButtonNode: LeafNode<_NavigationBackButton>, _
         chevron.addLine(to: CGPoint(x: centre.x + size.width / 2, y: centre.y + size.height / 2))
         let tint = (environment.isEnabled ? environment._ink(1) : environment._ink(PlatformMetrics.disabledLabelOpacity)).multiplyingAlpha(by: opacity)
         list.append(.strokePath(chevron, style: StrokeStyle(lineWidth: PlatformMetrics.navigationBackChevronStroke, lineCap: .round, lineJoin: .round), tint))
+    }
+}
+
+extension EnvironmentValues {
+    /// The back button's distance from its bar's leading edge.
+    fileprivate var _navigationBackLeading: CGFloat {
+        horizontalSizeClass == .regular ? PlatformMetrics.navigationBackButtonInset : PlatformMetrics.navigationBackButtonLeading
     }
 }
 
