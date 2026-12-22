@@ -11,7 +11,7 @@ Apple docs: [NavigationSplitView](https://developer.apple.com/documentation/swif
 | API | Notes |
 |---|---|
 | `NavigationSplitView(sidebar:detail:)`, `NavigationSplitView(sidebar:content:detail:)` | implemented: the macOS two- and three-column split |
-| `NavigationSplitView(columnVisibility:…)` (both column counts) | implemented; `.detailOnly` hides the leading columns, `.doubleColumn` hides the sidebar of a three-column split, `.automatic` shows everything; without a binding the view keeps its own visibility |
+| `NavigationSplitView(columnVisibility:…)` (both column counts) | implemented; `.detailOnly` hides the leading columns, `.doubleColumn` hides the sidebar of a three-column split, `.automatic` shows everything (an iPad taller than wide opens three columns on the content and the detail, the sidebar behind the button that leads the first bar); without a binding the view keeps its own visibility |
 | `NavigationSplitView(preferredCompactColumn:…)` (with and without `columnVisibility`) | implemented 2026-10-11 for a compact width (the iOS profile): one column fills the view — the preferred one — a link in a leading column shows the detail (its stack pushed; the binding moves to `.detail`) and the stack's pop to its root returns to the column. 2026-11-06 (Swift Charts Examples): on iOS the compact sidebar sits in a navigation bar of its own (its title and toolbar), a sidebar `List(selection:)` row of `NavigationLink(value:)` selects the link's value rather than pushing, and the detail then shows with a back that clears the selection; an app's `NavigationStack` in the detail draws the bar and carries that back (`NavigationSplitViewTests.compactSelectionShowsTheDetail`) |
 | `NavigationSplitViewVisibility` (`.all`, `.doubleColumn`, `.detailOnly`, `.automatic`), `NavigationSplitViewColumn` | implemented |
 | `navigationSplitViewColumnWidth(_:)`, `navigationSplitViewColumnWidth(min:ideal:max:)` | implemented on the sidebar and content columns (the ideal, clamped to the range; a fixed width is all three); on the detail column ignored (it takes the rest, as on macOS) |
@@ -89,3 +89,8 @@ toggle, ⌃⌘S), the three-column double-column case and links driving the deta
 The sidebar's toolbar button and glass material, drag-resizing and collapsing by drag, the
 `.balanced`/`.prominentDetail` distinction, `NavigationView`, the detail column's own width
 preferences, the collapse animation, keyboard focus between columns.
+
+On an iPad (iPadOS 27) the sidebar is glass over the page beside it: `NavigationSplitViewNode.sidebarGlass`
+derives its colour from the page's ground and the accent (fitted to `ipad/splitview/basic` and
+`ipad/splitview/large-title`). `searchable` puts its field at the trailing end of the navigation bar in a
+regular width, 240 by 44 and 10 in from the bar's end.

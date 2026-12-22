@@ -42,6 +42,9 @@ public struct _MarkRecord {
     package var yLabel: String?
     package var xUnit: Calendar.Component?
     package var yUnit: Calendar.Component?
+    /// The values are of an integer type.
+    package var xIsInteger = false
+    package var yIsInteger = false
     /// The series the mark belongs to (`foregroundStyle(by:)`): the scale's label and the value.
     package var seriesLabel: String?
     package var series: String?
@@ -50,6 +53,8 @@ public struct _MarkRecord {
     package var style: AnyShapeStyle?
     package var opacity: Double = 1
     package var cornerRadius: CGFloat = 0
+    /// No `cornerRadius(_:)`: a bar takes the platform's own rounding.
+    package var cornerRadiusIsAutomatic = true
     package var lineStyle: StrokeStyle?
     package var interpolation: InterpolationMethod = .linear
     package var symbol: _SymbolShape = .circle
@@ -384,7 +389,7 @@ extension ChartContent {
     }
 
     public func cornerRadius(_ radius: CGFloat, style: RoundedCornerStyle = .continuous) -> some ChartContent {
-        _modified { $0.cornerRadius = radius }
+        _modified { $0.cornerRadius = radius; $0.cornerRadiusIsAutomatic = false }
     }
 
     public func lineStyle(_ style: StrokeStyle) -> some ChartContent {

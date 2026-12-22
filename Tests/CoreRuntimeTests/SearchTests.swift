@@ -118,6 +118,36 @@ private struct Root: View {
         #expect(runtime.probeFrames["suggest-Apple"] == nil)
     }
 
+    /// An iPad (iPadOS 27, A16 captures) has the field at the trailing end of the navigation bar,
+    /// 240 by 44 and 10 in, the bar's items before it; the bar stays while the search is presented.
+    @Test func aRegularWidthHasTheFieldInTheBar() throws {
+        let model = SearchModel()
+        var environment = EnvironmentValues()
+        environment.platformProfile = .iOS
+        environment.horizontalSizeClass = .regular
+        let runtime = Runtime(environment: environment)
+        runtime.textEngine = RecordedTextEngine(entries: [:])
+        runtime.mount(NavigationStack {
+            Color.clear._probe("content")
+                .navigationTitle("Fruit")
+                .searchable(text: Binding(get: { model.query }, set: { model.query = $0 }), prompt: "Find fruit")
+                .toolbar { ToolbarItem(placement: .primaryAction) { Button("Add", systemImage: "plus") {} } }
+        })
+        let size = CGSize(width: 820, height: 1180)
+        runtime.layout(in: size)
+        let content = runtime.probeFrames["content"]
+        #expect(content?.maxY == 1180, "no band at the bottom")
+        let field = try #require(self.field(runtime))
+        // The capsule is 570 to 810; its text's room starts 41 in and ends 14 before its end.
+        #expect(field.frame.midX == 703.5 && abs(field.frame.midY - 32) < 1, "\(field.frame)")
+        let add = try #require(buttons(runtime).first { $0.label == "Add" })
+        #expect(add.frame.maxX == 554, "\(add.frame)")
+        runtime.pointerDown(at: CGPoint(x: field.frame.midX, y: field.frame.midY))
+        runtime.pointerUp(at: CGPoint(x: field.frame.midX, y: field.frame.midY))
+        runtime.layout(in: size)
+        #expect(runtime.probeFrames["content"] == content && buttons(runtime).contains { $0.label == "Add" })
+    }
+
     /// A stack inside a stack's screen (PomPadDo's split view detail is a `NavigationStack` of
     /// its own) shows the field; the outer stack takes no band for it, so there is one field.
     @Test func aNestedStackShowsTheOnlyField() {

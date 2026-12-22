@@ -116,6 +116,30 @@ import Charts
         #expect(x.fraction(of: .date(jan)) == 0 && x.fraction(of: .date(apr)) == 1)
     }
 
+    /// Counts of 0…2 are marked 0, 1, 2 (iOS 27); the same values as `Double` at every half.
+    @Test func integersAreMarkedAtWholeNumbers() {
+        func labels(_ marks: some ChartContent) -> [String] {
+            var y = _ChartModel(records: records { marks }, configuration: _ChartConfiguration()).y
+            _ChartModel.finish(&y, length: 124, marks: nil, fixedDomain: false)
+            return y.ticks.map(\.label)
+        }
+        #expect(labels(BarMark(x: .value("Day", "Mon"), y: .value("Count", 2))) == ["0", "1", "2"])
+        #expect(labels(BarMark(x: .value("Day", "Mon"), y: .value("Amount", 2.0))) == ["0", "0.5", "1", "1.5", "2"])
+    }
+
+    /// Days too narrow for their labels are marked on Mondays (iOS 27).
+    @Test func narrowDaysAreMarkedOnMondays() {
+        let calendar = Calendar.current
+        let start = calendar.date(from: DateComponents(year: 2026, month: 11, day: 22))!
+        let end = calendar.date(byAdding: .day, value: 30, to: start)!
+        var x = _ChartModel(records: records {
+            LineMark(x: .value("Day", start), y: .value("v", 1))
+            LineMark(x: .value("Day", end), y: .value("v", 2))
+        }, configuration: _ChartConfiguration()).x
+        _ChartModel.finish(&x, length: 320, marks: nil, fixedDomain: false)
+        #expect(x.ticks.count == 5 && x.ticks.allSatisfy { $0.value.date.map { calendar.component(.weekday, from: $0) } == 2 })
+    }
+
     @Test func stackingAndDodging() {
         let stacked = _ChartModel(records: records {
             ForEach(Self.sales + Self.stores) { sale in

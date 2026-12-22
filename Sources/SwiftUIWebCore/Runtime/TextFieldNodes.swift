@@ -188,7 +188,9 @@ package final class TextFieldNode: LeafNode<_TextFieldCore>, _Interactive {
         if text.isEmpty {
             if !view.placeholder.isEmpty {
                 let searchPrompt = environment._searchFieldPrompt && PlatformMetrics.searchPromptIsSecondary && !environment._isDark
-                list.append(.drawText(view.placeholder, DisplayFont(font), origin: baseline,
+                // iOS: a prompt too long for the field ends with an ellipsis.
+                let cut = environment.platformProfile.isIOS && !isVertical
+                list.append(.drawText(cut ? fitted(view.placeholder, width: rect.width) : view.placeholder, DisplayFont(font), origin: baseline,
                                       searchPrompt ? Color.secondary.resolve(in: environment)
                                           : (environment._isDark ? PlatformMetrics.textFieldPlaceholderDark : PlatformMetrics.textFieldPlaceholder) ?? Color.secondary.resolve(in: environment)))
             }
@@ -217,15 +219,21 @@ package final class TextFieldNode: LeafNode<_TextFieldCore>, _Interactive {
                     }
                 } else if !focused, environment.platformProfile.isIOS, textWidth(text) > rect.width + 0.5 {
                     // iOS: a field not being edited ends a value too long for it with an ellipsis.
-                    var shown = Substring(text)
-                    while !shown.isEmpty, textWidth(String(shown) + "…") > rect.width + 0.5 { shown = shown.dropLast() }
-                    list.append(.drawText(String(shown) + "…", DisplayFont(font), origin: baseline, color))
+                    list.append(.drawText(fitted(text, width: rect.width), DisplayFont(font), origin: baseline, color))
                 } else {
                     list.append(.drawText(text, DisplayFont(font), origin: baseline, color))
                 }
             }
         }
         if focused { paintCaret(into: &list, rect: rect, text: text); paintMarkedText(into: &list, rect: rect, text: text) }
+    }
+
+    /// `text`, or its longest start that fits the width with an ellipsis after it.
+    private func fitted(_ text: String, width: CGFloat) -> String {
+        guard textWidth(text) > width + 0.5 else { return text }
+        var shown = Substring(text)
+        while !shown.isEmpty, textWidth(String(shown) + "…") > width + 0.5 { shown = shown.dropLast() }
+        return String(shown) + "…"
     }
 
     // MARK: Caret and selection

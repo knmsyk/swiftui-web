@@ -621,6 +621,12 @@ struct _ToolbarScopeRowView: View {
 /// button a glass pill (`_IOSBarButtonStyle`).
 struct _IOSBarItemsView: View {
     let items: [_ToolbarItemData]
+    /// The trailing end an iPad's search field takes, the gap before it included.
+    var searchWidth: CGFloat = 0
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    private var inset: CGFloat {
+        horizontalSizeClass == .regular ? PlatformMetrics.navigationBarRegularItemInset : PlatformMetrics.navigationBarItemInset
+    }
 
     private func item(_ data: _ToolbarItemData, sharedGlass: Bool = false) -> some View {
         data.view
@@ -678,7 +684,8 @@ struct _IOSBarItemsView: View {
         // Items centre on the pill row whatever their own height: an item that asks for a
         // taller frame (a 44 pt hit target) overflows it evenly and its pill stays in line.
         .frame(height: PlatformMetrics.navigationBarItemHeight)
-        .padding(.horizontal, PlatformMetrics.navigationBarItemInset)
+        .padding(.leading, inset)
+        .padding(.trailing, inset + searchWidth)
         .padding(.top, PlatformMetrics.navigationBarItemTop)
         .frame(maxHeight: .infinity, alignment: .top)
         .font(.body)

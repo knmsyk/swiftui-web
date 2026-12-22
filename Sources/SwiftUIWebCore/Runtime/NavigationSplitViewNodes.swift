@@ -45,7 +45,7 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
         self.context.showDetail = { [weak self] clear in self?.showSelectedDetail(clear: clear) }
         sidebar = AnyView._makeNode(_NodeContext(view: sidebarView(context.view.sidebar), parent: self, environment: sidebarEnvironment))
         if let view = context.view.content {
-            content = AnyView._makeNode(_NodeContext(view: view, parent: self, environment: leadingEnvironment))
+            content = AnyView._makeNode(_NodeContext(view: contentView(view), parent: self, environment: leadingEnvironment))
         }
         detail.onDepthChanged = { [weak self] before, after in self?.detailPathDidChange(from: before, to: after) }
     }
@@ -95,6 +95,23 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
         return AnyView(_CompactSidebarColumn(content: sidebar, context: context, barAlways: !isCompact))
     }
 
+    /// An iPad's content column has a bar of its own too, with the large title of a stack's root.
+    private func contentView(_ content: AnyView) -> AnyView {
+        guard environment.platformProfile.isIOS, !isCompact else { return content }
+        return AnyView(_SplitContentColumn(content: content, context: context))
+    }
+
+    /// The button that shows or hides the sidebar, in the bar of the column `child` leads to:
+    /// the sidebar's while it shows, the first column's otherwise.
+    package func sidebarToggle(inColumn child: ViewNode) -> _ToolbarItemData? {
+        guard !isCompact else { return nil }
+        let first: ViewNode? = showsSidebar ? sidebar : showsContent ? content : detail
+        guard child === first else { return nil }
+        let button = Button { [weak self] in self?.toggleSidebar() } label: { Image(systemName: "sidebar.leading").foregroundStyle(Color.primary) }   // black whatever the tint
+            .accessibilityLabel(Text("Toggle Sidebar"))
+        return _ToolbarItemData(placement: showsSidebar ? .topBarTrailing : .topBarLeading, view: AnyView(button), isGroup: false)
+    }
+
     /// Leading columns' links and destination registrations target the detail stack.
     private var leadingEnvironment: EnvironmentValues {
         var environment = environment
@@ -123,8 +140,8 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
         clearNeedsUpdate()
         sidebar.update(view: sidebarView(view.sidebar), environment: sidebarEnvironment, force: force)
         switch (view.content, content) {
-        case (let view?, let node?): node.update(view: view, environment: leadingEnvironment, force: force)
-        case (let view?, nil): content = AnyView._makeNode(_NodeContext(view: view, parent: self, environment: leadingEnvironment))
+        case (let view?, let node?): node.update(view: contentView(view), environment: leadingEnvironment, force: force)
+        case (let view?, nil): content = AnyView._makeNode(_NodeContext(view: contentView(view), parent: self, environment: leadingEnvironment))
         case (nil, let node?): node.unmount(); content = nil
         case (nil, nil): break
         }
@@ -147,10 +164,14 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
         return column
     }
 
-    package var showsSidebar: Bool {
+    package var showsSidebar: Bool { showsSidebar(in: frame.size) }
+
+    private func showsSidebar(in size: CGSize) -> Bool {
         if isCompact { return compactColumn == .sidebar }
         switch view.visibility.kind {
-        case .automatic, .all: return true
+        // iPadOS (A16 portrait capture): three columns open on the last two while they stand upright.
+        case .automatic: return content == nil || !environment.platformProfile.isIOS || size.width > size.height
+        case .all: return true
         case .doubleColumn: return content == nil
         case .detailOnly: return false
         }
@@ -219,7 +240,7 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
             }
             return plan
         }
-        if showsSidebar {
+        if showsSidebar(in: size) {
             let range = Self.columnWidth(of: sidebar) ?? _SplitColumnWidth()
             let width = range.clamped(sidebarWidthOverride ?? range.resolved(default: PlatformMetrics.sidebarDefaultWidth, takesIdeal: PlatformMetrics.splitColumnTakesIdeal))
             let inset = PlatformMetrics.sidebarInset
@@ -362,7 +383,37 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
 
     // MARK: Painting
 
+    /// The ground of the column beside the sidebar: the last opaque fill among the commands from
+    /// `start` on that covers nearly all of `area` (a list's or a page's background).
+    private static func ground(of area: CGRect, in list: DisplayList, from start: Int) -> RGBA? {
+        for command in list.commands[start...].reversed() {
+            let fill: (rect: CGRect, color: RGBA)
+            switch command {
+            case .fillRect(let rect, let color), .fillRRect(let rect, _, let color): fill = (rect, color)
+            case .fillPath(let path, let color, _): fill = (path.boundingRect, color)
+            default: continue
+            }
+            let covered = fill.rect.intersection(area)
+            if fill.color.alpha >= 1, !covered.isNull, covered.width >= area.width * 0.9, covered.height >= area.height * 0.8 { return fill.color }
+        }
+        return nil
+    }
+
+    /// An iPad's sidebar is glass over the page beside it: a light grey that follows the page's
+    /// ground (compressed, its hue kept stronger than its lightness) and takes a little of the
+    /// accent colour. Fitted to ipad/splitview/basic (231, 234, 238 over white) and
+    /// ipad/splitview/large-title (227, 230, 239 over 242, 242, 247), both in the default blue;
+    /// iPadOS 27 captures with another ground and accent read within 1 of it.
+    package static func sidebarGlass(over ground: RGBA, accent: RGBA) -> RGBA {
+        let luminance = 0.2126 * ground.red + 0.7152 * ground.green + 0.0722 * ground.blue
+        func channel(_ value: Double, _ accent: Double) -> Double {
+            min(1, max(0, 231.0 / 255 + 0.30 * (value - 1) + 0.82 * (value - luminance) + 0.026 * accent))
+        }
+        return RGBA(red: channel(ground.red, accent.red), green: channel(ground.green, accent.green), blue: channel(ground.blue, accent.blue))
+    }
+
     override package func paint(into list: inout DisplayList, context: PaintContext) {
+        var panelCommand: Int?
         if let panel = sidebarFrame {
             // The column's fill and, on macOS 27, the half-point line along its trailing edge
             // (inside the area after it: the detail starts at the column's edge), each in the
@@ -371,6 +422,7 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
             let inactive = !environment.platformProfile.isIOS && !environment.appearsActive
             let fill = inactive ? (dark ? PlatformMetrics.sidebarInactivePanelColorDark : PlatformMetrics.sidebarInactivePanelColor)
                 : (dark ? PlatformMetrics.sidebarPanelColorDark : PlatformMetrics.sidebarPanelColor)
+            if environment.platformProfile.isIOS, !isCompact, !dark { panelCommand = list.commands.count }
             list.append(.fillRRect(context.absoluteRect(panel), cornerRadius: PlatformMetrics.sidebarCornerRadius, fill))
             if PlatformMetrics.sidebarDividerThickness > 0 {
                 let line = CGRect(x: panel.maxX, y: panel.minY, width: PlatformMetrics.sidebarDividerThickness, height: panel.height)
@@ -378,6 +430,7 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
             }
             for node in sidebar.layoutChildren { node.paint(into: &list, context: context.child(at: node.presentedFrame)) }
         }
+        let pageStart = list.commands.count
         if contentFrame != nil, let content {
             for node in content.layoutChildren { node.paint(into: &list, context: context.child(at: node.presentedFrame)) }
             if let plan = plan(size: frame.size).divider {
@@ -386,6 +439,12 @@ package final class NavigationSplitViewNode: LayoutNode<_NavigationSplitViewHost
         }
         // A compact split showing a leading column leaves the detail unpainted (it has no width).
         if !isCompact || compactColumn == .detail { detail.paint(into: &list, context: context.child(at: detail.presentedFrame)) }
+        if let panelCommand, let panel = sidebarFrame,
+           let ground = Self.ground(of: context.absoluteRect(contentFrame ?? detailFrame), in: list, from: pageStart) {
+            // The page paints after the sidebar, so the panel takes its colour once the page is known.
+            list.commands[panelCommand] = .fillRRect(context.absoluteRect(panel), cornerRadius: PlatformMetrics.sidebarCornerRadius,
+                                                     Self.sidebarGlass(over: ground, accent: Color.accentColor.resolve(in: environment)))
+        }
     }
 }
 
@@ -425,5 +484,17 @@ package struct _CompactSidebarColumn: View {
             }
         }
         .environment(\._navigationBarAlways, barAlways)
+    }
+}
+
+/// The content column of a three-column split on an iPad: a navigation stack for its bar, with
+/// the split's navigation context restored, as the sidebar's.
+package struct _SplitContentColumn: View {
+    let content: AnyView
+    let context: _NavigationContext
+
+    package var body: some View {
+        NavigationStack { content.environment(\._navigationContext, context) }
+            .environment(\._navigationBarAlways, true)
     }
 }

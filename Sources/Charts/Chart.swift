@@ -108,7 +108,7 @@ struct _ChartBody: View {
         let model = self.model
         let annotations = symbolEntries(model)
         let canvas = Canvas { context, size in
-            var painter = _ChartPainter(model: model, configuration: configuration, labelFont: labelFont, context: context, size: size)
+            var painter = _ChartPainter(model: model, configuration: configuration, labelFont: labelFont, isIOS: platform.isIOS, context: context, size: size)
             painter.paint()
         } symbols: {
             ForEach(annotations) { entry in entry.view.tag(entry.id) }
@@ -257,10 +257,18 @@ struct _ChartPainter {
     var model: _ChartModel
     let configuration: _ChartConfiguration
     let labelFont: Font
+    let isIOS: Bool
     let context: GraphicsContext
     let size: CGSize
 
-    static let gridColor = Color.primary.opacity(0.13)
+    /// iOS 27 rules the grid with half-point separator lines, dashed 2 on 2 off across the x axis;
+    /// macOS 27 with 1 pt lines of 13 % ink, dashed 3 on 3 off.
+    var gridColor: Color {
+        isIOS ? Color(storage: .dynamic(light: RGBA(r: 60, g: 60, b: 67, a: 0.29), dark: RGBA(r: 84, g: 84, b: 88, a: 0.6))) : Color.primary.opacity(0.13)
+    }
+    /// iOS 27: a bar's end is rounded by 2, and a bar at a date without a unit is 8 wide.
+    static let iOSBarCornerRadius: CGFloat = 2
+    static let iOSDateBarWidth: CGFloat = 8
 
     func label(_ text: String) -> Text { Text(text).font(labelFont).foregroundStyle(Color.secondary) }
 
@@ -311,10 +319,11 @@ struct _ChartPainter {
         let sample = context.resolve(label("0"))
         let labelHeight = sample.measure(in: CGSize(width: 1000, height: 1000)).height
         var finished = model
-        let geometry = Self.geometry(finishing: &finished, configuration: configuration, size: size, labelHeight: labelHeight) { text in
+        var geometry = Self.geometry(finishing: &finished, configuration: configuration, size: size, labelHeight: labelHeight) { text in
             context.resolve(label(text)).measure(in: CGSize(width: 1000, height: 1000)).width
         }
         model = finished
+        if isIOS { geometry.dateBarWidth = Self.iOSDateBarWidth }
         let plot = geometry.plot
         guard plot.width > 0, plot.height > 0 else { return }
 
@@ -356,7 +365,7 @@ struct _ChartPainter {
 
     private func gridStroke(dashed: Bool, custom: StrokeStyle?) -> StrokeStyle {
         if let custom { return custom }
-        return StrokeStyle(lineWidth: 1, dash: dashed ? [3, 3] : [])
+        return isIOS ? StrokeStyle(lineWidth: 0.5, dash: dashed ? [2, 2] : []) : StrokeStyle(lineWidth: 1, dash: dashed ? [3, 3] : [])
     }
 
     private func xParts(for tick: _Tick, index: Int, count: Int) -> [_AxisPart] {
@@ -387,7 +396,7 @@ struct _ChartPainter {
                 var line = Path()
                 line.move(to: CGPoint(x: x, y: plot.minY))
                 line.addLine(to: CGPoint(x: x, y: bottom))
-                context.stroke(line, with: .color(part.color ?? Self.gridColor), style: gridStroke(dashed: true, custom: part.stroke ?? configuration.xAxis.marks?.first?.stroke))
+                context.stroke(line, with: .color(part.color ?? gridColor), style: gridStroke(dashed: true, custom: part.stroke ?? configuration.xAxis.marks?.first?.stroke))
             }
         }
         if configuration.yAxis.visibility != .hidden {
@@ -403,7 +412,7 @@ struct _ChartPainter {
                 var line = Path()
                 line.move(to: CGPoint(x: plot.minX, y: y))
                 line.addLine(to: CGPoint(x: plot.maxX, y: y))
-                context.stroke(line, with: .color(part.color ?? Self.gridColor), style: gridStroke(dashed: false, custom: part.stroke ?? configuration.yAxis.marks?.first?.stroke))
+                context.stroke(line, with: .color(part.color ?? gridColor), style: gridStroke(dashed: false, custom: part.stroke ?? configuration.yAxis.marks?.first?.stroke))
             }
         }
     }
@@ -428,10 +437,25 @@ struct _ChartPainter {
                     let center = plot.minX + tick.fraction * plot.width
                     context.draw(text, at: CGPoint(x: center, y: y), anchor: .top)
                 } else {
-                    // Leading of the tick, 4 pt after it; a label past the plot's end is dropped.
+                    // Leading of the tick, 4 pt after it. A label too long for the room to the next
+                    // tick ends with an ellipsis (iOS 27: month and day at every day of a week); one
+                    // past the plot's end is dropped.
                     let x = plot.minX + tick.fraction * plot.width + _ChartGeometry.labelGap
-                    guard x + width <= plot.maxX + 0.5 else { continue }
-                    context.draw(text, at: CGPoint(x: x, y: y), anchor: .topLeading)
+                    let pitch = i + 1 < count ? (model.x.ticks[i + 1].fraction - tick.fraction) * plot.width
+                        : i > 0 ? (tick.fraction - model.x.ticks[i - 1].fraction) * plot.width : plot.width
+                    let room = pitch - _ChartGeometry.labelGap - _ChartGeometry.labelTrailingGap
+                    var shown = text, shownWidth = width
+                    if width > room + 0.5 {
+                        var start = Substring(labelText(for: tick, part: part))
+                        while !start.isEmpty, shownWidth > room + 0.5 {
+                            start = start.dropLast()
+                            shown = context.resolve(label(String(start) + "…"))
+                            shownWidth = shown.measure(in: CGSize(width: 1000, height: 1000)).width
+                        }
+                        if start.isEmpty { continue }
+                    }
+                    guard x + shownWidth <= plot.maxX + 0.5 else { continue }
+                    context.draw(shown, at: CGPoint(x: x, y: y), anchor: .topLeading)
                 }
             }
             if configuration.xAxisLabel != nil, let symbol = context.resolveSymbol(id: "axis.x") {
@@ -474,7 +498,7 @@ struct _ChartPainter {
 
     private func shading(_ r: _MarkRecord) -> GraphicsContext.Shading {
         if let style = r.style { return .style(style) }
-        return .color(_ChartModel.defaultColor)
+        return .color(isIOS ? Color.accentColor : _ChartModel.defaultColor)
     }
 
     private func withOpacity(_ r: _MarkRecord, _ body: (GraphicsContext) -> Void) {
@@ -551,7 +575,7 @@ struct _ChartPainter {
                 }
             }
             rect = rect.offsetBy(dx: r.offset.width, dy: r.offset.height)
-            withOpacity(r) { ctx in ctx.fill(barPath(rect, radius: r.cornerRadius, towards: yEnd <= yStart ? .top : .bottom), with: shading(r)) }
+            withOpacity(r) { ctx in ctx.fill(barPath(rect, radius: barRadius(r), towards: yEnd <= yStart ? .top : .bottom), with: shading(r)) }
         } else if let yv = yValue {
             guard let (y1, y0) = geometry.bandExtent(model.y, along: -plot.height, start: plot.maxY, value: yv, dimension: r.height, inside: geometry.yLabelsInside, records: model.records, axis: .vertical).map({ ($0.0, $0.1) }) else { return nil }
             let xStart = r.xStart.flatMap { geometry.x(model, $0) } ?? geometry.x(model, .number(0)) ?? plot.minX
@@ -565,7 +589,7 @@ struct _ChartPainter {
                 }
             }
             rect = rect.offsetBy(dx: r.offset.width, dy: r.offset.height)
-            withOpacity(r) { ctx in ctx.fill(barPath(rect, radius: r.cornerRadius, towards: xEnd >= xStart ? .trailing : .leading), with: shading(r)) }
+            withOpacity(r) { ctx in ctx.fill(barPath(rect, radius: barRadius(r), towards: xEnd >= xStart ? .trailing : .leading), with: shading(r)) }
         } else {
             return nil
         }
@@ -582,6 +606,16 @@ struct _ChartPainter {
 
     /// Bars round the corners at their value end only (measured: a 4 pt radius leaves the
     /// baseline end square).
+    /// A bar's corner radius: its own, or iOS's at the end of a bar no other is stacked on.
+    private func barRadius(_ r: _MarkRecord) -> CGFloat {
+        guard isIOS, r.cornerRadiusIsAutomatic, r.kind == .bar else { return r.cornerRadius }
+        let covered = model.records.contains { other in
+            other.kind == .bar && other.index != r.index && ((r.yEnd != nil && other.x == r.x && other.yStart == r.yEnd && other.yEnd != other.yStart)
+                || (r.xEnd != nil && other.y == r.y && other.xStart == r.xEnd && other.xEnd != other.xStart))
+        }
+        return covered ? 0 : Self.iOSBarCornerRadius
+    }
+
     private func barPath(_ rect: CGRect, radius: CGFloat, towards edge: Edge) -> Path {
         guard radius > 0 else { return Path(rect) }
         let r = min(radius, rect.width / 2, rect.height / 2)

@@ -381,13 +381,27 @@ package struct SearchSuggestionSource {
 struct _IOSSearchBarView: View {
     let source: SearchSource
     let presented: Bool
+    /// At the trailing end of an iPad's navigation bar, at rest and presented.
+    var inBar = false
     /// At rest in the navigation bar's drawer (iOS 27, 17e: a 44.33 pt field 9.67 under the bar).
-    private var inDrawer: Bool { source.drawer && !presented }
+    private var inDrawer: Bool { source.drawer && !presented && !inBar }
     @FocusState private var focused: Bool
 
     private var text: String { source.text.wrappedValue }
 
     var body: some View {
+        Group {
+            if inBar { field } else { band }
+        }
+        .onChange(of: focused) { _, now in
+            if now != presented { source.setPresented(now) }
+        }
+        .onChange(of: presented, initial: true) { _, now in
+            if focused != now { focused = now }
+        }
+    }
+
+    private var band: some View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: PlatformMetrics.searchCancelGap) {
                 field
@@ -411,12 +425,6 @@ struct _IOSSearchBarView: View {
             }
             .padding(.horizontal, presented ? PlatformMetrics.searchPresentedFieldInset : inDrawer ? _IOSSearchDrawer.sideInset : PlatformMetrics.searchFieldInset)
             Spacer(minLength: 0)
-        }
-        .onChange(of: focused) { _, now in
-            if now != presented { source.setPresented(now) }
-        }
-        .onChange(of: presented, initial: true) { _, now in
-            if focused != now { focused = now }
         }
     }
 
@@ -453,9 +461,9 @@ struct _IOSSearchBarView: View {
             }
         }
         .padding(.leading, PlatformMetrics.searchMagnifierInset)
-        .padding(.trailing, presented ? PlatformMetrics.searchClearTrailing : PlatformMetrics.searchMagnifierInset)
+        .padding(.trailing, inBar ? PlatformMetrics.searchBarFieldTrailing : presented ? PlatformMetrics.searchClearTrailing : PlatformMetrics.searchMagnifierInset)
         .frame(maxWidth: .infinity)
-        .frame(height: inDrawer ? _IOSSearchDrawer.fieldHeight : PlatformMetrics.searchFieldHeight)
+        .frame(height: inBar ? PlatformMetrics.searchBarFieldHeight : inDrawer ? _IOSSearchDrawer.fieldHeight : PlatformMetrics.searchFieldHeight)
         .background(Capsule().fill(Color(PlatformMetrics.searchFieldFill))
             .shadow(color: Color.black.opacity(PlatformMetrics.searchFieldShadowAlpha),
                     radius: PlatformMetrics.searchFieldShadowRadius, y: PlatformMetrics.searchFieldShadowOffset))

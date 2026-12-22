@@ -362,7 +362,7 @@ public struct GraphicsContext {
             return StyledRun(part.string, font: resolved)
         }
         let inherited = environment.foregroundColor ?? .primary
-        let colors = parts.map { ($0.modifiers.foregroundColor ?? inherited).resolve(in: environment) }
+        let colors = parts.map { ($0.modifiers.foregroundColor(in: environment) ?? inherited).resolve(in: environment) }
         return ResolvedText(runs: runs, colors: colors, engine: recorder.textEngine, options: environment.textLayoutOptions)
     }
 

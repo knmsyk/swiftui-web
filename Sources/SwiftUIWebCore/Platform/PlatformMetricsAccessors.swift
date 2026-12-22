@@ -731,6 +731,7 @@ extension PlatformMetrics {
     package static var navigationBarItemTop: CGFloat { current.navigationBarItemTop }
     package static var navigationBarItemHeight: CGFloat { current.navigationBarItemHeight }
     package static var navigationBarItemInset: CGFloat { current.navigationBarItemInset }
+    package static var navigationBarRegularItemInset: CGFloat { current.navigationBarRegularItemInset }
     package static var navigationBarItemPadding: CGFloat { current.navigationBarItemPadding }
     package static var navigationBarIconPadding: CGFloat { current.navigationBarIconPadding }
     package static var navigationBarItemSpacing: CGFloat { current.navigationBarItemSpacing }
@@ -775,6 +776,11 @@ extension PlatformMetrics {
     package static var searchMagnifierSize: CGFloat { current.searchMagnifierSize }
     package static var searchTextInset: CGFloat { current.searchTextInset }
     package static var searchTextLineHeight: CGFloat { current.searchTextLineHeight }
+    package static var searchBarFieldWidth: CGFloat { current.searchBarFieldWidth }
+    package static var searchBarFieldHeight: CGFloat { current.searchBarFieldHeight }
+    package static var searchBarFieldInset: CGFloat { current.searchBarFieldInset }
+    package static var searchBarFieldGap: CGFloat { current.searchBarFieldGap }
+    package static var searchBarFieldTrailing: CGFloat { current.searchBarFieldTrailing }
     package static var searchCancelDiameter: CGFloat { current.searchCancelDiameter }
     package static var searchCancelGap: CGFloat { current.searchCancelGap }
     package static var searchCancelGlyphSize: CGFloat { current.searchCancelGlyphSize }

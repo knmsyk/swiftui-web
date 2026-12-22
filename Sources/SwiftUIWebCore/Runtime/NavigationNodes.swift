@@ -226,7 +226,9 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         if nodes.contains(where: { $0 is NavigationStackNode || Self.holdsStack($0) }) { return nil }
         // A presented search hides the bar (ios/search/active) unless the search keeps it; the
         // content still lays out as under its bar (`settleBarModes`: the list keeps no top inset).
-        if hiddenBySearch, let search = search(over: nodes), search.isPresented, !search.searchSource.keepsBar { return nil }
+        // An iPad's field is in the bar, which stays.
+        let search = search(over: nodes)
+        if hiddenBySearch, !searchIsInBar, let search, search.isPresented, !search.searchSource.keepsBar { return nil }
         // Nested titles: the innermost wins (a screen's own empty title over the one its tab
         // wrapper sets around it).
         let titleNodes = top.descendants(where: { $0 is any _NavigationTitleProviding })
@@ -237,8 +239,12 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         let mode = (top.descendants(where: { $0 is any _NavigationTitleDisplayModeProviding }).first as? any _NavigationTitleDisplayModeProviding)?._titleDisplayMode ?? .automatic
         let hidesBack = (top.descendants(where: { $0 is any _NavigationBackButtonHiddenProviding }).first as? any _NavigationBackButtonHiddenProviding)?._hidesBackButton ?? false
         let back = (index > 0 || effectiveRootBack != nil) && !hidesBack
-        let items = toolbarItems(over: nodes).filter(\.placement.isInIOSNavigationBar)
-        guard title != nil || back || !items.isEmpty || (index == 0 && environment._navigationBarAlways) else { return nil }
+        var items = toolbarItems(over: nodes).filter(\.placement.isInIOSNavigationBar)
+        if index == 0, let toggle = sidebarToggle {
+            // Outermost in its column's bar.
+            if toggle.placement == .topBarLeading { items.insert(toggle, at: 0) } else { items.append(toggle) }
+        }
+        guard title != nil || back || !items.isEmpty || (searchIsInBar && search != nil) || (index == 0 && environment._navigationBarAlways) else { return nil }
         var large: Bool
         switch mode {
         case .inline: large = false
@@ -296,6 +302,24 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         return nil
     }
 
+    /// A regular width (an iPad) has the field at the trailing end of the navigation bar.
+    private var searchIsInBar: Bool { environment.platformProfile.isIOS && environment.horizontalSizeClass == .regular }
+
+    /// The sidebar button an iPad's split view puts in this stack's bar: at the trailing end of
+    /// the sidebar's own while it shows (ipad/splitview), at the leading end of the first column
+    /// otherwise. A stack in a sheet, or below another stack's pushed screen, has none.
+    private var sidebarToggle: _ToolbarItemData? {
+        guard environment.platformProfile.isIOS, !runtime.removesToolbarItem(.sidebarToggle) else { return nil }
+        var current: ViewNode = self
+        while let next = current.parent {
+            if next is PresentationNode { return nil }
+            if let stack = next as? NavigationStackNode, !stack.entries.isEmpty { return nil }
+            if let split = next as? NavigationSplitViewNode { return split.sidebarToggle(inColumn: current) }
+            current = next
+        }
+        return nil
+    }
+
     /// What the search takes from a screen (ios/search): a 76 pt band at the bottom for the
     /// field at rest, 60 while presented; presented, the hidden bar leaves a 10 pt inset at the
     /// top and an active scope bar a 44 pt band under it.
@@ -305,6 +329,7 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         var scopes: SearchScopeSource?
         var top: CGFloat
         var bottom: CGFloat
+        var inBar = false
     }
 
     /// What the search band takes from the stack's content: the band sits on the window's bottom
@@ -320,6 +345,7 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         guard let provider = search(over: nodes) else { return nil }
         let source = provider.searchSource
         let presented = provider.isPresented
+        if searchIsInBar { return SearchChrome(source: source, presented: presented, scopes: nil, top: 0, bottom: 0, inBar: true) }
         // iOS 27 shows no scope bar under a presented field (ios/search/active).
         let scopes = presented && PlatformMetrics.searchShowsScopeBar ? runtime.activeSearchScopes : nil
         // iOS 27 keeps the 36 pt under the status band only for a search with scopes (where the
@@ -345,7 +371,7 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
             scopeBar = nil
             return
         }
-        let barView = AnyView(_IOSSearchBarView(source: chrome.source, presented: chrome.presented))
+        let barView = AnyView(_IOSSearchBarView(source: chrome.source, presented: chrome.presented, inBar: chrome.inBar))
         if let searchBar {
             searchBar.update(view: barView, environment: environment, force: false)
         } else {
@@ -355,7 +381,11 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         // higher, and the field still sits 28 above the screen's edge (iOS 27).
         let bottomOverhang = environment.platformProfile.isIOS ? runtime.safeAreaInsets.bottom : 0
         let inDrawer = chrome.source.drawer && !chrome.presented && environment.platformProfile.isIOS
-        let band = inDrawer
+        let band = chrome.inBar
+            ? CGRect(x: frame.width - PlatformMetrics.searchBarFieldInset - searchBarFieldWidth,
+                     y: barTopInset + PlatformMetrics.navigationBarItemTop + (PlatformMetrics.navigationBarItemHeight - PlatformMetrics.searchBarFieldHeight) / 2,
+                     width: searchBarFieldWidth, height: PlatformMetrics.searchBarFieldHeight)
+            : inDrawer
             ? CGRect(x: 0, y: barHeight + chrome.top - _IOSSearchDrawer.bandHeight, width: frame.width, height: _IOSSearchDrawer.bandHeight)
             : CGRect(x: 0, y: frame.height + bottomOverhang - chrome.bottom, width: frame.width, height: chrome.bottom)
         for node in searchBar?.layoutChildren ?? [] {
@@ -379,16 +409,21 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
         }
     }
 
+    /// The field in an iPad's bar, narrower in a column that has no room for it.
+    private var searchBarFieldWidth: CGFloat {
+        min(PlatformMetrics.searchBarFieldWidth, max(0, frame.width - 2 * PlatformMetrics.searchBarFieldInset))
+    }
+
     private var searchChromeNodes: [ViewNode] { (scopeBar?.layoutChildren ?? []) + (searchBar?.layoutChildren ?? []) }
 
     /// Mounts, updates or drops the top screen's bar items (iOS) and places them across the bar.
-    private func layoutItemsBar(_ bar: Bar?) {
+    private func layoutItemsBar(_ bar: Bar?, besideSearch: Bool) {
         guard let bar, !bar.items.isEmpty else {
             itemsBar?.unmount()
             itemsBar = nil
             return
         }
-        let view = AnyView(_IOSBarItemsView(items: bar.items))
+        let view = AnyView(_IOSBarItemsView(items: bar.items, searchWidth: besideSearch ? searchBarFieldWidth + PlatformMetrics.searchBarFieldGap : 0))
         var environment = environment
         environment._automaticLabelContext = .toolbar
         if let itemsBar {
@@ -848,7 +883,7 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
                 }
             }
             layoutSearchChrome(chrome, barHeight: (bars.last ?? nil)?.height ?? 0)
-            layoutItemsBar(bars.last ?? nil)
+            layoutItemsBar(bars.last ?? nil, besideSearch: chrome?.inBar ?? false)
             layoutTitleBar(bars.last ?? nil)
             placeBottomBar(band: bottomBand, below: chrome?.bottom ?? 0)
             // Placing the content may have scrolled it (a programmatic target) past the large

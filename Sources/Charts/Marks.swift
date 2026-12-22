@@ -22,13 +22,13 @@ extension _RecordMark {
 }
 
 extension _MarkRecord {
-    mutating func setX<V: Plottable>(_ v: PlottableValue<V>) { x = v.plotValue; xLabel = v.label; xUnit = v.unit }
-    mutating func setY<V: Plottable>(_ v: PlottableValue<V>) { y = v.plotValue; yLabel = v.label; yUnit = v.unit }
+    mutating func setX<V: Plottable>(_ v: PlottableValue<V>) { x = v.plotValue; xLabel = v.label; xUnit = v.unit; xIsInteger = V.PrimitivePlottable._isInteger }
+    mutating func setY<V: Plottable>(_ v: PlottableValue<V>) { y = v.plotValue; yLabel = v.label; yUnit = v.unit; yIsInteger = V.PrimitivePlottable._isInteger }
     mutating func setXRange<V: Plottable>(_ start: PlottableValue<V>, _ end: PlottableValue<V>) {
-        xStart = start.plotValue; xEnd = end.plotValue; xLabel = start.label
+        xStart = start.plotValue; xEnd = end.plotValue; xLabel = start.label; xIsInteger = V.PrimitivePlottable._isInteger
     }
     mutating func setYRange<V: Plottable>(_ start: PlottableValue<V>, _ end: PlottableValue<V>) {
-        yStart = start.plotValue; yEnd = end.plotValue; yLabel = start.label
+        yStart = start.plotValue; yEnd = end.plotValue; yLabel = start.label; yIsInteger = V.PrimitivePlottable._isInteger
     }
 }
 

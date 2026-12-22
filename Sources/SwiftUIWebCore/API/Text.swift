@@ -153,6 +153,9 @@ public struct Text: Equatable, Sendable {
         package var bold = false
         package var italic = false
         package var foregroundColor: Color?
+        /// A hierarchical style on a text without a colour of its own: a level of the style around
+        /// the text where one is set (a tinted label's), `foregroundColor` otherwise.
+        package var foregroundLevel: HierarchicalShapeStyle?
         /// A gradient foreground style set on the text itself (`Text.foregroundStyle`).
         package var foregroundGradient: _GradientBox?
         /// Decorations: unset (inherit), explicitly off (`.some(nil)`), or a line style.
@@ -172,11 +175,21 @@ public struct Text: Equatable, Sendable {
         /// `customAttribute(_:)`: values a text renderer reads from the runs.
         package var customAttributes: [_AnyTextAttribute] = []
 
+        /// The text's own colour in an environment (nil: the environment's).
+        package func foregroundColor(in environment: EnvironmentValues) -> Color? {
+            guard let foregroundLevel else { return foregroundColor }
+            let current = environment.foregroundColor
+            let base = environment._foregroundHierarchyBase?.color ?? (current == Color.secondary ? nil : current)
+            guard let base, base != Color.primary else { return foregroundColor }
+            return foregroundLevel.color(foreground: base, isIOS: environment.platformProfile.isIOS)
+        }
+
         /// `self` applied on top of the enclosing text's modifiers.
         package func inheriting(_ parent: Modifiers) -> Modifiers {
             var result = Modifiers(font: font ?? parent.font, weight: weight ?? parent.weight, bold: bold || parent.bold,
                                    italic: italic || parent.italic, foregroundColor: foregroundColor ?? parent.foregroundColor,
                                    foregroundGradient: foregroundColor != nil ? nil : (foregroundGradient ?? parent.foregroundGradient))
+            result.foregroundLevel = foregroundColor != nil ? foregroundLevel : parent.foregroundLevel
             result.underline = underline ?? parent.underline
             result.strikethrough = strikethrough ?? parent.strikethrough
             result.baselineOffset = baselineOffset ?? parent.baselineOffset
@@ -311,6 +324,7 @@ public struct Text: Equatable, Sendable {
     public func foregroundColor(_ color: Color?) -> Text {
         var t = self
         t.modifiers.foregroundColor = color
+        t.modifiers.foregroundLevel = nil
         t.modifiers.foregroundGradient = nil
         return t
     }
@@ -321,16 +335,20 @@ public struct Text: Equatable, Sendable {
         var t = self
         if let color = style._asColor {
             t.modifiers.foregroundColor = color
+            t.modifiers.foregroundLevel = nil
             t.modifiers.foregroundGradient = nil
         } else if let level = style as? HierarchicalShapeStyle {
             if level.level > 0 {
                 // Resolved for macOS here (a Text carries no environment); an iPhone's tertiary
-                // and quaternary differ only as fills and environment styles.
+                // and quaternary differ only as fills and environment styles. Without a colour of
+                // its own the text fades the style around it (`Modifiers.foregroundColor(in:)`).
+                if t.modifiers.foregroundColor == nil { t.modifiers.foregroundLevel = level }
                 t.modifiers.foregroundColor = level.color(foreground: t.modifiers.foregroundColor, isIOS: false)
                 t.modifiers.foregroundGradient = nil
             }
         } else if let gradient = MainActor.assumeIsolated({ style as? any _GradientStyle }) {
             t.modifiers.foregroundColor = nil
+            t.modifiers.foregroundLevel = nil
             t.modifiers.foregroundGradient = _GradientBox(gradient)
         }
         return t
@@ -972,7 +990,7 @@ package final class TextNode: LeafNode<Text>, _HoverTracking, _PointerStyled, _I
                 return StyledRun(part.string, font: font, inlineWidth: size?.width ?? 0, inlineHeight: size?.height)
             }
             return StyledRun(cased(part.string), font: font)
-        }, parts.map(\.modifiers.foregroundColor))
+        }, parts.map { $0.modifiers.foregroundColor(in: environment) })
         cachedStyledRuns = result
         return result
     }

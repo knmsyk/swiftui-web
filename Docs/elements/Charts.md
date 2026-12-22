@@ -52,6 +52,11 @@ glyphs are the same, the axis and mark geometry follows the measurements below.
   teal). Lines are 2 pt with round caps and joins, points 8 pt circles (symbol area 16π),
   rules 2 pt with round caps, areas solid. `cornerRadius` rounds the value end only.
 - The legend is a row 8 below the chart (2 on iOS 27): 8 pt swatches, 5 before their text, entries 8 apart.
+- iOS 27 (iPhone 17e captures): the grid is half-point separator lines, dashed 2 on 2 off across
+  the x axis; a bar's end is rounded by 2 without `cornerRadius`; a bar at a date plotted without
+  a unit is 8 wide; marks without a style take the tint. Everywhere, integer values are marked at
+  whole numbers only, days marked weekly fall on Mondays, and an x label too long for the room to
+  the next tick ends with an ellipsis.
 - An annotation at `.top` sits 4 above the mark's frame (a rule's stroke bounds), aligned by
   its alignment.
 

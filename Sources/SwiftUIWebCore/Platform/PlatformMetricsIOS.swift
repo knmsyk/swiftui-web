@@ -122,6 +122,7 @@ extension PlatformMetricsTable {
         t.sidebarDefaultWidth = 320
         t.sidebarPanelColor = RGBA(r: 231, g: 234, b: 238)
         t.sidebarDividerThickness = 0
+        t.splitContentDefaultWidth = 340                               // iPadOS 27 (A16 portrait capture): the content column beside the detail
         t.splitColumnTakesIdeal = true
         t.controlsUsePlainSpacing = true                                // ios/layout/controls
         t.menuIsPlainLabel = true                                       // ios/menu/basic: "Options" is 62 wide, its body label

@@ -901,6 +901,7 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var navigationBarItemTop: CGFloat = 14
     package var navigationBarItemHeight: CGFloat = 36
     package var navigationBarItemInset: CGFloat = 20
+    package var navigationBarRegularItemInset: CGFloat = 14           // on an iPad (iPadOS 27, A16 captures): the pills 10 from the bar's ends
     package var navigationBarItemPadding: CGFloat = 12
     package var navigationBarIconPadding: CGFloat = 12                 // a symbol's padding (iOS 27: 6, a 24 pt ellipsis in a 36 pt item)
     package var navigationBarItemSpacing: CGFloat = 8                  // between two pills of a group (unmeasured)
@@ -954,6 +955,12 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var searchMagnifierSize: CGFloat = 17                             // its symbol's point size (a 16 × 16.5 glyph)
     package var searchTextInset: CGFloat = 48                                 // the text's left edge from the capsule's
     package var searchTextLineHeight: CGFloat = 24.5                          // the body line, centred in the capsule
+    // An iPad's field sits at the trailing end of the navigation bar (iPadOS 27, iPad A16 captures).
+    package var searchBarFieldWidth: CGFloat = 240
+    package var searchBarFieldHeight: CGFloat = 44
+    package var searchBarFieldInset: CGFloat = 10                             // from the bar's trailing end
+    package var searchBarFieldGap: CGFloat = 12                               // from the pill before it
+    package var searchBarFieldTrailing: CGFloat = 14                          // the text's end from the capsule's
     package var searchCancelDiameter: CGFloat = 48
     package var searchCancelGap: CGFloat = 12                                 // between the capsule and the cancel circle
     package var searchCancelGlyphSize: CGFloat = 17

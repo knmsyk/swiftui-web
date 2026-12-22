@@ -43,6 +43,7 @@ package final class MenuButtonNode: LayoutNode<_MenuHost>, _Interactive {
             // An explicit `tint` colours bar items (iOS 27: a tinted app's bar menus take its tint).
             let tint = environment._iOSBarItem ? (environment._tint ?? Color.primary) : Color.accentColor
             environment.foregroundColor = enabled ? tint : Color.primary.opacity(environment.platformProfile.metrics.menuDisabledLabelAlpha)
+            environment._foregroundHierarchyBase = nil
             return environment
         }
         if !inToolbar { environment.font = .system(size: PlatformMetrics.buttonLabelSize) }
@@ -72,8 +73,10 @@ package final class MenuButtonNode: LayoutNode<_MenuHost>, _Interactive {
         var dividerX: CGFloat?
     }
 
-    private func plan() -> Plan {
-        let labelSize = target?.sizeThatFits(.unspecified) ?? .zero
+    private func plan(_ proposal: ProposedViewSize) -> Plan {
+        // iOS: the menu is its label, laid out in the room offered (a row's label with a spacer
+        // between its title and value fills the row).
+        let labelSize = target?.sizeThatFits(plainLabel ? proposal : .unspecified) ?? .zero
         if plainLabel { return Plan(size: labelSize, label: CGRect(origin: .zero, size: labelSize), dividerX: nil) }
         if inToolbar {
             let size = CGSize(width: max(36, labelSize.width + 16), height: 36)
@@ -101,7 +104,7 @@ package final class MenuButtonNode: LayoutNode<_MenuHost>, _Interactive {
                     dividerX: dividerX)
     }
 
-    override package func computeSizeThatFits(_ proposal: ProposedViewSize) -> CGSize { plan().size }
+    override package func computeSizeThatFits(_ proposal: ProposedViewSize) -> CGSize { plan(proposal).size }
 
     /// iOS: the label's own dimensions, so a baseline-aligned row lines the menu up with text
     /// (ios/menu/basic `row`).
@@ -111,10 +114,10 @@ package final class MenuButtonNode: LayoutNode<_MenuHost>, _Interactive {
     }
 
     override package func layoutContents(proposal: ProposedViewSize) {
-        let plan = plan()
+        let plan = plan(proposal)
         labelFrame = plan.label
         dividerX = plan.dividerX
-        target?.place(at: plan.label.origin, anchor: .topLeading, proposal: ProposedViewSize(plan.label.size), by: self)
+        target?.place(at: plan.label.origin, anchor: .topLeading, proposal: plainLabel ? proposal : ProposedViewSize(plan.label.size), by: self)
     }
 
     override package var layoutSpacing: ViewSpacing { PlatformMetrics.controlsUsePlainSpacing ? ViewSpacing() : .textLikeControl }

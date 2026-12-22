@@ -277,6 +277,55 @@ import SwiftUIWebHeadless
             #expect(r.probeFrames["Apple"] != nil && r.probeFrames["detail"] == nil, "\(r.probeFrames)")
         }
     }
+
+    /// The iPad sidebar's glass over a page's ground (ipad/splitview/basic and large-title).
+    @Test func theSidebarGlassFollowsThePage() {
+        let blue = RGBA(r: 0, g: 136, b: 255)
+        func bytes(_ ground: RGBA) -> [Int] {
+            let color = NavigationSplitViewNode.sidebarGlass(over: ground, accent: blue)
+            return [color.red, color.green, color.blue].map { Int(($0 * 255).rounded()) }
+        }
+        #expect(zip(bytes(.white), [231, 234, 238]).allSatisfy { abs($0 - $1) <= 1 })
+        #expect(zip(bytes(RGBA(r: 242, g: 242, b: 247)), [227, 230, 239]).allSatisfy { abs($0 - $1) <= 1 })
+    }
+
+    /// An iPad (iPadOS 27, iPad A16 in portrait): three columns open on the content and the
+    /// detail, the sidebar behind a button at the leading end of the content column's bar;
+    /// pressed, the sidebar shows with the button at its own bar's trailing end.
+    @Test func threeColumnsOnAnUprightIPad() throws {
+        var environment = EnvironmentValues()
+        environment.platformProfile = .iOS
+        environment.horizontalSizeClass = .regular
+        let r = Runtime(environment: environment)
+        r.textEngine = RecordedTextEngine(entries: [:])
+        r.mount(NavigationSplitView {
+            Color.clear._probe("sidebar")
+        } content: {
+            Color.clear._probe("content")
+        } detail: {
+            Color.clear._probe("detail")
+        })
+        let upright = CGSize(width: 820, height: 1180)
+        r.layout(in: upright)
+        #expect(r.probeFrames["sidebar"] == nil)
+        #expect(r.probeFrames["content"]?.minX == 0 && r.probeFrames["content"]?.width == 340, "\(r.probeFrames)")
+        #expect(r.probeFrames["detail"]?.minX == 340.5, "\(r.probeFrames)")
+        func toggles() -> [SemanticsNode] { r.semanticsTree().filter { $0.label == "Toggle Sidebar" } }
+        #expect(toggles().count == 1)
+        let button = try #require(toggles().first)
+        #expect(button.frame.minX < 60)
+        r.pointerDown(at: CGPoint(x: button.frame.midX, y: button.frame.midY))
+        r.pointerUp(at: CGPoint(x: button.frame.midX, y: button.frame.midY))
+        r.layout(in: upright)
+        #expect(r.probeFrames["sidebar"]?.minX == 0 && r.probeFrames["content"]?.minX == 320, "\(r.probeFrames)")
+        #expect(toggles().count == 1 && (toggles().first?.frame.midX ?? 0) > 260)
+        // Wider than tall, every column shows.
+        let wide = Runtime(environment: environment)
+        wide.textEngine = RecordedTextEngine(entries: [:])
+        wide.mount(NavigationSplitView { Color.clear._probe("sidebar") } content: { Color.clear } detail: { Color.clear })
+        wide.layout(in: CGSize(width: 1180, height: 820))
+        #expect(wide.probeFrames["sidebar"]?.minX == 0)
+    }
 }
 
 /// Value links whose values (names) differ in type from the rows' ids (offsets).

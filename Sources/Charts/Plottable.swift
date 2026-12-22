@@ -19,9 +19,12 @@ public protocol Plottable {
 /// The values a scale understands directly.
 public protocol PrimitivePlottableProtocol: Plottable where PrimitivePlottable == Self {
     var _plotValue: _PlotValue { get }
+    /// Whole numbers only: an axis of them is never marked between two whole numbers.
+    static var _isInteger: Bool { get }
 }
 
 extension PrimitivePlottableProtocol {
+    public static var _isInteger: Bool { false }
     public var primitivePlottable: Self { self }
     public init?(primitivePlottable: Self) { self = primitivePlottable }
 }
@@ -59,16 +62,16 @@ extension Float: PrimitivePlottableProtocol { public var _plotValue: _PlotValue 
 #if !os(WASI) || canImport(ObjectiveC)   // CGFloat is Double only on the stock wasm SDK (decision 0027)
 extension CGFloat: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) } }
 #endif
-extension Int: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) } }
-extension Int8: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) } }
-extension Int16: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) } }
-extension Int32: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) } }
-extension Int64: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) } }
-extension UInt: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) } }
-extension UInt8: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) } }
-extension UInt16: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) } }
-extension UInt32: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) } }
-extension UInt64: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) } }
+extension Int: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) }; public static var _isInteger: Bool { true } }
+extension Int8: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) }; public static var _isInteger: Bool { true } }
+extension Int16: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) }; public static var _isInteger: Bool { true } }
+extension Int32: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) }; public static var _isInteger: Bool { true } }
+extension Int64: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) }; public static var _isInteger: Bool { true } }
+extension UInt: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) }; public static var _isInteger: Bool { true } }
+extension UInt8: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) }; public static var _isInteger: Bool { true } }
+extension UInt16: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) }; public static var _isInteger: Bool { true } }
+extension UInt32: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) }; public static var _isInteger: Bool { true } }
+extension UInt64: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .number(Double(self)) }; public static var _isInteger: Bool { true } }
 extension String: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .category(self) } }
 extension Date: PrimitivePlottableProtocol { public var _plotValue: _PlotValue { .date(self) } }
 #if !os(WASI) || DecimalFormatting

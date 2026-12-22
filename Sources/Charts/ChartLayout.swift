@@ -31,6 +31,8 @@ package struct _Scale {
     package var categories: [String] = []
     package var domain: ClosedRange<Double> = 0...1
     package var unit: Calendar.Component?
+    /// Every value is of an integer type: the ticks are whole numbers.
+    package var isInteger = false
     package var ticks: [_Tick] = []
     package var customValues: [_PlotValue]?
     /// Nominal bands on the y axis run top to bottom.
@@ -202,6 +204,9 @@ package struct _ChartModel {
             includesZero = wantsZero ?? true
         }
         scale.unit = unit
+        scale.isInteger = !records.isEmpty && records.allSatisfy { r in
+            axis == .horizontal ? r.xIsInteger || (r.x ?? r.xStart) == nil : r.yIsInteger || (r.y ?? r.yStart) == nil
+        }
         switch configured {
         case .categories(let c):
             scale.kind = .nominal; scale.categories = c
@@ -257,6 +262,9 @@ package struct _ChartModel {
                 let span = hi - lo
                 step = span > 0 ? niceStep(span / Double(intervals)) : niceStep(max(abs(hi), 1) / Double(intervals))
                 if let m = minimumStride, m > 0 { step = max(step, niceStep(m)) }
+                // Integers are marked at whole numbers (iOS 27: counts of 0…2 at 0, 1, 2), so a
+                // step below 10 is 1, 2 or 5.
+                if scale.isInteger { step = step < 1 ? 1 : step == 2.5 ? 5 : step }
             }
             if !fixedDomain {
                 if roundLower { lo = (lo / step).rounded(.down) * step }
@@ -292,13 +300,16 @@ package struct _ChartModel {
                 return
             }
             let calendar = Calendar.current
-            // Days too narrow for their labels are marked a week apart, from the week's first
-            // day, as Swift Charts does (30 days on a phone are marked weekly).
+            // Days too narrow for their labels are marked a week apart, on Mondays, as Swift Charts
+            // does (iOS 27: 30 days on a phone are marked weekly, on Mondays where the locale's week
+            // starts on Sunday too).
+            var weekStart: Int?
             if component == .day, count == 1, length > 0, CGFloat(span / 86400) * 30 > length {
                 component = .weekOfYear
+                weekStart = 2
             }
             var date = Date(timeIntervalSinceReferenceDate: lo)
-            if let start = _unitStart(calendar, component, date) { date = start }
+            if let start = _unitStart(calendar, component, date, firstWeekday: weekStart) { date = start }
             var ticks: [_Tick] = []
             var guardCount = 0
             while date.timeIntervalSinceReferenceDate <= hi && guardCount < 400 {
@@ -336,7 +347,12 @@ package struct _ChartGeometry {
     /// Nominal y labels are drawn inside the band's top (leading position).
     package var yLabelsInside: Bool
 
+    /// The width of a bar at a date plotted without a unit, where the platform fixes it.
+    package var dateBarWidth: CGFloat?
+
     package static let labelGap: CGFloat = 4
+    /// The least gap between an x label and the next tick.
+    package static let labelTrailingGap: CGFloat = 2
     package static let labelBelow: CGFloat = 5
     package static let xAxisExtra: CGFloat = 6
     /// How far an x grid line runs past the label line below the plot.
@@ -394,7 +410,7 @@ package struct _ChartGeometry {
         if positions.count < 2 { gap = length / 2 }
         let size: CGFloat
         switch dimension ?? .automatic {
-        case .automatic: size = gap * 0.7
+        case .automatic: size = scale.kind == .temporal ? dateBarWidth ?? gap * 0.7 : gap * 0.7
         case .fixed(let w): size = w
         case .ratio(let r): size = gap * r
         case .inset(let i): size = max(gap - 2 * i, 0)
@@ -404,7 +420,7 @@ package struct _ChartGeometry {
 }
 
 /// The start of the calendar unit holding a date (WebFoundation has no `dateInterval(of:for:)`).
-package func _unitStart(_ calendar: Calendar, _ unit: Calendar.Component, _ date: Date) -> Date? {
+package func _unitStart(_ calendar: Calendar, _ unit: Calendar.Component, _ date: Date, firstWeekday: Int? = nil) -> Date? {
     let wanted: Set<Calendar.Component>
     switch unit {
     case .year: wanted = [.year]
@@ -413,7 +429,7 @@ package func _unitStart(_ calendar: Calendar, _ unit: Calendar.Component, _ date
     case .minute: wanted = [.year, .month, .day, .hour, .minute]
     case .weekOfYear, .weekOfMonth:
         guard let day = _unitStart(calendar, .day, date) else { return nil }
-        let back = (calendar.component(.weekday, from: day) - calendar.firstWeekday + 7) % 7
+        let back = (calendar.component(.weekday, from: day) - (firstWeekday ?? calendar.firstWeekday) + 7) % 7
         return calendar.date(byAdding: .day, value: -back, to: day)
     default: wanted = [.year, .month, .day]
     }
