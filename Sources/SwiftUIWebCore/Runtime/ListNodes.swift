@@ -171,6 +171,11 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
         let standard = profile.rowPadding > 0
             ? EdgeInsets(top: profile.rowPadding, leading: profile.contentInset, bottom: profile.rowPadding, trailing: profile.contentInset)
             : EdgeInsets(top: PlatformMetrics.listRowVerticalInset, leading: 0, bottom: PlatformMetrics.listRowVerticalInset, trailing: 0)
+        return listInsets(node, standard: standard)
+    }
+
+    /// What `listRowInsets` on a row or a section header asks for, over the list's own insets.
+    private func listInsets(_ node: ViewNode, standard: EdgeInsets) -> EdgeInsets {
         var insets = node.layoutValue(for: ListRowInsetsKey.self) ?? standard
         for set in node.layoutValue(for: ListRowEdgeInsetsKey.self)?.parts ?? [] {
             if set.edges.contains(Edge.Set.top) { insets.top = set.length ?? standard.top }
@@ -257,6 +262,9 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                 // the top, `listGroupedFooterToHeader` below a footer's slot) and `headerBottom`
                 // above its card, inset like a row's content. `listSectionSpacing` replaces the
                 // default 17.5 of that gap above the header's 10 (ios/list/spacing).
+                // Those 10 above and below the text are the header's own insets: `listRowInsets` replaces
+                // them, and the slot they make is never lower than `minimumHeaderHeight`, its content
+                // centred in it (iOS 27.3 probe on the 17e, headers of text, buttons and boxes 5 to 60 tall).
                 let afterFooter = index > 0 && elements[index - 1].kind == .footer
                 var top = index == 0 ? profile.firstHeaderTop : afterFooter ? PlatformMetrics.listGroupedFooterToHeader : profile.headerTop
                 if index > 0, !afterFooter {
@@ -268,13 +276,18 @@ package final class ListContentNode<Content: View>: LayoutNode<_ListContent<Cont
                 }
                 // `listSectionMargins(.top, length)`: the header text starts that far below.
                 if let margin = element.node.environment._listSectionMargins?.top { top = margin }
+                let padding = PlatformMetrics.listGroupedHeaderPadding
+                let insets = listInsets(element.node, standard: EdgeInsets(top: padding, leading: profile.contentInset,
+                                                                       bottom: profile.headerBottom, trailing: profile.contentInset))
                 // A header wider than the card's content wraps there, and its slot is as tall as the wrapped text.
-                var size = element.node.sizeThatFits(ProposedViewSize(width: contentWidth - 2 * profile.contentInset, height: nil))
-                // A header that draws nothing (an empty stack) still keeps a slot.
-                if size == .zero { size.height = PlatformMetrics.listEmptyHeaderHeight }
-                element.contentFrame = CGRect(x: profile.margin + profile.contentInset, y: y + top,
-                                              width: min(size.width, contentWidth - 2 * profile.contentInset), height: size.height)
-                element.frame = CGRect(x: 0, y: y, width: width, height: top + size.height + profile.headerBottom)
+                let available = max(0, contentWidth - insets.leading - insets.trailing)
+                let size = element.node.sizeThatFits(ProposedViewSize(width: available, height: nil))
+                let natural = insets.top + size.height + insets.bottom
+                let slot = max(natural, profile.minimumHeaderHeight)
+                let slotTop = top - padding
+                element.contentFrame = CGRect(x: profile.margin + insets.leading, y: y + slotTop + (slot - natural) / 2 + insets.top,
+                                              width: min(size.width, available), height: size.height)
+                element.frame = CGRect(x: 0, y: y, width: width, height: slotTop + slot)
                 element.separator = false
             case .footer where iOSLayout:
                 // iOS (ios/list/footer): the footnote text 8 below its card in a 21 pt slot (UIKit's

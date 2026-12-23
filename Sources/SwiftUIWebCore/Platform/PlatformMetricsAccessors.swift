@@ -744,7 +744,6 @@ extension PlatformMetrics {
     package static var navigationBarItemSpacing: CGFloat { current.navigationBarItemSpacing }
     package static var navigationBarPillSpacing: CGFloat { current.navigationBarPillSpacing }
     package static var listEmptyFooterHeight: CGFloat { current.listEmptyFooterHeight }
-    package static var listEmptyHeaderHeight: CGFloat { current.listEmptyHeaderHeight }
     package static var navigationBarSharedItemSpacing: CGFloat { current.navigationBarSharedItemSpacing }
     package static var navigationBarSharedInset: CGFloat { current.navigationBarSharedInset }
     package static var navigationBarSharedIconPadding: CGFloat { current.navigationBarSharedIconPadding }

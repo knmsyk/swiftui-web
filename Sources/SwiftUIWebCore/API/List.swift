@@ -243,6 +243,8 @@ public struct _ListProfile: Equatable, Sendable {
     package var headerTop: CGFloat = 0
     package var firstHeaderTop: CGFloat = 0
     package var headerBottom: CGFloat = 0
+    /// iOS: the lowest slot of a section header, its insets included.
+    package var minimumHeaderHeight: CGFloat = 0
     package var headerFont: Font? = nil
     /// The footers' font when it differs from the headers' (iOS: footnote).
     package var footerFont: Font? = nil
@@ -288,7 +290,7 @@ public struct _ListProfile: Equatable, Sendable {
                                 // iOS 27 (ios/list/plain): separators stop 16 before the trailing edge.
                                 separatorTrailing: 16, rowBackgroundExtendsToEdges: true, rowPadding: m.listGroupedRowPadding,
                                 contentInset: m.listPlainContentInset, cards: false, cardCornerRadius: 0, headerTop: m.listPlainHeaderTop,
-                                firstHeaderTop: m.listPlainHeaderTop, headerBottom: m.listGroupedHeaderBottom,
+                                firstHeaderTop: m.listPlainHeaderTop, headerBottom: m.listGroupedHeaderBottom, minimumHeaderHeight: m.listPlainHeaderMinimumHeight,
                                 headerFont: .body.weight(.semibold), footerFont: .footnote, linkChevron: true)
         }
         return _ListProfile(name: "insetGrouped", margin: m.listGroupedMargin, topInset: m.listGroupedTopInset, minimumRowHeight: rowHeight,
@@ -296,7 +298,8 @@ public struct _ListProfile: Equatable, Sendable {
                             showsSeparators: true, separatorTrailing: m.listGroupedMargin + m.listGroupedContentInset, rowBackgroundExtendsToEdges: false,
                             rowPadding: m.listGroupedRowPadding, contentInset: m.listGroupedContentInset, cards: true,
                             cardCornerRadius: m.listGroupedCornerRadius, headerTop: m.listGroupedHeaderTop, firstHeaderTop: m.listGroupedFirstHeaderTop,
-                            headerBottom: m.listGroupedHeaderBottom, headerFont: .body.weight(.semibold), footerFont: .footnote, linkChevron: true)
+                            headerBottom: m.listGroupedHeaderBottom, minimumHeaderHeight: m.listGroupedHeaderMinimumHeight,
+                            headerFont: .body.weight(.semibold), footerFont: .footnote, linkChevron: true)
     }
 }
 

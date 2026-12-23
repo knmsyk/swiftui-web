@@ -883,6 +883,8 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var listGroupedHeaderBottom: CGFloat = 10
     package var listGroupedSectionSpacing: CGFloat = 17.5              // ios/list/spacing: the default `listSectionSpacing`; a header block is 10 + text + 10 below it
     package var listGroupedHeaderPadding: CGFloat = 10
+    package var listGroupedHeaderMinimumHeight: CGFloat = 28           // a header's slot with its insets, however low its content (iOS 27.3 probe)
+    package var listPlainHeaderMinimumHeight: CGFloat = 26             // and in a plain list
     package var listGroupedCompactSectionSpacing: CGFloat = 12         // ios/list/compact (iOS 27): `.compact` cards 12 apart
     package var listGroupedCompactHeaderTop: CGFloat = 16              // and a header's text 16 below the previous card (27.5 by default)
     package var listPlainHeaderTop: CGFloat = 32
@@ -927,7 +929,6 @@ package final class PlatformMetricsTable: @unchecked Sendable {
     package var navigationBarItemSpacing: CGFloat = 8                  // between the groups of a bar
     package var navigationBarPillSpacing: CGFloat = 20                 // between the 36 pt frames of two pills of a group (iOS 27, 17e: 44 pt capsules 12 apart)
     package var listEmptyFooterHeight: CGFloat = 0                    // iOS: what a section footer that draws nothing adds
-    package var listEmptyHeaderHeight: CGFloat = 0                    // iOS: the slot of a section header that draws nothing
     package var navigationBarSharedItemSpacing: CGFloat = 8            // between items sharing one glass capsule
     package var navigationBarSharedInset: CGFloat = 0                  // a shared capsule's items in from its frame
     package var navigationBarSharedIconPadding: CGFloat = 12          // a symbol's sides in a shared capsule
