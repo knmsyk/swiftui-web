@@ -367,3 +367,24 @@ open class MKMapView: UIView {
     }
     open func view(for annotation: MKAnnotation) -> MKAnnotationView? { nil }
 }
+
+// MARK: - The host's picture
+
+extension MKMapView: _UIHostStillProviding {
+    /// The region's rectangle in the unit Web Mercator square, widened to the view's shape.
+    public var _hostStillContent: HostStillRequest.Content {
+        func unit(_ latitude: Double, _ longitude: Double) -> CGPoint {
+            _MapTiles.worldPoint(CLLocationCoordinate2D(latitude: latitude, longitude: longitude), zoom: 0)
+        }
+        let side = Double(_MapTiles.tileSize), centre = region.center, span = region.span
+        let north = unit(centre.latitude + span.latitudeDelta / 2, centre.longitude - span.longitudeDelta / 2)
+        let south = unit(centre.latitude - span.latitudeDelta / 2, centre.longitude + span.longitudeDelta / 2)
+        var width = Double(south.x - north.x) / side, height = Double(south.y - north.y) / side
+        let midX = Double(north.x + south.x) / 2 / side, midY = Double(north.y + south.y) / 2 / side
+        if bounds.width > 0, bounds.height > 0, width > 0, height > 0 {
+            let aspect = Double(bounds.width / bounds.height)
+            if width / height < aspect { width = height * aspect } else { height = width / aspect }
+        }
+        return .map(CGRect(x: midX - width / 2, y: midY - height / 2, width: width, height: height))
+    }
+}

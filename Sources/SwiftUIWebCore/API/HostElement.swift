@@ -58,9 +58,51 @@ package final class _HostElementNode: LeafNode<_HostElementAnchor> {
         let bounds = absoluteBounds(context)
         let visible = context.clipRect.map { bounds.intersection($0) } ?? bounds
         runtime.hostElementsThisFrame.append(HostElement(identifier: identifier, kind: view.kind, frame: bounds, visibleFrame: visible.isNull ? .zero : visible))
+        context.withEffects(bounds, into: &list) {
+            HostStills._paint(view.kind._stillContent, in: bounds, scale: context.scale, isDark: environment.colorScheme == .dark, into: &$0)
+        }
     }
 
     override package var nodeDescription: String { "HostElement" }
+}
+
+/// The place of content the host shows no element for (a map): paints the host's still picture
+/// of it (`HostStills`), else nothing. It fills its proposal.
+public struct _HostStillAnchor: View {
+    public let content: HostStillRequest.Content
+    public init(content: HostStillRequest.Content) { self.content = content }
+
+    public typealias Body = Never
+
+    public static func _makeNode(_ context: _NodeContext<_HostStillAnchor>) -> TypedNode<_HostStillAnchor> {
+        _HostStillNode(context)
+    }
+}
+
+@MainActor
+package final class _HostStillNode: LeafNode<_HostStillAnchor> {
+    override package func update(view: _HostStillAnchor, environment: EnvironmentValues, force: Bool) {
+        let changed = view.content != self.view.content
+        self.view = view
+        self.environment = environment
+        clearNeedsUpdate()
+        if changed { runtime.hostElementsDidChange() }
+    }
+
+    override package func performUpdate() { update(view: view, environment: environment, force: false) }
+
+    override package func computeSizeThatFits(_ proposal: ProposedViewSize) -> CGSize {
+        proposal.replacingUnspecifiedDimensions(by: .zero)
+    }
+
+    override package func paintSelf(into list: inout DisplayList, context: PaintContext) {
+        let bounds = absoluteBounds(context)
+        context.withEffects(bounds, into: &list) {
+            HostStills._paint(view.content, in: bounds, scale: context.scale, isDark: environment.colorScheme == .dark, into: &$0)
+        }
+    }
+
+    override package var nodeDescription: String { "HostStill" }
 }
 
 extension Runtime {

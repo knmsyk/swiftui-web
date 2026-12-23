@@ -661,6 +661,7 @@ package struct _MapTiles: View {
         let full = CGSize(width: size.width + insets.leading + insets.trailing, height: size.height + insets.top + insets.bottom)
         let origin = CGPoint(x: center.x - Double(size.width) / 2 - Double(insets.leading), y: center.y - Double(size.height) / 2 - Double(insets.top))
         let scaledTile = Double(Self.tileSize) * tileScale
+        let world = Double(Self.tileSize) * _pow2(z)   // the world's side at this zoom
         let count = Int(_pow2(Double(level)))
         let firstX = Int((origin.x / scaledTile).rounded(.down)), lastX = Int(((origin.x + Double(full.width)) / scaledTile).rounded(.down))
         let firstY = Int((origin.y / scaledTile).rounded(.down)), lastY = Int(((origin.y + Double(full.height)) / scaledTile).rounded(.down))
@@ -678,6 +679,10 @@ package struct _MapTiles: View {
                     }
                 }
             }
+            // The host's picture of this very rectangle, if it has one (`HostStills`).
+            _HostStillAnchor(content: .map(CGRect(x: Double(origin.x) / world, y: Double(origin.y) / world, width: Double(full.width) / world, height: Double(full.height) / world)))
+                .frame(width: full.width, height: full.height)
+                .position(x: full.width / 2, y: full.height / 2)
             ForEach(Array(items.enumerated()), id: \.offset) { entry in
                 let point = Self.worldPoint(entry.element.coordinate, zoom: z)
                 _MapItemView(item: entry.element)

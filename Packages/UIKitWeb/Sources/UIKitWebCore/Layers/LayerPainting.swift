@@ -140,6 +140,7 @@ extension CALayer {
         } else if let emitter = self as? CAEmitterLayer {
             emitter.paintParticles(into: &list, context: child)
         }
+        paintHostStill(into: &list, in: rect, scale: context.scale, style: effective)
         #if !canImport(CoreGraphics) || os(WASI)
         let paintedContents = paintContents(into: &list, in: rect)
         #else
