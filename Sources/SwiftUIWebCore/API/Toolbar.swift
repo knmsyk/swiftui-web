@@ -82,6 +82,26 @@ public struct _ToolbarItemData: @unchecked Sendable {
     package var environment: EnvironmentValues?
     /// Whether the item sits on the bar's shared platter (`sharedBackgroundVisibility`).
     public var sharesBackground = true
+    /// A `ToolbarSpacer` stands before this item in its placement: the item starts a new run
+    /// (its own glass capsule on iOS 26) rather than joining its neighbour's.
+    package var followsSpacer = false
+    /// A `ToolbarSpacer`'s place in the builder's list; `_ToolbarModifier` folds it into the
+    /// next item's `followsSpacer` and drops it, so no bar sees it as an item.
+    package var isSpacer = false
+
+    /// The items with each spacer folded into the item after it in the same placement group.
+    package static func foldingSpacers(_ items: [_ToolbarItemData]) -> [_ToolbarItemData] {
+        var result: [_ToolbarItemData] = []
+        var pending: Set<String> = []
+        for item in items {
+            let group = "\(item.placement.iOSGroup)"
+            if item.isSpacer { pending.insert(group); continue }
+            var item = item
+            if pending.remove(group) != nil { item.followsSpacer = true }
+            result.append(item)
+        }
+        return result
+    }
 }
 
 /// Gives a toolbar item the environment captured where its `toolbar` modifier sits, keeping
@@ -200,10 +220,10 @@ public enum ToolbarContentBuilder {
 /// Registers items with the runtime's toolbar while the content is mounted.
 public struct _ToolbarModifier {
     public var items: [_ToolbarItemData]
-    nonisolated public init(items: [_ToolbarItemData]) { self.items = items }
+    nonisolated public init(items: [_ToolbarItemData]) { self.items = _ToolbarItemData.foldingSpacers(items) }
     /// A customisable toolbar's items carry its id (`toolbar(id:)`).
     public init(id: String, items: [_ToolbarItemData]) {
-        self.items = items.map { var item = $0; item.customizationID = id; return item }
+        self.items = _ToolbarItemData.foldingSpacers(items).map { var item = $0; item.customizationID = id; return item }
     }
 }
 
@@ -386,7 +406,8 @@ public struct SpacerSizing: Hashable, Sendable {
 }
 
 /// A standard space item in toolbars, separating the groups around it. The runtime's bar
-/// already spaces its leading, principal and trailing groups, so the spacer adds no item.
+/// already spaces its leading, principal and trailing groups, so the spacer adds no item; on
+/// iOS it splits the plain items around it into separate glass capsules.
 public struct ToolbarSpacer: ToolbarContent, CustomizableToolbarContent {
     public typealias Body = Never
     package let sizing: SpacerSizing
@@ -399,7 +420,13 @@ public struct ToolbarSpacer: ToolbarContent, CustomizableToolbarContent {
     }
 
     public var body: Never { return fatalError("ToolbarSpacer has no body") }
-    nonisolated public var _toolbarItems: [_ToolbarItemData] { [] }
+    nonisolated public var _toolbarItems: [_ToolbarItemData] {
+        MainActor.assumeIsolated {
+            var marker = _ToolbarItemData(id: nil, placement: placement, view: AnyView(EmptyView()), isGroup: false)
+            marker.isSpacer = true
+            return [marker]
+        }
+    }
 }
 
 /// The title menu of a toolbar: actions shown when the navigation title is pressed. In a

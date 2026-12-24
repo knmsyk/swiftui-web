@@ -663,13 +663,14 @@ struct _IOSBarItemsView: View {
 
     /// The items of one placement group, in runs: neighbouring plain items share one glass
     /// capsule (iOS 27: three icon items about 55 apart in a 159 pt capsule), a prominent item
-    /// keeps its own. Unmodelled: a `ToolbarSpacer` splitting a run.
+    /// keeps its own, and a `ToolbarSpacer` between two items splits the run (the gap between
+    /// the two capsules is the bar's pill spacing, unmeasured).
     private func runs(_ group: ToolbarItemPlacement.Group) -> [[_ToolbarItemData]] {
         var result: [[_ToolbarItemData]] = []
         var previousShares = false
         for data in items where data.placement.iOSGroup == group {
             let shares = !data.placement.isProminentOnIOS && !data.isGroup
-            if shares, previousShares { result[result.count - 1].append(data) } else { result.append([data]) }
+            if shares, previousShares, !data.followsSpacer { result[result.count - 1].append(data) } else { result.append([data]) }
             previousShares = shares
         }
         return result
@@ -704,13 +705,21 @@ struct _IOSBarItemsView: View {
         }
     }
 
+    /// A group's pills, marked so the bar's inline title can keep clear of them.
+    @ViewBuilder private func group(_ group: ToolbarItemPlacement.Group) -> some View {
+        if !runs(group).isEmpty {
+            HStack(spacing: PlatformMetrics.navigationBarItemSpacing) { pills(group) }
+                .modifier(_IOSBarGroupMarker(group: group))
+        }
+    }
+
     var body: some View {
         HStack(spacing: PlatformMetrics.navigationBarItemSpacing) {
-            pills(.leading)
+            group(.leading)
             Spacer(minLength: PlatformMetrics.navigationBarItemSpacing)
             pills(.principal)
             Spacer(minLength: PlatformMetrics.navigationBarItemSpacing)
-            pills(.trailing)
+            group(.trailing)
         }
         // Items centre on the pill row whatever their own height: an item that asks for a
         // taller frame (a 44 pt hit target) overflows it evenly and its pill stays in line.
@@ -952,4 +961,24 @@ struct _IOSBottomBarItemsView: View {
             }
         }
     }
+}
+
+/// Marks the leading or trailing pills of an iOS bar, so the inline title reads their frames.
+struct _IOSBarGroupMarker: ViewModifier {
+    typealias Body = Never
+    let group: ToolbarItemPlacement.Group
+
+    @MainActor static func _makeNode<Content: View>(_ context: _NodeContext<ModifiedContent<Content, Self>>) -> TypedNode<ModifiedContent<Content, Self>> {
+        IOSBarGroupNode(context)
+    }
+}
+
+@MainActor
+final class IOSBarGroupNode<Content: View>: UnaryLayoutModifierNode<Content, _IOSBarGroupMarker>, _IOSBarGroupMarking {
+    var barGroup: ToolbarItemPlacement.Group { modifier.group }
+    override var nodeDescription: String { "IOSBarGroup" }
+}
+
+@MainActor protocol _IOSBarGroupMarking: AnyObject {
+    var barGroup: ToolbarItemPlacement.Group { get }
 }

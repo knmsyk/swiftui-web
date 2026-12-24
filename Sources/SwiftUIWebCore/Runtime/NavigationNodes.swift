@@ -1042,17 +1042,50 @@ package final class NavigationStackNode: LayoutNode<_NavigationStackHost>, _Fram
             } else {
                 let font = Font.headline.resolve(profile: profile)
                 let metrics = profile.systemFontMetrics(for: font)
-                let width = runtime.layoutText(title, font: font, width: nil).size.width
-                // The editor role starts the title at the bar's leading edge (iPhone 17e, iOS 27); beside
-                // a back button or leading items, unmeasured, it stays centred.
+                let measure = { (text: String) in self.runtime.layoutText(text, font: font, width: nil).size.width }
+                // As UINavigationBar: the title centred on the bar when it fits between the
+                // items, moved over within the room they leave when not, and cut short with
+                // "…" when even that room is too narrow. The editor role starts the title at the
+                // bar's leading edge (iPhone 17e, iOS 27); beside a back button or leading items,
+                // unmeasured, it stays centred.
                 let leads = profile.isIOS && runtime.toolbarRole == .editor && !bar.back
                     && !toolbarItems(over: groups.last ?? []).contains { $0.placement.iOSGroup == .leading }
-                let x = leads ? bounds.minX + PlatformMetrics.navigationTitleInset : bounds.midX - width / 2
+                let room = inlineTitleRoom(bar, bounds: bounds)
+                var shown = title
+                var width = measure(shown)
+                if width > room.width {
+                    var characters = Substring(title)
+                    while !characters.isEmpty, measure(String(characters) + "…") > room.width + 0.5 { characters = characters.dropLast() }
+                    shown = String(characters) + "…"
+                    width = measure(shown)
+                }
+                let x = leads ? room.minX : min(max(bounds.midX - width / 2, room.minX), room.maxX - width)
                 let origin = CGPoint(x: x, y: bounds.minY + (PlatformMetrics.navigationBarInlineHeight - metrics.lineHeight) / 2 + metrics.baseline)
-                list.append(.drawText(title, DisplayFont(font), origin: origin, color))
+                list.append(.drawText(shown, DisplayFont(font), origin: origin, color))
             }
         }
         if bar.back { backButton.paintLook(into: &list, at: bounds.origin, opacity: opacity, context: context) }
+    }
+
+    /// The part of the inline band the title may take: from the back button and the leading
+    /// pills to the trailing ones, a pill spacing clear of each. The whole band but for the
+    /// title inset when the bar has neither (a bar while it slides keeps the top screen's items).
+    private func inlineTitleRoom(_ bar: Bar, bounds: CGRect) -> CGRect {
+        let spacing = PlatformMetrics.navigationBarItemSpacing
+        var minX = bounds.minX + PlatformMetrics.navigationTitleInset
+        var maxX = bounds.maxX - PlatformMetrics.navigationTitleInset
+        if bar.back { minX = max(minX, bounds.minX + backButton.frame.maxX + spacing) }
+        if slide == nil, let itemsBar {
+            let origin = frame(in: .global).origin
+            for node in itemsBar.descendants(where: { $0 is any _IOSBarGroupMarking }) {
+                guard let marking = node as? any _IOSBarGroupMarking else { continue }
+                let rect = node.frame(in: .global)
+                let lo = bounds.minX + rect.minX - origin.x, hi = bounds.minX + rect.maxX - origin.x
+                if marking.barGroup == .leading { minX = max(minX, hi + spacing) }
+                if marking.barGroup == .trailing { maxX = min(maxX, lo - spacing) }
+            }
+        }
+        return CGRect(x: minX, y: bounds.minY, width: max(0, maxX - minX), height: PlatformMetrics.navigationBarInlineHeight)
     }
 
     override package var paintedChildren: [ViewNode] {
