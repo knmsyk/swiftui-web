@@ -641,6 +641,28 @@ private struct QueryView<T: PersistentModel>: View {
         #expect(hostSaves == 0)
     }
 
+    @Test func aSaveWritesOnlyWhatTheContextChanged() throws {
+        // Two contexts over one store: one saves a change to a model the other also holds. The
+        // other's next save, of another model, keeps that change (SwiftData saves only changes).
+        let container = try container()
+        let first = ModelContext(container)
+        first.autosaveEnabled = false
+        first.insert(Self.countries[0].dbModel())
+        first.insert(Self.countries[1].dbModel())
+        try first.save()
+        let second = ModelContext(container)
+        second.autosaveEnabled = false
+        let finland = try #require(second.fetch(FetchDescriptor<DBModel.Country>(predicate: #Predicate { $0.alpha3Code == "FIN" })).first)
+        finland.population = 1
+        try second.save()
+        let sweden = try #require(first._allModels.compactMap { $0 as? DBModel.Country }.first { $0.alpha3Code == "SWE" })
+        sweden.population = 2
+        try first.save()
+        let third = ModelContext(container)
+        let saved = try third.fetch(FetchDescriptor<DBModel.Country>(sortBy: [SortDescriptor(\.alpha3Code)]))
+        #expect(saved.map(\.population) == [1, 2])
+    }
+
     @Test @MainActor func autosaveWritesOncePerTransaction() throws {
         nonisolated(unsafe) var writes = 0
         _ModelStore.Host.store = (load: { _ in nil }, save: { _, _ in writes += 1 })

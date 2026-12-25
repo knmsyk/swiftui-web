@@ -817,10 +817,12 @@ public final class ModelContext: @unchecked Sendable {
         if inTransaction == 0 { try save() }
     }
 
-    /// Writes every model's values to the store (the host keeps them for the next open).
+    /// Writes the models this context changed, and those not stored yet, to the store (the host
+    /// keeps them for the next open). A model it did not change is not written back: its values
+    /// may be an older copy of a row another context saved since (SwiftData saves only changes).
     public func save() throws {
         for identifier in order {
-            guard let model = models[identifier] else { continue }
+            guard let model = models[identifier], model._storage.hasChanges || !container.store.contains(identifier) else { continue }
             container.store.put(model)
         }
         try container.store.flush()   // a refused write leaves the changes pending
@@ -972,6 +974,11 @@ public final class _ModelStore: @unchecked Sendable {
         var values: [String: _StoredValue] = [:]
         for property in type(of: model)._persistedProperties { values[property.name] = property.read(model) }
         if rows[model._storage.identifier] != values { rows[model._storage.identifier] = values; generation += 1 }
+    }
+
+    func contains(_ identifier: PersistentIdentifier) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return rows[identifier] != nil
     }
 
     func remove(_ identifier: PersistentIdentifier) {
