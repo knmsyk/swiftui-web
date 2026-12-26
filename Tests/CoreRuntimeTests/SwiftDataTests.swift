@@ -571,6 +571,10 @@ private struct QueryView<T: PersistentModel>: View {
         #expect(try opened("first").mainContext.fetch(FetchDescriptor<DBModel.Currency>()).map(\.code) == ["EUR"])
         #expect(try opened("second").mainContext.fetch(FetchDescriptor<DBModel.Currency>()).map(\.code) == ["SEK"])
         #expect(ModelConfiguration(url: URL(fileURLWithPath: "/tmp/a/default.store")) != ModelConfiguration(url: URL(fileURLWithPath: "/tmp/b/default.store")))
+        // `url` names the store's file: the one given, `<name>.store` in Application Support, or nowhere in memory.
+        #expect(ModelConfiguration(url: URL(fileURLWithPath: "/tmp/a/default.store")).url.path == "/tmp/a/default.store")
+        #expect(ModelConfiguration("notes").url.path.hasSuffix("/notes.store"))
+        #expect(ModelConfiguration(isStoredInMemoryOnly: true).url.path == "/dev/null")
 
         // A store kept under the file's name alone, as a named configuration keeps it, is another
         // store: a fresh path does not read it, however often it is opened (review issue 525).

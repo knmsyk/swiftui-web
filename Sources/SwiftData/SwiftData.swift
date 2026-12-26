@@ -388,6 +388,15 @@ public struct ModelConfiguration: Hashable, Sendable {
     /// The path of the store's file when the configuration gives one (`url`): two files in
     /// different places are different stores, whatever their names.
     let _storePath: String?
+    /// The store's file, as Apple's names it: the one the configuration gives, `<name>.store` in
+    /// Application Support without one, and `/dev/null` for a store kept in memory. The store itself
+    /// is the host's (`_ModelStore`), so no file need be there.
+    public var url: URL {
+        if isStoredInMemoryOnly { return URL(fileURLWithPath: "/dev/null") }
+        if let _storePath { return URL(fileURLWithPath: _storePath) }
+        let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        return (folder ?? URL(fileURLWithPath: "/")).appendingPathComponent(name + ".store")
+    }
     public init(_ name: String? = nil, schema: Schema? = nil, isStoredInMemoryOnly: Bool = false, allowsSave: Bool = true) {
         self.name = name ?? "default"
         _storePath = nil
