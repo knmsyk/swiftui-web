@@ -78,9 +78,13 @@ package final class TimelineNode<Schedule: TimelineSchedule, Content: View>: Typ
         // `lowFrequency` is accepted but never asked for: the web has no always-on display mode.
         let next = AnyTimelineSchedule(view.schedule).entries(from: date.addingTimeInterval(0.0005), mode: .normal).first
         guard let next else { return }
-        let delay = max(0, next.timeIntervalSince(Date()))
         wake = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            // The sleep runs on a clock of its own: when the wall clock is not at the date yet (set
+            // back, or a host that steps it), the wake waits for the rest.
+            while case let delay = next.timeIntervalSince(Date()), delay > 0 {
+                try? await Task.sleep(nanoseconds: UInt64((delay * 1_000_000_000).rounded(.up)))
+                guard !Task.isCancelled else { return }
+            }
             guard !Task.isCancelled, let self else { return }
             self.wake = nil
             guard self.runtime.hostIsVisible else { self.missedWhileHidden = true; return }
