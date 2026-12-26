@@ -663,6 +663,29 @@ private struct QueryView<T: PersistentModel>: View {
         #expect(saved.map(\.population) == [1, 2])
     }
 
+    @Test func aSaveDoesNotBringBackWhatAnotherContextDeleted() throws {
+        let container = try container()
+        let first = ModelContext(container)
+        first.autosaveEnabled = false
+        first.insert(Self.countries[0].dbModel())
+        first.insert(Self.countries[1].dbModel())
+        try first.save()
+        let second = ModelContext(container)
+        second.autosaveEnabled = false
+        for country in try second.fetch(FetchDescriptor<DBModel.Country>()) where country.alpha3Code == "FIN" { second.delete(country) }
+        try second.save()
+        // The first context still holds the deleted model, unchanged.
+        try first.save()
+        #expect(try ModelContext(container).fetch(FetchDescriptor<DBModel.Country>()).map(\.alpha3Code) == ["SWE"])
+        // A model deleted and inserted again is stored again.
+        let sweden = try #require(first.fetch(FetchDescriptor<DBModel.Country>()).first)
+        first.delete(sweden)
+        try first.save()
+        first.insert(sweden)
+        try first.save()
+        #expect(try ModelContext(container).fetch(FetchDescriptor<DBModel.Country>()).map(\.alpha3Code) == ["SWE"])
+    }
+
     @Test @MainActor func autosaveWritesOncePerTransaction() throws {
         nonisolated(unsafe) var writes = 0
         _ModelStore.Host.store = (load: { _ in nil }, save: { _, _ in writes += 1 })

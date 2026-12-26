@@ -319,6 +319,8 @@ public final class _ModelStorage: @unchecked Sendable {
     public weak var context: ModelContext?
     public var hasChanges = false
     public var isDeleted = false
+    /// The model's context read it from the store, or saved it there.
+    var isStored = false
     nonisolated(unsafe) private static var nextTemporary = 1
     public init(entityName: String) {
         identifier = PersistentIdentifier(entityName: entityName, number: Self.nextTemporary, store: nil)
@@ -699,6 +701,7 @@ public final class ModelContext: @unchecked Sendable {
         }
         model._storage.context = self
         model._storage.isDeleted = false
+        model._storage.isStored = false
         if models[model._storage.identifier] == nil { order.append(model._storage.identifier) }
         models[model._storage.identifier] = model
         // Related models not yet in the context come along (SwiftData inserts a graph); one that
@@ -819,15 +822,21 @@ public final class ModelContext: @unchecked Sendable {
 
     /// Writes the models this context changed, and those not stored yet, to the store (the host
     /// keeps them for the next open). A model it did not change is not written back: its values
-    /// may be an older copy of a row another context saved since (SwiftData saves only changes).
+    /// may be an older copy of a row another context saved, or deleted, since (SwiftData saves only
+    /// changes).
     public func save() throws {
         for identifier in order {
-            guard let model = models[identifier], model._storage.hasChanges || !container.store.contains(identifier) else { continue }
+            // A row this context has seen in the store and that is gone was deleted by another context:
+            // an unchanged copy of it is not a model to store for the first time.
+            guard let model = models[identifier], model._storage.hasChanges || !model._storage.isStored else { continue }
             container.store.put(model)
         }
         try container.store.flush()   // a refused write leaves the changes pending
         pending = false
-        for identifier in order { models[identifier]?._storage.hasChanges = false }
+        for identifier in order {
+            models[identifier]?._storage.hasChanges = false
+            models[identifier]?._storage.isStored = true
+        }
         container.store.didSave(by: self)
     }
 
@@ -976,11 +985,6 @@ public final class _ModelStore: @unchecked Sendable {
         if rows[model._storage.identifier] != values { rows[model._storage.identifier] = values; generation += 1 }
     }
 
-    func contains(_ identifier: PersistentIdentifier) -> Bool {
-        lock.lock(); defer { lock.unlock() }
-        return rows[identifier] != nil
-    }
-
     func remove(_ identifier: PersistentIdentifier) {
         lock.lock(); defer { lock.unlock() }
         if rows.removeValue(forKey: identifier) != nil { generation += 1 }
@@ -1032,6 +1036,7 @@ extension ModelContext {
         if models[model._storage.identifier] == nil { order.append(model._storage.identifier) }
         models[model._storage.identifier] = model
         model._storage.hasChanges = false
+        model._storage.isStored = true
     }
     /// A row another context deleted: the model leaves this context without a store write.
     func _forget(_ model: any PersistentModel) {
